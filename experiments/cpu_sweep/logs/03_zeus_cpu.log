@@ -1,0 +1,138 @@
+
+Choose model:
+  1) Qwen/Qwen2.5-0.5B-Instruct
+  2) Qwen/Qwen2.5-1.5B-Instruct
+  3) unsloth/Llama-3.2-1B-Instruct
+Selection [1/2/3]: [transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+backend: apple_iorep  (CPU via transformers, bf16)
+model: Qwen/Qwen2.5-0.5B-Instruct
+trials per variant: 1 warmup + 4 measured
+loading Qwen/Qwen2.5-0.5B-Instruct on CPU (takes a few seconds)...
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 4360.25it/s]
+[transformers] The attention mask is not set and cannot be inferred from input because pad token is same as eos token. As a consequence, you may observe unexpected behavior. Please pass your input's `attention_mask` to obtain reliable results.
+model loaded.
+
+====================== variant: single ======================
+prompts=1 use_cache=True max_tokens=64  (max_num_seqs irrelevant on transformers)
+  trial 1/5 (warmup ) wall=6.47s J=268.32 tok=64 J/tok=4.1925 [discarded]
+  trial 2/5 (measure) wall=1.17s J=29.67 tok=64 J/tok=0.4636
+  trial 3/5 (measure) wall=1.01s J=23.77 tok=64 J/tok=0.3715
+  trial 4/5 (measure) wall=1.01s J=23.77 tok=64 J/tok=0.3714
+  trial 5/5 (measure) wall=1.01s J=23.93 tok=64 J/tok=0.3740
+
+  --- CPU (transformers on CPU) summary, n=4 ---
+  wall:   1.052 +/- 0.080 s
+  energy: 25.29 +/- 2.92 J
+  tok/s:  61.1 +/- 4.3
+  J/tok:  0.3951 +/- 0.0457
+
++-- energy breakdown (mJ) ----------------------------------
+| DRAM                      2222
+| GPU                          8
+| GPU SRAM                     0
+| ANE                          0
+| CPU total                21705
+|   E-cluster              223
+|   E-cores                 94     63     40     26
+|   E-core manager           0
+|   P-cluster            11681   9801
+|   P-cores [ 0- 5]      2284   2401   2315   2332   2346      0
+|   P-cores [ 6-11]      1949   1969   1983   1939   1962      0
+|   P-core manager           0
++-----------------------------------------------------------
+| TOTAL                    23935 mJ   =  23.935 J
++-----------------------------------------------------------
+
+====================== variant: batch_cache ======================
+prompts=8 use_cache=True max_tokens=48  (8 prompts sequentially, KV cache on)
+  trial 1/5 (warmup ) wall=18.15s J=694.20 tok=384 J/tok=1.8078 [discarded]
+  trial 2/5 (measure) wall=9.96s J=345.18 tok=384 J/tok=0.8989
+  trial 3/5 (measure) wall=7.59s J=207.62 tok=384 J/tok=0.5407
+  trial 4/5 (measure) wall=6.05s J=130.46 tok=384 J/tok=0.3397
+  trial 5/5 (measure) wall=6.06s J=131.63 tok=384 J/tok=0.3428
+
+  --- CPU (transformers on CPU) summary, n=4 ---
+  wall:   7.418 +/- 1.843 s
+  energy: 203.72 +/- 100.98 J
+  tok/s:  54.0 +/- 11.9
+  J/tok:  0.5305 +/- 0.2630
+
++-- energy breakdown (mJ) ----------------------------------
+| DRAM                     12027
+| GPU                        230
+| GPU SRAM                     0
+| ANE                          0
+| CPU total               119376
+|   E-cluster              631
+|   E-cores                219    182    128    102
+|   E-core manager           0
+|   P-cluster            61184  57561
+|   P-cores [ 0- 5]     12268  12258  12246  12255  12156      0
+|   P-cores [ 6-11]     11541  11523  11499  11540  11458      0
+|   P-core manager           0
++-----------------------------------------------------------
+| TOTAL                   131633 mJ   =  131.633 J
++-----------------------------------------------------------
+
+====================== variant: batch_no_cache ======================
+prompts=8 use_cache=False max_tokens=48  (KV cache disabled, full recompute every step - SLOW)
+  trial 1/5 (warmup ) wall=60.07s J=2763.97 tok=384 J/tok=7.1978 [discarded]
+  trial 2/5 (measure) wall=58.23s J=2721.15 tok=384 J/tok=7.0863
+  trial 3/5 (measure) wall=58.16s J=2719.99 tok=384 J/tok=7.0833
+  trial 4/5 (measure) wall=63.47s J=2826.44 tok=384 J/tok=7.3605
+  trial 5/5 (measure) wall=58.88s J=2737.43 tok=384 J/tok=7.1287
+
+  --- CPU (transformers on CPU) summary, n=4 ---
+  wall:   59.687 +/- 2.545 s
+  energy: 2751.26 +/- 50.75 J
+  tok/s:  6.4 +/- 0.3
+  J/tok:  7.1647 +/- 0.1322
+
++-- energy breakdown (mJ) ----------------------------------
+| DRAM                     31439
+| GPU                       6596
+| GPU SRAM                     0
+| ANE                          0
+| CPU total              2699398
+|   E-cluster             7238
+|   E-cores               2797   2019   1407   1013
+|   E-core manager           0
+|   P-cluster           1367269 1324890
+|   P-cores [ 0- 5]    275206 272362 273130 274444 272126      0
+|   P-cores [ 6-11]    266510 264216 264709 265935 263520      0
+|   P-core manager           0
++-----------------------------------------------------------
+| TOTAL                  2737433 mJ   =  2737.433 J
++-----------------------------------------------------------
+
+====================== variant: seqs1 ======================
+prompts=8 use_cache=True max_tokens=48  (identical to batch_cache on transformers - no parallel batching)
+  trial 1/5 (warmup ) wall=6.06s J=130.09 tok=384 J/tok=0.3388 [discarded]
+  trial 2/5 (measure) wall=6.15s J=134.17 tok=384 J/tok=0.3494
+  trial 3/5 (measure) wall=6.47s J=143.86 tok=384 J/tok=0.3746
+  trial 4/5 (measure) wall=6.39s J=141.73 tok=384 J/tok=0.3691
+  trial 5/5 (measure) wall=6.06s J=129.95 tok=384 J/tok=0.3384
+
+  --- CPU (transformers on CPU) summary, n=4 ---
+  wall:   6.266 +/- 0.193 s
+  energy: 137.43 +/- 6.49 J
+  tok/s:  61.3 +/- 1.9
+  J/tok:  0.3579 +/- 0.0169
+
++-- energy breakdown (mJ) ----------------------------------
+| DRAM                     11702
+| GPU                         40
+| GPU SRAM                     0
+| ANE                          0
+| CPU total               118208
+|   E-cluster              502
+|   E-cores                177    141    100     84
+|   E-core manager           0
+|   P-cluster            59377  58329
+|   P-cores [ 0- 5]     11910  11908  11881  11880  11799      0
+|   P-cores [ 6-11]     11669  11683  11670  11675  11631      0
+|   P-core manager           0
++-----------------------------------------------------------
+| TOTAL                   129950 mJ   =  129.950 J
++-----------------------------------------------------------

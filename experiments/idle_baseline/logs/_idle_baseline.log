@@ -1,0 +1,12 @@
+Idle baseline: 5 windows of 1s each, no workload
+  win 1: cpu=3621 dram=254 gpu=106 total=3981 mJ
+  win 2: cpu=494 dram=249 gpu=196 total=939 mJ
+  win 3: cpu=840 dram=465 gpu=454 total=1759 mJ
+  win 4: cpu=439 dram=232 gpu=114 total=785 mJ
+  win 5: cpu=1062 dram=415 gpu=320 total=1797 mJ
+
+mean total: 1852 mJ/s  =  1.852 W
+  cpu     : 1291 mJ/s (70%)
+  dram    : 323 mJ/s (17%)
+  gpu     : 238 mJ/s (13%)
+stddev   : 1276 mJ (68.9% rel)

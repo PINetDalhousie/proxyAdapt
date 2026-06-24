@@ -1,0 +1,37 @@
+=== power mode ===
+powermode            0
+
+=== sysctl CPU frequency entries (mostly static specs) ===
+hw.perflevel0.physicalcpu: 10
+hw.perflevel0.physicalcpu_max: 10
+hw.perflevel0.logicalcpu: 10
+hw.perflevel0.logicalcpu_max: 10
+hw.perflevel0.l1icachesize: 196608
+hw.perflevel0.l1dcachesize: 131072
+hw.perflevel0.l2cachesize: 16777216
+hw.perflevel0.cpusperl2: 5
+hw.perflevel0.name: Performance
+hw.perflevel1.physicalcpu: 4
+hw.perflevel1.physicalcpu_max: 4
+hw.perflevel1.logicalcpu: 4
+hw.perflevel1.logicalcpu_max: 4
+hw.perflevel1.l1icachesize: 131072
+hw.perflevel1.l1dcachesize: 65536
+hw.perflevel1.l2cachesize: 4194304
+hw.perflevel1.cpusperl2: 4
+hw.perflevel1.name: Efficiency
+hw.cputype: 16777228
+hw.cpusubtype: 2
+
+=== MLX device info (GPU) ===
+  architecture: applegpu_g16s
+  device_name: Apple M4 Pro
+  max_buffer_length: 14302248960
+  max_recommended_working_set_size: 19069665280
+  memory_size: 25769803776
+  resource_limit: 499000
+
+=== thermal state ===
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
