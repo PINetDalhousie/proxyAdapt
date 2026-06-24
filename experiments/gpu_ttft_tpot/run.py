@@ -15,22 +15,27 @@ from typing import Any, TypedDict
 
 from vllm import LLM, SamplingParams
 
-from energy import BACKEND, Monitor, format_apple_breakdown, total_joules
+from energy import BACKEND, format_apple_breakdown
+from zeus_wrapper import IdleBaseline
 
 
 class Trial(TypedDict):
     kind: str
     wall: float
-    energy_j: float
+    energy_j_raw: float
+    energy_j_net: float
+    energy_j_idle: float
     tokens: int
-    j_per_token: float
+    j_per_token_raw: float
+    j_per_token_net: float
     ttft: float
     tpot_ms: float
     m: Any
 
 
-N_TRIALS = 4
+N_TRIALS = 5
 WARMUP_TRIALS = 1
+IDLE_SAMPLES = 5
 
 MODEL_CHOICES = {
     "1": "Qwen/Qwen2.5-0.5B-Instruct",
@@ -93,7 +98,7 @@ def measure_ttft(llm, prompts, n_warmup=2):
     return statistics.median(samples)
 
 
-def run_variant(v, model):
+def run_variant(v, model, baseline):
     label = v["label"]
     prompts = _prompts_for(v)
     n_prompts = len(prompts)
@@ -115,47 +120,52 @@ def run_variant(v, model):
     ttft = measure_ttft(llm, prompts)
     print(f"  TTFT estimate: {ttft * 1000:.1f} ms")
 
-    mon = Monitor()
     trials: list[Trial] = []
     total = WARMUP_TRIALS + N_TRIALS
     for i in range(total):
         kind = "warmup" if i < WARMUP_TRIALS else "measure"
-        t0 = time.perf_counter()
-        mon.begin_window(f"{label}_{i}")
-        outs = llm.generate(prompts, params, use_tqdm=False)
-        m = mon.end_window(f"{label}_{i}")
-        wall = time.perf_counter() - t0
+        with baseline.measure(f"{label}_{i}") as w:
+            outs = llm.generate(prompts, params, use_tqdm=False)
         n_out = sum(len(o.outputs[0].token_ids) for o in outs)
-        e_j = total_joules(m)
-        jpt = e_j / n_out if n_out else float("nan")
+        jpt_raw = w.energy_j_raw / n_out if n_out else float("nan")
+        jpt_net = w.energy_j_net / n_out if n_out else float("nan")
         decode_tokens = max(n_out - n_prompts, 1)
-        tpot_ms = (wall - ttft) * 1000.0 / decode_tokens
+        tpot_ms = (w.wall_s - ttft) * 1000.0 / decode_tokens
         trials.append({
-            "kind": kind, "wall": wall, "energy_j": e_j,
-            "tokens": n_out, "j_per_token": jpt,
-            "ttft": ttft, "tpot_ms": tpot_ms, "m": m,
+            "kind": kind, "wall": w.wall_s,
+            "energy_j_raw": w.energy_j_raw,
+            "energy_j_net": w.energy_j_net,
+            "energy_j_idle": w.energy_j_idle_share,
+            "tokens": n_out,
+            "j_per_token_raw": jpt_raw,
+            "j_per_token_net": jpt_net,
+            "ttft": ttft, "tpot_ms": tpot_ms, "m": w.measurement,
         })
         flag = " [discarded]" if kind == "warmup" else ""
         print(
             f"  trial {i + 1}/{total} ({kind:<7}) "
-            f"wall={wall:.2f}s J={e_j:.2f} tok={n_out} "
-            f"J/tok={jpt:.4f} TPOT={tpot_ms:.1f}ms{flag}"
+            f"wall={w.wall_s:.2f}s J_raw={w.energy_j_raw:.2f} J_net={w.energy_j_net:.2f} "
+            f"tok={n_out} J/tok_net={jpt_net:.4f} TPOT={tpot_ms:.1f}ms{flag}"
         )
 
     measured = [t for t in trials if t["kind"] == "measure"]
     walls = [t["wall"] for t in measured]
-    energies = [t["energy_j"] for t in measured]
-    jpts = [t["j_per_token"] for t in measured]
+    e_raw = [t["energy_j_raw"] for t in measured]
+    e_net = [t["energy_j_net"] for t in measured]
+    jpt_raw = [t["j_per_token_raw"] for t in measured]
+    jpt_net = [t["j_per_token_net"] for t in measured]
     tps = [t["tokens"] / t["wall"] for t in measured]
     tpots = [t["tpot_ms"] for t in measured]
 
     print(f"\n  --- GPU (Apple Metal / MLX) summary, n={N_TRIALS} ---")
-    print(f"  wall:   {statistics.mean(walls):.3f} +/- {statistics.stdev(walls):.3f} s")
-    print(f"  energy: {statistics.mean(energies):.2f} +/- {statistics.stdev(energies):.2f} J")
-    print(f"  tok/s:  {statistics.mean(tps):.1f} +/- {statistics.stdev(tps):.1f}")
-    print(f"  J/tok:  {statistics.mean(jpts):.4f} +/- {statistics.stdev(jpts):.4f}")
-    print(f"  TTFT:   {ttft * 1000:.1f} ms (median of 3 probes)")
-    print(f"  TPOT:   {statistics.mean(tpots):.2f} +/- {statistics.stdev(tpots):.2f} ms")
+    print(f"  wall:        {statistics.mean(walls):.3f} +/- {statistics.stdev(walls):.3f} s")
+    print(f"  energy_raw:  {statistics.mean(e_raw):.2f} +/- {statistics.stdev(e_raw):.2f} J")
+    print(f"  energy_net:  {statistics.mean(e_net):.2f} +/- {statistics.stdev(e_net):.2f} J  (idle subtracted)")
+    print(f"  tok/s:       {statistics.mean(tps):.1f} +/- {statistics.stdev(tps):.1f}")
+    print(f"  J/tok (raw): {statistics.mean(jpt_raw):.4f} +/- {statistics.stdev(jpt_raw):.4f}")
+    print(f"  J/tok (net): {statistics.mean(jpt_net):.4f} +/- {statistics.stdev(jpt_net):.4f}")
+    print(f"  TTFT:        {ttft * 1000:.1f} ms (median of 3 probes)")
+    print(f"  TPOT:        {statistics.mean(tpots):.2f} +/- {statistics.stdev(tpots):.2f} ms")
 
     if BACKEND == "apple_iorep":
         print()
@@ -167,8 +177,11 @@ def main():
     print(f"\nbackend: {BACKEND}  (Apple GPU via vllm-metal / MLX)")
     print(f"model: {model}")
     print(f"trials per variant: {WARMUP_TRIALS} warmup + {N_TRIALS} measured (+ 5 TTFT probes)")
+    print(f"\ncalibrating idle baseline ({IDLE_SAMPLES} x 1s windows)...")
+    baseline = IdleBaseline.calibrate(n=IDLE_SAMPLES, window_sec=1.0)
+    print(f"  {baseline}  ({baseline.idle_mean_w * 1000:.0f} mJ/s idle floor)")
     for v in VARIANTS:
-        run_variant(v, model)
+        run_variant(v, model, baseline)
 
 
 if __name__ == "__main__":

@@ -21,9 +21,9 @@ import numpy as np
 
 HERE = pathlib.Path(__file__).parent
 EXPERIMENTS = HERE.parent
-FIGS_GPU = EXPERIMENTS / "gpu_sweep" / "figs"
-FIGS_CPU = EXPERIMENTS / "cpu_sweep" / "figs"
-FIGS_TTFT = EXPERIMENTS / "gpu_ttft_tpot" / "figs"
+FIGS_GPU = EXPERIMENTS / "03a_gpu_sweep" / "figs"
+FIGS_CPU = EXPERIMENTS / "03b_cpu_sweep" / "figs"
+FIGS_TTFT = EXPERIMENTS / "03c_gpu_ttft_tpot" / "figs"
 FIGS_ACC = HERE / "figs"
 for d in (FIGS_GPU, FIGS_CPU, FIGS_TTFT, FIGS_ACC):
     d.mkdir(parents=True, exist_ok=True)
@@ -35,6 +35,8 @@ WALL_RE = re.compile(r"wall:\s+([\d.]+)\s*\+/-\s*([\d.]+)\s*s")
 ENERGY_RE = re.compile(r"energy:\s+([\d.]+)\s*\+/-\s*([\d.]+)\s*J")
 TPS_RE = re.compile(r"tok/s:\s+([\d.]+)\s*\+/-\s*([\d.]+)")
 JPT_RE = re.compile(r"J/tok:\s+([\d.]+)\s*\+/-\s*([\d.]+)")
+JPT_NET_RE = re.compile(r"J/tok \(net\):\s+([\d.]+)\s*\+/-\s*([\d.]+)")
+JPT_RAW_RE = re.compile(r"J/tok \(raw\):\s+([\d.]+)\s*\+/-\s*([\d.]+)")
 TTFT_RE = re.compile(r"TTFT:\s+([\d.]+)\s*ms")
 TPOT_RE = re.compile(r"TPOT:\s+([\d.]+)\s*\+/-\s*([\d.]+)\s*ms")
 
@@ -64,6 +66,16 @@ def parse_log(path: pathlib.Path) -> dict:
             if mm:
                 d[key] = float(mm.group(1))
                 d[f"{key}_sd"] = float(mm.group(2))
+        mm = JPT_NET_RE.search(blk)
+        if mm:
+            d["jpt"] = float(mm.group(1))
+            d["jpt_sd"] = float(mm.group(2))
+            d["jpt_net"] = float(mm.group(1))
+            d["jpt_net_sd"] = float(mm.group(2))
+        mm = JPT_RAW_RE.search(blk)
+        if mm:
+            d["jpt_raw"] = float(mm.group(1))
+            d["jpt_raw_sd"] = float(mm.group(2))
         mm = TTFT_RE.search(blk)
         if mm:
             d["ttft"] = float(mm.group(1))
@@ -105,9 +117,9 @@ def grouped_bar(ax, x_labels, series, ylab, title, legend_loc="upper left"):
 def fig_a_jpt_by_powermode(data, out):
     """J/tok across 4 variants, grouped by power mode."""
     mode_files = {
-        "Auto": "03_zeus_gpu_pm-auto.log",
-        "LPM": "03_zeus_gpu_pm-low.log",
-        "HPM": "03_zeus_gpu_pm-high.log",
+        "Auto": "qwen-0.5b_pm-auto.log",
+        "LPM": "qwen-0.5b_pm-low.log",
+        "HPM": "qwen-0.5b_pm-high.log",
     }
     series = {}
     for mode, fname in mode_files.items():
@@ -128,9 +140,9 @@ def fig_a_jpt_by_powermode(data, out):
 def fig_b_jpt_by_model(data, out):
     """J/tok across 4 variants, grouped by model. Uses Auto-mode logs."""
     model_files = {
-        "Qwen-0.5B": "03_zeus_gpu_pm-auto.log",
-        "Qwen-1.5B": "03_zeus_gpu_qwen-1.5b.log",
-        "Llama-3.2-1B": "03_zeus_gpu_llama-1b.log",
+        "Qwen-0.5B": "qwen-0.5b_pm-auto.log",
+        "Qwen-1.5B": "qwen-1.5b_pm-auto.log",
+        "Llama-3.2-1B": "llama-1b_pm-auto.log",
     }
     series = {}
     for label, fname in model_files.items():
@@ -151,9 +163,9 @@ def fig_b_jpt_by_model(data, out):
 def fig_c_breakdown_stacked(data, out):
     """Stacked per-channel mJ breakdown for batch_cache, per power mode."""
     mode_files = {
-        "Auto": "03_zeus_gpu_pm-auto.log",
-        "LPM": "03_zeus_gpu_pm-low.log",
-        "HPM": "03_zeus_gpu_pm-high.log",
+        "Auto": "qwen-0.5b_pm-auto.log",
+        "LPM": "qwen-0.5b_pm-low.log",
+        "HPM": "qwen-0.5b_pm-high.log",
     }
     channels = ["dram", "gpu", "gpu_sram", "ane", "cpu"]
     channel_labels = ["DRAM", "GPU", "GPU SRAM", "ANE", "CPU total"]
@@ -221,7 +233,7 @@ def fig_c_cpu_breakdown(data, out):
 
 def fig_gpu_vs_cpu_jpt(data, out):
     """J/tok side-by-side comparison: GPU run vs CPU run, all 4 variants."""
-    gpu_file = "03_zeus_gpu_pm-auto.log"
+    gpu_file = "qwen-0.5b_pm-auto.log"
     cpu_file = "03_zeus_cpu.log"
     if gpu_file not in data or cpu_file not in data:
         print("  missing gpu/cpu log - skipping comparison")
@@ -253,9 +265,9 @@ def fig_e_acc_vs_jpt(data, out):
         "Qwen-1.5B": (0.72, 0.0451),
     }
     files = {
-        "Qwen-0.5B": "03_zeus_gpu_pm-auto.log",
-        "Llama-3.2-1B": "03_zeus_gpu_llama-1b.log",
-        "Qwen-1.5B": "03_zeus_gpu_qwen-1.5b.log",
+        "Qwen-0.5B": "qwen-0.5b_pm-auto.log",
+        "Llama-3.2-1B": "llama-1b_pm-auto.log",
+        "Qwen-1.5B": "qwen-1.5b_pm-auto.log",
     }
     fig, ax = plt.subplots(figsize=(6, 4.5))
     for model, (a, a_sd) in acc.items():
@@ -282,7 +294,7 @@ def fig_f_ttft_tpot(data, out_ttft, out_tpot):
     if not v2_files:
         print("  no v2 logs found - skipping TTFT/TPOT figures")
         return
-    labels = [k.replace("03_zeus_gpu_v2_", "").replace(".log", "") for k in v2_files]
+    labels = [k.replace("", "").replace(".log", "") for k in v2_files]
     ttft_series = {l: ([data[k].get(v, {}).get("ttft", np.nan) for v in VARIANTS], [0]*len(VARIANTS))
                    for l, k in zip(labels, v2_files)}
     tpot_series = {l: ([data[k].get(v, {}).get("tpot", np.nan) for v in VARIANTS],
@@ -305,9 +317,9 @@ def fig_f_ttft_tpot(data, out_ttft, out_tpot):
 def fig_d_wall_by_powermode(data, out):
     """Wall time across 4 variants, grouped by power mode."""
     mode_files = {
-        "Auto": "03_zeus_gpu_pm-auto.log",
-        "LPM": "03_zeus_gpu_pm-low.log",
-        "HPM": "03_zeus_gpu_pm-high.log",
+        "Auto": "qwen-0.5b_pm-auto.log",
+        "LPM": "qwen-0.5b_pm-low.log",
+        "HPM": "qwen-0.5b_pm-high.log",
     }
     series = {}
     for mode, fname in mode_files.items():
@@ -335,9 +347,9 @@ def main():
     })
 
     log_sources = {
-        "gpu_sweep": EXPERIMENTS / "gpu_sweep" / "logs",
-        "cpu_sweep": EXPERIMENTS / "cpu_sweep" / "logs",
-        "gpu_ttft_tpot": EXPERIMENTS / "gpu_ttft_tpot" / "logs",
+        "03a_gpu_sweep": EXPERIMENTS / "03a_gpu_sweep" / "logs",
+        "03b_cpu_sweep": EXPERIMENTS / "03b_cpu_sweep" / "logs",
+        "03c_gpu_ttft_tpot": EXPERIMENTS / "03c_gpu_ttft_tpot" / "logs",
     }
     data = {}
     for src, log_dir in log_sources.items():
