@@ -289,12 +289,12 @@ def fig_e_acc_vs_jpt(data, out):
 
 
 def fig_f_ttft_tpot(data, out_ttft, out_tpot):
-    """TTFT and TPOT bar charts from v2 logs, if they exist."""
-    v2_files = sorted([k for k in data if "_v2_" in k])
+    """TTFT and TPOT bar charts from the ttft source."""
+    v2_files = sorted([k for k in data if k.startswith("ttft__")])
     if not v2_files:
-        print("  no v2 logs found - skipping TTFT/TPOT figures")
+        print("  no ttft logs found - skipping TTFT/TPOT figures")
         return
-    labels = [k.replace("", "").replace(".log", "") for k in v2_files]
+    labels = [k.replace("ttft__", "").replace(".log", "") for k in v2_files]
     ttft_series = {l: ([data[k].get(v, {}).get("ttft", np.nan) for v in VARIANTS], [0]*len(VARIANTS))
                    for l, k in zip(labels, v2_files)}
     tpot_series = {l: ([data[k].get(v, {}).get("tpot", np.nan) for v in VARIANTS],
@@ -347,18 +347,25 @@ def main():
     })
 
     log_sources = {
-        "03a_gpu_sweep": EXPERIMENTS / "03a_gpu_sweep" / "logs",
-        "03b_cpu_sweep": EXPERIMENTS / "03b_cpu_sweep" / "logs",
-        "03c_gpu_ttft_tpot": EXPERIMENTS / "03c_gpu_ttft_tpot" / "logs",
+        "gpu": EXPERIMENTS / "03a_gpu_sweep" / "logs",
+        "cpu": EXPERIMENTS / "03b_cpu_sweep" / "logs",
+        "ttft": EXPERIMENTS / "03c_gpu_ttft_tpot" / "logs",
     }
-    data = {}
+    data_by_src = {src: {} for src in log_sources}
     for src, log_dir in log_sources.items():
         for path in sorted(log_dir.glob("*.log")):
             parsed = parse_log(path)
             if parsed:
-                # Key by filename so the old hardcoded lookups still match.
-                data[path.name] = parsed
+                data_by_src[src][path.name] = parsed
                 print(f"parsed {src}/{path.name}: {len(parsed)} variants")
+
+    data = {}
+    for fname, parsed in data_by_src["gpu"].items():
+        data[fname] = parsed
+    for fname, parsed in data_by_src["cpu"].items():
+        data[fname] = parsed
+    for fname, parsed in data_by_src["ttft"].items():
+        data[f"ttft__{fname}"] = parsed
 
     if not data:
         print("no log data found")
