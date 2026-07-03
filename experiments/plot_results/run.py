@@ -21,9 +21,9 @@ import numpy as np
 
 HERE = pathlib.Path(__file__).parent
 EXPERIMENTS = HERE.parent
-FIGS_GPU = EXPERIMENTS / "03a_gpu_sweep" / "figs"
-FIGS_CPU = EXPERIMENTS / "03b_cpu_sweep" / "figs"
-FIGS_TTFT = EXPERIMENTS / "03c_gpu_ttft_tpot" / "figs"
+FIGS_GPU = EXPERIMENTS / "gpu_sweep" / "figs"
+FIGS_CPU = EXPERIMENTS / "cpu_sweep" / "figs"
+FIGS_TTFT = EXPERIMENTS / "gpu_ttft_tpot" / "figs"
 FIGS_ACC = HERE / "figs"
 for d in (FIGS_GPU, FIGS_CPU, FIGS_TTFT, FIGS_ACC):
     d.mkdir(parents=True, exist_ok=True)
@@ -289,7 +289,7 @@ def fig_e_acc_vs_jpt(data, out):
 
 
 def fig_f_ttft_tpot(data, out_ttft, out_tpot):
-    """TTFT and TPOT bar charts from the ttft source."""
+    """Legacy combined chart kept for backward compatibility. Per-model splits below are cleaner."""
     v2_files = sorted([k for k in data if k.startswith("ttft__")])
     if not v2_files:
         print("  no ttft logs found - skipping TTFT/TPOT figures")
@@ -312,6 +312,58 @@ def fig_f_ttft_tpot(data, out_ttft, out_tpot):
     fig.savefig(out_tpot, dpi=300)
     plt.close(fig)
     print(f"  wrote {out_tpot.name}")
+
+
+def fig_ttft_tpot_per_model(data, model_tag, label, out_ttft, out_tpot):
+    """TTFT and TPOT for a single model, 3 bars per variant (Auto/LPM/HPM)."""
+    mode_files = {
+        "Auto": f"ttft__{model_tag}_pm-auto.log",
+        "LPM":  f"ttft__{model_tag}_pm-low.log",
+        "HPM":  f"ttft__{model_tag}_pm-high.log",
+    }
+    if not any(k in data for k in mode_files.values()):
+        print(f"  no ttft logs for {model_tag} - skipping")
+        return
+    ttft_series, tpot_series = {}, {}
+    for mode, key in mode_files.items():
+        if key not in data:
+            continue
+        d = data[key]
+        ttft_series[mode] = ([d.get(v, {}).get("ttft", np.nan) for v in VARIANTS],
+                             [0]*len(VARIANTS))
+        tpot_series[mode] = ([d.get(v, {}).get("tpot", np.nan) for v in VARIANTS],
+                             [d.get(v, {}).get("tpot_sd", 0) for v in VARIANTS])
+    fig, ax = plt.subplots(figsize=(7, 4))
+    grouped_bar(ax, VARIANTS, ttft_series, "TTFT (ms)", f"Time to first token ({label})")
+    fig.tight_layout(); fig.savefig(out_ttft, dpi=300); plt.close(fig)
+    print(f"  wrote {out_ttft.name}")
+    fig, ax = plt.subplots(figsize=(7, 4))
+    grouped_bar(ax, VARIANTS, tpot_series, "TPOT (ms)", f"Time per output token ({label})")
+    fig.tight_layout(); fig.savefig(out_tpot, dpi=300); plt.close(fig)
+    print(f"  wrote {out_tpot.name}")
+
+
+def fig_jpt_per_model(data, model_tag, label, out):
+    """Energy per token chart for a single model, 3 bars per variant (Auto/LPM/HPM)."""
+    mode_files = {
+        "Auto": f"{model_tag}_pm-auto.log",
+        "LPM":  f"{model_tag}_pm-low.log",
+        "HPM":  f"{model_tag}_pm-high.log",
+    }
+    if not any(k in data for k in mode_files.values()):
+        print(f"  no gpu logs for {model_tag} - skipping")
+        return
+    series = {}
+    for mode, key in mode_files.items():
+        if key not in data:
+            continue
+        d = data[key]
+        series[mode] = ([d.get(v, {}).get("jpt", np.nan) for v in VARIANTS],
+                        [d.get(v, {}).get("jpt_sd", 0) for v in VARIANTS])
+    fig, ax = plt.subplots(figsize=(7, 4))
+    grouped_bar(ax, VARIANTS, series, "J/tok", f"Energy per token across power modes ({label})")
+    fig.tight_layout(); fig.savefig(out, dpi=300); plt.close(fig)
+    print(f"  wrote {out.name}")
 
 
 def fig_d_wall_by_powermode(data, out):
@@ -347,9 +399,9 @@ def main():
     })
 
     log_sources = {
-        "gpu": EXPERIMENTS / "03a_gpu_sweep" / "logs",
-        "cpu": EXPERIMENTS / "03b_cpu_sweep" / "logs",
-        "ttft": EXPERIMENTS / "03c_gpu_ttft_tpot" / "logs",
+        "gpu": EXPERIMENTS / "gpu_sweep" / "logs",
+        "cpu": EXPERIMENTS / "cpu_sweep" / "logs",
+        "ttft": EXPERIMENTS / "gpu_ttft_tpot" / "logs",
     }
     data_by_src = {src: {} for src in log_sources}
     for src, log_dir in log_sources.items():
@@ -381,6 +433,22 @@ def main():
     fig_d_wall_by_powermode(data, FIGS_GPU / "wall_time_across_power_modes.png")
     fig_e_acc_vs_jpt(data, FIGS_ACC / "accuracy_vs_energy.png")
     fig_f_ttft_tpot(data, FIGS_TTFT / "time_to_first_token.png", FIGS_TTFT / "time_per_output_token.png")
+
+    models = (
+        ("qwen-0.5b", "Qwen-0.5B"),
+        ("qwen-1.5b", "Qwen-1.5B"),
+        ("llama-1b",  "Llama-3.2-1B"),
+    )
+    for tag, label in models:
+        fig_ttft_tpot_per_model(
+            data, tag, label,
+            FIGS_TTFT / f"ttft_{tag}.png",
+            FIGS_TTFT / f"tpot_{tag}.png",
+        )
+        fig_jpt_per_model(
+            data, tag, label,
+            FIGS_GPU / f"energy_per_token_{tag}.png",
+        )
     print(f"\nfigures landed in: {FIGS_GPU.parent}, {FIGS_CPU.parent}, {FIGS_TTFT.parent}, {FIGS_ACC.parent}")
 
 

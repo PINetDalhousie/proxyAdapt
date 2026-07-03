@@ -1,0 +1,4 @@
+mode    E-cluster  P0-cluster  P1-cluster      GPU
+auto         1373        1372        3211     1578
+lpm          1603        1382        2146      778
+high         1660        2513        2614     1577
