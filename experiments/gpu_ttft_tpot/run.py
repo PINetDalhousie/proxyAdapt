@@ -36,6 +36,8 @@ class Trial(TypedDict):
 N_TRIALS = 5
 WARMUP_TRIALS = 1
 IDLE_SAMPLES = 5
+GPU_MEM_FRAC = 0.3
+GPU_LABEL = "NVIDIA CUDA" if BACKEND == "nvml" else "Apple Metal / MLX"
 
 MODEL_CHOICES = {
     "1": "Qwen/Qwen2.5-0.5B-Instruct",
@@ -109,11 +111,11 @@ def run_variant(v, model, baseline):
         f"cache={v['cache']} max_tokens={v['max_tokens']}"
     )
 
-    llm = LLM(
-        model=model,
-        max_num_seqs=v["max_num_seqs"],
-        enable_prefix_caching=v["cache"],
-    )
+    kw = dict(model=model, max_num_seqs=v["max_num_seqs"], enable_prefix_caching=v["cache"])
+    if BACKEND == "nvml":
+        kw["dtype"] = "half"  # turing has no bf16
+        kw["gpu_memory_utilization"] = GPU_MEM_FRAC
+    llm = LLM(**kw)
     params = SamplingParams(temperature=0.0, max_tokens=v["max_tokens"])
 
     print("  probing TTFT (max_tokens=1 x 5)...")
@@ -157,7 +159,7 @@ def run_variant(v, model, baseline):
     tps = [t["tokens"] / t["wall"] for t in measured]
     tpots = [t["tpot_ms"] for t in measured]
 
-    print(f"\n  --- GPU (Apple Metal / MLX) summary, n={N_TRIALS} ---")
+    print(f"\n  --- GPU ({GPU_LABEL}) summary, n={N_TRIALS} ---")
     print(f"  wall:        {statistics.mean(walls):.3f} +/- {statistics.stdev(walls):.3f} s")
     print(f"  energy_raw:  {statistics.mean(e_raw):.2f} +/- {statistics.stdev(e_raw):.2f} J")
     print(f"  energy_net:  {statistics.mean(e_net):.2f} +/- {statistics.stdev(e_net):.2f} J  (idle subtracted)")
@@ -174,7 +176,7 @@ def run_variant(v, model, baseline):
 
 def main():
     model = pick_model()
-    print(f"\nbackend: {BACKEND}  (Apple GPU via vllm-metal / MLX)")
+    print(f"\nbackend: {BACKEND}  ({GPU_LABEL})")
     print(f"model: {model}")
     print(f"trials per variant: {WARMUP_TRIALS} warmup + {N_TRIALS} measured (+ 5 TTFT probes)")
     print(f"\ncalibrating idle baseline ({IDLE_SAMPLES} x 1s windows)...")
