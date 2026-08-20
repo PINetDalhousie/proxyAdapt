@@ -9,6 +9,8 @@ This is the same shape Ifath/Haque and throttLL'eM use to derive TBT.
 
 from __future__ import annotations
 
+import os
+
 import statistics
 import time
 from typing import Any, TypedDict
@@ -33,8 +35,8 @@ class Trial(TypedDict):
     m: Any
 
 
-N_TRIALS = 5
-WARMUP_TRIALS = 1
+N_TRIALS = int(os.getenv("N_TRIALS", "10"))       # >=10 for statistical significance
+WARMUP_TRIALS = int(os.getenv("WARMUP_TRIALS", "1"))
 IDLE_SAMPLES = 5
 GPU_MEM_FRAC = 0.3
 GPU_LABEL = "NVIDIA CUDA" if BACKEND == "nvml" else "Apple Metal / MLX"

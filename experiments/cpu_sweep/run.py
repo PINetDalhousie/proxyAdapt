@@ -7,6 +7,8 @@ hardware comparison use NVML on a server that has both CPU and GPU.
 
 from __future__ import annotations
 
+import os
+
 import statistics
 from typing import Any, TypedDict
 
@@ -29,8 +31,8 @@ class Trial(TypedDict):
     m: Any
 
 
-N_TRIALS = 5
-WARMUP_TRIALS = 1
+N_TRIALS = int(os.getenv("N_TRIALS", "10"))       # >=10 for statistical significance
+WARMUP_TRIALS = int(os.getenv("WARMUP_TRIALS", "1"))
 IDLE_SAMPLES = 5
 
 MODEL_CHOICES = {
