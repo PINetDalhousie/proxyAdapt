@@ -1,0 +1,498 @@
+Selection [1/2/3]: 
+backend: nvml  model: Qwen/Qwen2.5-0.5B-Instruct
+trials per batch: 1 warmup + 10 measured
+prompt pool: Alpaca instruction subset (shared, deterministic), shared system prompt
+
+calibrating idle baseline (5 x 1s windows)...
+[2026-08-20 15:17:23,958] [zeus.device.gpu.nvidia](nvidia.py:47) pynvml is available and initialized.
+[2026-08-20 15:17:23,965] [zeus.device.cpu.rapl](rapl.py:139) RAPL is available.
+[2026-08-20 15:17:23,965] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:17:23,966] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+[2026-08-20 15:17:24,073] [zeus.utils.framework](framework.py:25) PyTorch with CUDA support is available.
+`torch_dtype` is deprecated! Use `dtype` instead!
+  IdleBaseline(mean=56.024 W, sd=0.327 W, n=5)
+WARNING 08-20 15:17:30 config.py:2276] Casting torch.bfloat16 to torch.float16.
+INFO 08-20 15:17:42 config.py:510] This model supports multiple tasks: {'generate', 'embed', 'score', 'reward', 'classify'}. Defaulting to 'generate'.
+INFO 08-20 15:17:42 llm_engine.py:234] Initializing an LLM engine (v0.6.6.post1) with config: model='Qwen/Qwen2.5-0.5B-Instruct', speculative_config=None, tokenizer='Qwen/Qwen2.5-0.5B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, override_neuron_config=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, quantization_param_path=None, device_config=cuda, decoding_config=DecodingConfig(guided_decoding_backend='xgrammar'), observability_config=ObservabilityConfig(otlp_traces_endpoint=None, collect_model_forward_time=False, collect_model_execute_time=False), seed=0, served_model_name=Qwen/Qwen2.5-0.5B-Instruct, num_scheduler_steps=1, multi_step_stream_outputs=True, enable_prefix_caching=True, chunked_prefill_enabled=False, use_async_output_proc=True, disable_mm_preprocessor_cache=False, mm_processor_kwargs=None, pooler_config=None, compilation_config={"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output"],"candidate_compile_sizes":[],"compile_sizes":[],"capture_sizes":[128,120,112,104,96,88,80,72,64,56,48,40,32,24,16,8,4,2,1],"max_capture_size":128}, use_cached_outputs=False, 
+INFO 08-20 15:17:44 selector.py:217] Cannot use FlashAttention-2 backend for Volta and Turing GPUs.
+INFO 08-20 15:17:44 selector.py:129] Using XFormers backend.
+INFO 08-20 15:17:45 model_runner.py:1094] Starting to load model Qwen/Qwen2.5-0.5B-Instruct...
+INFO 08-20 15:17:46 weight_utils.py:251] Using model weights format ['*.safetensors']
+INFO 08-20 15:17:46 weight_utils.py:296] No model.safetensors.index.json found in remote.
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:14<00:00, 14.22s/it]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:14<00:00, 14.22s/it]
+
+INFO 08-20 15:18:01 model_runner.py:1099] Loading model weights took 0.9276 GB
+INFO 08-20 15:18:03 worker.py:241] Memory profiling takes 2.33 seconds
+INFO 08-20 15:18:03 worker.py:241] the current vLLM instance can use total_gpu_memory (47.27GiB) x gpu_memory_utilization (0.30) = 14.18GiB
+INFO 08-20 15:18:03 worker.py:241] model weights take 0.93GiB; non_torch_memory takes 0.12GiB; PyTorch activation peak memory takes 1.12GiB; the rest of the memory reserved for KV Cache is 12.02GiB.
+INFO 08-20 15:18:03 gpu_executor.py:76] # GPU blocks: 65629, # CPU blocks: 21845
+INFO 08-20 15:18:03 gpu_executor.py:80] Maximum concurrency for 32768 tokens per request: 32.05x
+INFO 08-20 15:18:06 model_runner.py:1415] Capturing cudagraphs for decoding. This may lead to unexpected consequences if the model is not static. To run the model in eager mode, set 'enforce_eager=True' or use '--enforce-eager' in the CLI. If out-of-memory error occurs during cudagraph capture, consider decreasing `gpu_memory_utilization` or switching to eager mode. You can also reduce the `max_num_seqs` as needed to decrease memory usage.
+Capturing CUDA graph shapes:   0%|          | 0/19 [00:00<?, ?it/s]Capturing CUDA graph shapes:   5%|▌         | 1/19 [00:00<00:14,  1.22it/s]Capturing CUDA graph shapes:  11%|█         | 2/19 [00:01<00:10,  1.55it/s]Capturing CUDA graph shapes:  16%|█▌        | 3/19 [00:01<00:09,  1.70it/s]Capturing CUDA graph shapes:  21%|██        | 4/19 [00:02<00:08,  1.78it/s]Capturing CUDA graph shapes:  26%|██▋       | 5/19 [00:02<00:07,  1.82it/s]Capturing CUDA graph shapes:  32%|███▏      | 6/19 [00:03<00:07,  1.85it/s]Capturing CUDA graph shapes:  37%|███▋      | 7/19 [00:03<00:06,  1.87it/s]Capturing CUDA graph shapes:  42%|████▏     | 8/19 [00:04<00:05,  1.88it/s]Capturing CUDA graph shapes:  47%|████▋     | 9/19 [00:05<00:05,  1.85it/s]Capturing CUDA graph shapes:  53%|█████▎    | 10/19 [00:05<00:04,  1.87it/s]Capturing CUDA graph shapes:  58%|█████▊    | 11/19 [00:06<00:04,  1.89it/s]Capturing CUDA graph shapes:  63%|██████▎   | 12/19 [00:06<00:03,  1.90it/s]Capturing CUDA graph shapes:  68%|██████▊   | 13/19 [00:07<00:03,  1.73it/s]Capturing CUDA graph shapes:  74%|███████▎  | 14/19 [00:07<00:02,  1.77it/s]Capturing CUDA graph shapes:  79%|███████▉  | 15/19 [00:08<00:02,  1.79it/s]Capturing CUDA graph shapes:  84%|████████▍ | 16/19 [00:08<00:01,  1.83it/s]Capturing CUDA graph shapes:  89%|████████▉ | 17/19 [00:09<00:01,  1.83it/s]Capturing CUDA graph shapes:  95%|█████████▍| 18/19 [00:10<00:00,  1.66it/s]Capturing CUDA graph shapes: 100%|██████████| 19/19 [00:10<00:00,  1.53it/s]Capturing CUDA graph shapes: 100%|██████████| 19/19 [00:10<00:00,  1.74it/s]
+INFO 08-20 15:18:17 model_runner.py:1535] Graph capturing finished in 11 secs, took 0.11 GiB
+INFO 08-20 15:18:17 llm_engine.py:431] init engine (profile, create kv cache, warmup model) took 16.09 seconds
+
+====================== variant: b1 ======================
+batch=1 max_num_seqs=128 cache=True max_tokens=128
+[2026-08-20 15:18:20,880] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:20,880] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 1/11 (warmup ) wall=0.92s J_net=22.70 tok=128 [discarded]
+[2026-08-20 15:18:21,798] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:21,799] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 2/11 (measure) wall=6.59s J_net=38.18 tok=128
+[2026-08-20 15:18:28,384] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:28,384] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 3/11 (measure) wall=0.71s J_net=25.26 tok=128
+[2026-08-20 15:18:29,092] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:29,092] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 4/11 (measure) wall=0.70s J_net=25.16 tok=128
+[2026-08-20 15:18:29,796] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:29,796] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 5/11 (measure) wall=0.71s J_net=24.73 tok=128
+[2026-08-20 15:18:30,505] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:30,505] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 6/11 (measure) wall=0.70s J_net=25.49 tok=128
+[2026-08-20 15:18:31,208] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:31,208] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 7/11 (measure) wall=0.70s J_net=25.50 tok=128
+[2026-08-20 15:18:31,912] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:31,912] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 8/11 (measure) wall=0.70s J_net=25.81 tok=128
+[2026-08-20 15:18:32,612] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:32,613] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 9/11 (measure) wall=0.70s J_net=25.89 tok=128
+[2026-08-20 15:18:33,310] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:33,310] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 10/11 (measure) wall=0.70s J_net=17.14 tok=128
+[2026-08-20 15:18:34,006] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:34,006] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 11/11 (measure) wall=0.70s J_net=26.40 tok=128
+
+  --- batch=1 summary, n=10 ---
+  wall:        1.290 +/- 1.861 s
+  energy_net:  25.96 +/- 5.06 J  (idle subtracted)
+  tok/s:       166.2 +/- 51.6
+  J/tok (net): 0.2028 +/- 0.0395
+
+====================== variant: b2 ======================
+batch=2 max_num_seqs=128 cache=True max_tokens=128
+[2026-08-20 15:18:34,859] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:34,859] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 1/11 (warmup ) wall=0.74s J_net=19.13 tok=227 [discarded]
+[2026-08-20 15:18:35,597] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:35,597] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 2/11 (measure) wall=0.74s J_net=31.18 tok=227
+[2026-08-20 15:18:36,332] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:36,333] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 3/11 (measure) wall=0.74s J_net=21.05 tok=227
+[2026-08-20 15:18:37,070] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:37,070] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 4/11 (measure) wall=0.73s J_net=21.09 tok=227
+[2026-08-20 15:18:37,806] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:37,806] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 5/11 (measure) wall=0.74s J_net=31.62 tok=227
+[2026-08-20 15:18:38,542] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:38,542] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 6/11 (measure) wall=0.74s J_net=21.59 tok=227
+[2026-08-20 15:18:39,283] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:39,283] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 7/11 (measure) wall=0.75s J_net=19.73 tok=227
+[2026-08-20 15:18:40,035] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:40,035] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 8/11 (measure) wall=0.74s J_net=29.34 tok=227
+[2026-08-20 15:18:40,778] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:40,778] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 9/11 (measure) wall=0.74s J_net=20.54 tok=227
+[2026-08-20 15:18:41,515] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:41,515] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 10/11 (measure) wall=0.74s J_net=21.36 tok=227
+[2026-08-20 15:18:42,253] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:42,253] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 11/11 (measure) wall=0.74s J_net=31.35 tok=227
+
+  --- batch=2 summary, n=10 ---
+  wall:        0.739 +/- 0.005 s
+  energy_net:  24.89 +/- 5.21 J  (idle subtracted)
+  tok/s:       307.1 +/- 2.0
+  J/tok (net): 0.1096 +/- 0.0230
+
+====================== variant: b4 ======================
+batch=4 max_num_seqs=128 cache=True max_tokens=128
+[2026-08-20 15:18:43,137] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:43,137] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 1/11 (warmup ) wall=0.78s J_net=25.26 tok=483 [discarded]
+[2026-08-20 15:18:43,913] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:43,913] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 2/11 (measure) wall=0.77s J_net=27.00 tok=483
+[2026-08-20 15:18:44,688] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:44,688] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 3/11 (measure) wall=0.77s J_net=18.78 tok=483
+[2026-08-20 15:18:45,461] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:45,462] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 4/11 (measure) wall=0.77s J_net=27.69 tok=483
+[2026-08-20 15:18:46,233] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:46,233] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 5/11 (measure) wall=0.77s J_net=26.78 tok=483
+[2026-08-20 15:18:47,005] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:47,005] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 6/11 (measure) wall=0.77s J_net=19.31 tok=483
+[2026-08-20 15:18:47,774] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:47,774] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 7/11 (measure) wall=0.77s J_net=28.29 tok=483
+[2026-08-20 15:18:48,543] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:48,544] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 8/11 (measure) wall=0.77s J_net=28.00 tok=483
+[2026-08-20 15:18:49,312] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:49,312] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 9/11 (measure) wall=0.77s J_net=19.17 tok=483
+[2026-08-20 15:18:50,083] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:50,083] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 10/11 (measure) wall=0.77s J_net=28.97 tok=483
+[2026-08-20 15:18:50,851] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:50,851] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 11/11 (measure) wall=0.77s J_net=28.49 tok=483
+
+  --- batch=4 summary, n=10 ---
+  wall:        0.770 +/- 0.002 s
+  energy_net:  25.25 +/- 4.30 J  (idle subtracted)
+  tok/s:       627.0 +/- 1.8
+  J/tok (net): 0.0523 +/- 0.0089
+
+====================== variant: b8 ======================
+batch=8 max_num_seqs=128 cache=True max_tokens=128
+[2026-08-20 15:18:51,779] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:51,779] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 1/11 (warmup ) wall=0.83s J_net=22.80 tok=984 [discarded]
+[2026-08-20 15:18:52,613] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:52,613] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 2/11 (measure) wall=0.83s J_net=33.15 tok=984
+[2026-08-20 15:18:53,445] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:53,445] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 3/11 (measure) wall=0.83s J_net=24.99 tok=984
+[2026-08-20 15:18:54,278] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:54,278] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 4/11 (measure) wall=0.84s J_net=24.25 tok=984
+[2026-08-20 15:18:55,114] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:55,114] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 5/11 (measure) wall=0.83s J_net=34.52 tok=984
+[2026-08-20 15:18:55,948] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:55,948] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 6/11 (measure) wall=0.83s J_net=25.01 tok=984
+[2026-08-20 15:18:56,782] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:56,782] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 7/11 (measure) wall=0.83s J_net=25.78 tok=984
+[2026-08-20 15:18:57,615] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:57,615] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 8/11 (measure) wall=0.83s J_net=25.02 tok=984
+[2026-08-20 15:18:58,448] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:58,448] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 9/11 (measure) wall=0.84s J_net=33.13 tok=984
+[2026-08-20 15:18:59,283] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:18:59,283] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 10/11 (measure) wall=0.83s J_net=25.28 tok=984
+[2026-08-20 15:19:00,115] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:00,116] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 11/11 (measure) wall=0.83s J_net=24.44 tok=984
+
+  --- batch=8 summary, n=10 ---
+  wall:        0.833 +/- 0.001 s
+  energy_net:  27.56 +/- 4.21 J  (idle subtracted)
+  tok/s:       1181.2 +/- 2.1
+  J/tok (net): 0.0280 +/- 0.0043
+
+====================== variant: b16 ======================
+batch=16 max_num_seqs=128 cache=True max_tokens=128
+[2026-08-20 15:19:01,107] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:01,107] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 1/11 (warmup ) wall=0.97s J_net=26.40 tok=1996 [discarded]
+[2026-08-20 15:19:02,075] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:02,075] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 2/11 (measure) wall=0.97s J_net=27.90 tok=1996
+[2026-08-20 15:19:03,042] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:03,042] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 3/11 (measure) wall=0.96s J_net=36.85 tok=1996
+[2026-08-20 15:19:04,006] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:04,006] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 4/11 (measure) wall=0.96s J_net=27.91 tok=1996
+[2026-08-20 15:19:04,969] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:04,969] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 5/11 (measure) wall=0.96s J_net=35.66 tok=1996
+[2026-08-20 15:19:05,934] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:05,934] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 6/11 (measure) wall=0.96s J_net=26.80 tok=1996
+[2026-08-20 15:19:06,898] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:06,898] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 7/11 (measure) wall=0.96s J_net=36.49 tok=1996
+[2026-08-20 15:19:07,863] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:07,863] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 8/11 (measure) wall=0.96s J_net=36.57 tok=1996
+[2026-08-20 15:19:08,827] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:08,827] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 9/11 (measure) wall=0.96s J_net=27.55 tok=1996
+[2026-08-20 15:19:09,791] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:09,791] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 10/11 (measure) wall=0.96s J_net=37.18 tok=1996
+[2026-08-20 15:19:10,755] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:10,755] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 11/11 (measure) wall=0.96s J_net=27.99 tok=1996
+
+  --- batch=16 summary, n=10 ---
+  wall:        0.964 +/- 0.001 s
+  energy_net:  32.09 +/- 4.73 J  (idle subtracted)
+  tok/s:       2070.6 +/- 1.8
+  J/tok (net): 0.0161 +/- 0.0024
+
+====================== variant: b24 ======================
+batch=24 max_num_seqs=128 cache=True max_tokens=128
+[2026-08-20 15:19:11,879] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:11,879] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 1/11 (warmup ) wall=1.15s J_net=33.99 tok=3020 [discarded]
+[2026-08-20 15:19:13,025] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:13,025] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 2/11 (measure) wall=1.14s J_net=44.78 tok=3020
+[2026-08-20 15:19:14,168] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:14,168] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 3/11 (measure) wall=1.14s J_net=34.04 tok=3020
+[2026-08-20 15:19:15,313] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:15,314] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 4/11 (measure) wall=1.14s J_net=33.84 tok=3020
+[2026-08-20 15:19:16,457] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:16,457] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 5/11 (measure) wall=1.14s J_net=43.63 tok=3020
+[2026-08-20 15:19:17,601] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:17,602] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 6/11 (measure) wall=1.68s J_net=35.54 tok=3020
+[2026-08-20 15:19:19,278] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:19,278] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 7/11 (measure) wall=1.14s J_net=43.63 tok=3020
+[2026-08-20 15:19:20,423] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:20,423] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 8/11 (measure) wall=1.14s J_net=34.85 tok=3020
+[2026-08-20 15:19:21,567] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:21,567] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 9/11 (measure) wall=1.14s J_net=44.22 tok=3020
+[2026-08-20 15:19:22,711] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:22,711] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 10/11 (measure) wall=1.15s J_net=35.35 tok=3020
+[2026-08-20 15:19:23,857] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:23,857] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 11/11 (measure) wall=1.14s J_net=35.70 tok=3020
+
+  --- batch=24 summary, n=10 ---
+  wall:        1.197 +/- 0.168 s
+  energy_net:  38.56 +/- 4.79 J  (idle subtracted)
+  tok/s:       2556.1 +/- 265.1
+  J/tok (net): 0.0128 +/- 0.0016
+
+====================== variant: b32 ======================
+batch=32 max_num_seqs=128 cache=True max_tokens=128
+[2026-08-20 15:19:25,162] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:25,162] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 1/11 (warmup ) wall=1.28s J_net=43.31 tok=4044 [discarded]
+[2026-08-20 15:19:26,445] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:26,445] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 2/11 (measure) wall=1.28s J_net=35.46 tok=4044
+[2026-08-20 15:19:27,726] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:27,727] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 3/11 (measure) wall=1.28s J_net=45.46 tok=4044
+[2026-08-20 15:19:29,007] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:29,007] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 4/11 (measure) wall=1.28s J_net=43.85 tok=4044
+[2026-08-20 15:19:30,292] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:30,293] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 5/11 (measure) wall=1.28s J_net=44.25 tok=4044
+[2026-08-20 15:19:31,575] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:31,575] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 6/11 (measure) wall=1.28s J_net=35.86 tok=4044
+[2026-08-20 15:19:32,858] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:32,858] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 7/11 (measure) wall=1.28s J_net=45.55 tok=4044
+[2026-08-20 15:19:34,142] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:34,142] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 8/11 (measure) wall=1.28s J_net=46.15 tok=4044
+[2026-08-20 15:19:35,424] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:35,424] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 9/11 (measure) wall=1.28s J_net=44.64 tok=4044
+[2026-08-20 15:19:36,706] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:36,706] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 10/11 (measure) wall=1.28s J_net=35.86 tok=4044
+[2026-08-20 15:19:37,991] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:37,991] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 11/11 (measure) wall=1.28s J_net=45.98 tok=4044
+
+  --- batch=32 summary, n=10 ---
+  wall:        1.283 +/- 0.002 s
+  energy_net:  42.31 +/- 4.60 J  (idle subtracted)
+  tok/s:       3153.1 +/- 4.0
+  J/tok (net): 0.0105 +/- 0.0011
+
+====================== variant: b48 ======================
+batch=48 max_num_seqs=128 cache=True max_tokens=128
+[2026-08-20 15:19:39,435] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:39,436] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 1/11 (warmup ) wall=1.75s J_net=50.88 tok=6082 [discarded]
+[2026-08-20 15:19:41,189] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:41,190] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 2/11 (measure) wall=1.74s J_net=61.08 tok=6082
+[2026-08-20 15:19:42,934] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:42,934] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 3/11 (measure) wall=1.75s J_net=51.68 tok=6082
+[2026-08-20 15:19:44,681] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:44,681] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 4/11 (measure) wall=1.75s J_net=51.32 tok=6082
+[2026-08-20 15:19:46,427] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:46,428] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 5/11 (measure) wall=1.75s J_net=61.31 tok=6082
+[2026-08-20 15:19:48,177] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:48,177] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 6/11 (measure) wall=1.75s J_net=52.82 tok=6082
+[2026-08-20 15:19:49,923] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:49,923] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 7/11 (measure) wall=1.75s J_net=51.24 tok=6082
+[2026-08-20 15:19:51,673] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:51,673] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 8/11 (measure) wall=1.75s J_net=61.69 tok=6082
+[2026-08-20 15:19:53,422] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:53,422] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 9/11 (measure) wall=1.75s J_net=52.94 tok=6082
+[2026-08-20 15:19:55,170] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:55,170] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 10/11 (measure) wall=1.75s J_net=53.08 tok=6082
+[2026-08-20 15:19:56,920] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:56,920] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 11/11 (measure) wall=1.75s J_net=62.66 tok=6082
+
+  --- batch=48 summary, n=10 ---
+  wall:        1.747 +/- 0.002 s
+  energy_net:  55.98 +/- 4.96 J  (idle subtracted)
+  tok/s:       3480.5 +/- 3.5
+  J/tok (net): 0.0092 +/- 0.0008
+
+====================== variant: b64 ======================
+batch=64 max_num_seqs=128 cache=True max_tokens=128
+[2026-08-20 15:19:58,829] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:19:58,830] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 1/11 (warmup ) wall=2.08s J_net=67.94 tok=8035 [discarded]
+[2026-08-20 15:20:00,907] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:00,907] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 2/11 (measure) wall=2.07s J_net=70.13 tok=8035
+[2026-08-20 15:20:02,979] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:02,979] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 3/11 (measure) wall=2.07s J_net=62.03 tok=8035
+[2026-08-20 15:20:05,052] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:05,052] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 4/11 (measure) wall=2.07s J_net=70.38 tok=8035
+[2026-08-20 15:20:07,126] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:07,126] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 5/11 (measure) wall=2.08s J_net=61.38 tok=8035
+[2026-08-20 15:20:09,203] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:09,203] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 6/11 (measure) wall=2.09s J_net=70.08 tok=8035
+[2026-08-20 15:20:11,289] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:11,289] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 7/11 (measure) wall=2.07s J_net=71.51 tok=8035
+[2026-08-20 15:20:13,365] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:13,365] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 8/11 (measure) wall=2.08s J_net=62.72 tok=8035
+[2026-08-20 15:20:15,442] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:15,442] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 9/11 (measure) wall=2.08s J_net=71.80 tok=8035
+[2026-08-20 15:20:17,518] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:17,518] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 10/11 (measure) wall=2.08s J_net=71.51 tok=8035
+[2026-08-20 15:20:19,597] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:19,597] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 11/11 (measure) wall=2.08s J_net=62.20 tok=8035
+
+  --- batch=64 summary, n=10 ---
+  wall:        2.076 +/- 0.004 s
+  energy_net:  67.37 +/- 4.60 J  (idle subtracted)
+  tok/s:       3869.6 +/- 7.9
+  J/tok (net): 0.0084 +/- 0.0006
+
+====================== variant: b96 ======================
+batch=96 max_num_seqs=128 cache=True max_tokens=128
+[2026-08-20 15:20:21,838] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:21,838] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 1/11 (warmup ) wall=3.53s J_net=99.55 tok=12108 [discarded]
+[2026-08-20 15:20:25,373] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:25,373] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 2/11 (measure) wall=2.95s J_net=92.01 tok=12108
+[2026-08-20 15:20:28,324] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:28,324] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 3/11 (measure) wall=2.96s J_net=101.56 tok=12108
+[2026-08-20 15:20:31,285] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:31,285] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 4/11 (measure) wall=2.96s J_net=92.34 tok=12108
+[2026-08-20 15:20:34,244] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:34,244] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 5/11 (measure) wall=2.96s J_net=102.45 tok=12108
+[2026-08-20 15:20:37,203] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:37,203] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 6/11 (measure) wall=2.96s J_net=92.53 tok=12108
+[2026-08-20 15:20:40,164] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:40,165] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 7/11 (measure) wall=2.97s J_net=101.99 tok=12108
+[2026-08-20 15:20:43,133] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:43,133] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 8/11 (measure) wall=2.96s J_net=93.53 tok=12108
+[2026-08-20 15:20:46,096] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:46,097] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 9/11 (measure) wall=2.97s J_net=102.76 tok=12108
+[2026-08-20 15:20:49,064] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:49,064] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 10/11 (measure) wall=2.96s J_net=94.49 tok=12108
+[2026-08-20 15:20:52,025] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:52,025] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 11/11 (measure) wall=2.97s J_net=103.25 tok=12108
+
+  --- batch=96 summary, n=10 ---
+  wall:        2.962 +/- 0.006 s
+  energy_net:  97.69 +/- 5.03 J  (idle subtracted)
+  tok/s:       4088.0 +/- 8.0
+  J/tok (net): 0.0081 +/- 0.0004
+
+====================== variant: b128 ======================
+batch=128 max_num_seqs=128 cache=True max_tokens=128
+[2026-08-20 15:20:55,156] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:55,156] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 1/11 (warmup ) wall=3.57s J_net=122.94 tok=16002 [discarded]
+[2026-08-20 15:20:58,725] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:20:58,725] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 2/11 (measure) wall=3.55s J_net=115.91 tok=16002
+[2026-08-20 15:21:02,276] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:21:02,276] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 3/11 (measure) wall=3.55s J_net=117.03 tok=16002
+[2026-08-20 15:21:05,829] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:21:05,829] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 4/11 (measure) wall=4.15s J_net=124.88 tok=16002
+[2026-08-20 15:21:09,976] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:21:09,976] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 5/11 (measure) wall=3.55s J_net=125.87 tok=16002
+[2026-08-20 15:21:13,530] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:21:13,530] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 6/11 (measure) wall=3.56s J_net=116.14 tok=16002
+[2026-08-20 15:21:17,088] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:21:17,088] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 7/11 (measure) wall=3.56s J_net=116.53 tok=16002
+[2026-08-20 15:21:20,648] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:21:20,648] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 8/11 (measure) wall=3.56s J_net=124.74 tok=16002
+[2026-08-20 15:21:24,209] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:21:24,209] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 9/11 (measure) wall=3.56s J_net=116.78 tok=16002
+[2026-08-20 15:21:27,769] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:21:27,769] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 10/11 (measure) wall=3.56s J_net=116.18 tok=16002
+[2026-08-20 15:21:31,333] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
+[2026-08-20 15:21:31,333] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
+  trial 11/11 (measure) wall=3.57s J_net=125.39 tok=16002
+
+  --- batch=128 summary, n=10 ---
+  wall:        3.618 +/- 0.186 s
+  energy_net:  119.95 +/- 4.56 J  (idle subtracted)
+  tok/s:       4432.6 +/- 201.6
+  J/tok (net): 0.0075 +/- 0.0003
+[rank0]:[W820 15:21:36.377683184 ProcessGroupNCCL.cpp:1250] Warning: WARNING: process group has NOT been destroyed before we destruct ProcessGroupNCCL. On normal program exit, the application should call destroy_process_group to ensure that any pending NCCL operations have finished in this process. In rare cases this process can exit before this point and block the progress of another member of the process group. This constraint has always been present,  but this warning has only been added since PyTorch 2.4 (function operator())

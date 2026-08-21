@@ -1,0 +1,459 @@
+INFO 08-20 09:32:44 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 08-20 09:32:44 [__init__.py:46] - metal -> vllm_metal:register
+INFO 08-20 09:32:44 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 08-20 09:32:47 [__init__.py:238] Platform plugin metal is activated
+INFO 08-20 09:32:47 [importing.py:69] Triton not installed or not compatible; certain GPU-related functions will not be available.
+
+Choose model:
+  1) Qwen/Qwen2.5-0.5B-Instruct
+  2) Qwen/Qwen2.5-1.5B-Instruct
+  3) unsloth/Llama-3.2-1B-Instruct
+Selection [1/2/3]: 
+backend: apple_iorep  (Apple Metal / MLX)
+model: unsloth/Llama-3.2-1B-Instruct
+trials per variant: 1 warmup + 10 measured (+ 5 TTFT probes)
+
+calibrating idle baseline (5 x 1s windows)...
+  IdleBaseline(mean=0.356 W, sd=0.122 W, n=5)  (356 mJ/s idle floor)
+
+====================== variant: single ======================
+prompts=1 max_num_seqs=4 cache=True max_tokens=64
+INFO 08-20 09:32:54 [utils.py:278] non-default args: {'enable_prefix_caching': True, 'max_num_seqs': 4, 'disable_log_stats': True, 'model': 'unsloth/Llama-3.2-1B-Instruct'}
+INFO 08-20 09:32:56 [model.py:617] Resolved architecture: LlamaForCausalLM
+INFO 08-20 09:32:56 [model.py:1752] Using max model len 131072
+INFO 08-20 09:32:56 [scheduler.py:239] Chunked prefill is enabled with max_num_batched_tokens=8192.
+INFO 08-20 09:32:56 [vllm.py:977] Asynchronous scheduling is enabled.
+INFO 08-20 09:32:56 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+INFO 08-20 09:32:56 [platform.py:394] Metal: chunked prefill enabled (paged attention), max_num_batched_tokens=8192
+INFO 08-20 09:32:56 [platform.py:467] Metal memory: 25.8GB total, 18.8GB available
+INFO 08-20 09:33:00 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 08-20 09:33:00 [__init__.py:46] - metal -> vllm_metal:register
+INFO 08-20 09:33:00 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 08-20 09:33:02 [__init__.py:238] Platform plugin metal is activated
+INFO 08-20 09:33:02 [importing.py:69] Triton not installed or not compatible; certain GPU-related functions will not be available.
+(EngineCore pid=13058) INFO 08-20 09:33:03 [core.py:112] Initializing a V1 LLM engine (v0.22.0) with config: model='unsloth/Llama-3.2-1B-Instruct', speculative_config=None, tokenizer='unsloth/Llama-3.2-1B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=131072, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cpu, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=unsloth/Llama-3.2-1B-Instruct, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::plamo2_mamba_mixer', 'vllm::qwen_gdn_attention_core', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::kda_attention', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+(EngineCore pid=13058) INFO 08-20 09:33:03 [worker.py:123] MLX device set to: Device(gpu, 0)
+mx.metal.device_info is deprecated and will be removed in a future version. Use mx.device_info instead.
+(EngineCore pid=13058) INFO 08-20 09:33:03 [utils.py:73] Set Metal wired_limit to 17.8 GB
+(EngineCore pid=13058) INFO 08-20 09:33:03 [worker.py:131] PyTorch device set to: mps
+(EngineCore pid=13058) INFO 08-20 09:33:03 [parallel_state.py:1422] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://129.173.242.188:52387 backend=gloo
+(EngineCore pid=13058) INFO 08-20 09:33:03 [parallel_state.py:1735] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=13058) INFO 08-20 09:33:04 [model_lifecycle.py:151] Loading model: unsloth/Llama-3.2-1B-Instruct (VLM: False)
+(EngineCore pid=13058) Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 9872.27it/s]
+(EngineCore pid=13058) INFO 08-20 09:33:06 [model_lifecycle.py:207] Model loaded in 2.01s: unsloth/Llama-3.2-1B-Instruct
+(EngineCore pid=13058) INFO 08-20 09:33:12 [cache_policy.py:743] Paged attention: VLLM_METAL_MEMORY_FRACTION=auto, defaulting to 0.90 for paged path
+(EngineCore pid=13058) INFO 08-20 09:33:12 [cache_policy.py:580] Paged attention memory breakdown: metal_limit=19.07GB, fraction=0.9, usable_metal=17.16GB, model_memory=2.47GB, overhead=1.06GB, kv_budget=13.63GB, per_block_bytes=524288, num_blocks=26004, max_tokens_cached=416064
+(EngineCore pid=13058) INFO 08-20 09:33:12 [kv_cache.py:167] KV cache: 13633.6 MB (16 layers, 26004 blocks, 16 tokens/block)
+(EngineCore pid=13058) INFO 08-20 09:33:12 [cache_policy.py:606] Paged attention enabled: 16 layers patched, 26004 blocks allocated (block_size=16, mla=False, turboquant=False, k_quant=N/A)
+(EngineCore pid=13058) INFO 08-20 09:33:12 [cache_policy.py:647] Paged attention: reporting MPS cache capacity (26004 blocks × 524288 bytes = 13.63 GB)
+(EngineCore pid=13058) INFO 08-20 09:33:12 [kv_cache_utils.py:1733] GPU KV cache size: 416,064 tokens
+(EngineCore pid=13058) INFO 08-20 09:33:12 [kv_cache_utils.py:1734] Maximum concurrency for 131,072 tokens per request: 3.17x
+(EngineCore pid=13058) INFO 08-20 09:33:12 [cache_policy.py:315] KV cache config received: 26004 blocks (MLX manages cache internally)
+(EngineCore pid=13058) INFO 08-20 09:33:12 [model_runner.py:812] Warming up model...
+(EngineCore pid=13058) INFO 08-20 09:33:12 [model_runner.py:818] Model warm-up complete
+(EngineCore pid=13058) INFO 08-20 09:33:12 [__init__.py:256] Warming up v2 paged-attention Metal kernels...
+(EngineCore pid=13058) INFO 08-20 09:33:12 [__init__.py:237] Native paged-attention Metal kernels loaded
+(EngineCore pid=13058) INFO 08-20 09:33:12 [__init__.py:264] Paged-attention Metal kernel warm-up complete
+(EngineCore pid=13058) INFO 08-20 09:33:12 [core.py:302] init engine (profile, create kv cache, warmup model) took 6.05 s (compilation: 0.06 s)
+(EngineCore pid=13058) INFO 08-20 09:33:16 [vllm.py:977] Asynchronous scheduling is enabled.
+(EngineCore pid=13058) INFO 08-20 09:33:16 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+(EngineCore pid=13058) INFO 08-20 09:33:16 [platform.py:394] Metal: chunked prefill enabled (paged attention), max_num_batched_tokens=8192
+(EngineCore pid=13058) INFO 08-20 09:33:16 [platform.py:467] Metal memory: 25.8GB total, 4.2GB available
+(EngineCore pid=13058) INFO 08-20 09:33:29 [core.py:1266] Shutdown initiated (timeout=0)
+(EngineCore pid=13058) INFO 08-20 09:33:29 [core.py:1289] Shutdown complete
+(EngineCore pid=13058) INFO 08-20 09:33:29 [worker.py:409] Metal worker shutdown complete
+(EngineCore pid=13058) Process EngineCore:
+(EngineCore pid=13058) Traceback (most recent call last):
+(EngineCore pid=13058)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1158, in run_engine_core
+(EngineCore pid=13058)     engine_core.run_busy_loop()
+(EngineCore pid=13058)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1201, in run_busy_loop
+(EngineCore pid=13058)     raise SystemExit
+(EngineCore pid=13058) SystemExit
+(EngineCore pid=13058) 
+(EngineCore pid=13058) During handling of the above exception, another exception occurred:
+(EngineCore pid=13058) 
+(EngineCore pid=13058) Traceback (most recent call last):
+(EngineCore pid=13058)   File "/Users/osebhulimenegbor/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+(EngineCore pid=13058)     self.run()
+(EngineCore pid=13058)   File "/Users/osebhulimenegbor/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+(EngineCore pid=13058)     self._target(*self._args, **self._kwargs)
+(EngineCore pid=13058)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1176, in run_engine_core
+(EngineCore pid=13058)     engine_core.shutdown()
+(EngineCore pid=13058)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 611, in shutdown
+(EngineCore pid=13058)     cleanup_dist_env_and_memory()
+(EngineCore pid=13058)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/distributed/parallel_state.py", line 1951, in cleanup_dist_env_and_memory
+(EngineCore pid=13058)     torch.accelerator.empty_cache()
+(EngineCore pid=13058)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/torch/accelerator/memory.py", line 29, in empty_cache
+(EngineCore pid=13058)     if not torch._C._accelerator_isAllocatorInitialized():
+(EngineCore pid=13058)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=13058) RuntimeError: device_allocator INTERNAL ASSERT FAILED at "/Users/runner/work/pytorch/pytorch/pytorch/c10/core/CachingDeviceAllocator.h":253, please report a bug to PyTorch. Allocator for mps is not a DeviceAllocator.
+  probing TTFT (max_tokens=1 x 5)...
+  TTFT estimate: 24.7 ms
+  trial 1/11 (warmup ) wall=0.88s J_raw=10.29 J_net=9.98 tok=64 J/tok_net=0.1559 TPOT=13.6ms [discarded]
+  trial 2/11 (measure) wall=0.90s J_raw=8.94 J_net=8.62 tok=64 J/tok_net=0.1347 TPOT=13.8ms
+  trial 3/11 (measure) wall=0.93s J_raw=8.27 J_net=7.94 tok=64 J/tok_net=0.1241 TPOT=14.3ms
+  trial 4/11 (measure) wall=0.89s J_raw=8.54 J_net=8.22 tok=64 J/tok_net=0.1284 TPOT=13.8ms
+  trial 5/11 (measure) wall=1.03s J_raw=8.81 J_net=8.44 tok=64 J/tok_net=0.1319 TPOT=15.9ms
+  trial 6/11 (measure) wall=1.03s J_raw=9.00 J_net=8.64 tok=64 J/tok_net=0.1349 TPOT=15.9ms
+  trial 7/11 (measure) wall=1.03s J_raw=9.39 J_net=9.02 tok=64 J/tok_net=0.1410 TPOT=16.0ms
+  trial 8/11 (measure) wall=1.04s J_raw=9.46 J_net=9.09 tok=64 J/tok_net=0.1421 TPOT=16.2ms
+  trial 9/11 (measure) wall=1.05s J_raw=9.84 J_net=9.46 tok=64 J/tok_net=0.1478 TPOT=16.3ms
+  trial 10/11 (measure) wall=1.03s J_raw=9.26 J_net=8.89 tok=64 J/tok_net=0.1389 TPOT=16.0ms
+  trial 11/11 (measure) wall=1.05s J_raw=9.21 J_net=8.84 tok=64 J/tok_net=0.1381 TPOT=16.2ms
+
+  --- GPU (Apple Metal / MLX) summary, n=10 ---
+  wall:        0.998 +/- 0.065 s
+  energy_raw:  9.07 +/- 0.46 J
+  energy_net:  8.72 +/- 0.44 J  (idle subtracted)
+  tok/s:       64.4 +/- 4.5
+  J/tok (raw): 0.1418 +/- 0.0072
+  J/tok (net): 0.1362 +/- 0.0069
+  TTFT:        24.7 ms (median of 3 probes)
+  TPOT:        15.45 +/- 1.04 ms
+
++-- energy breakdown (mJ) ----------------------------------
+| DRAM                      5215
+| GPU                       2692
+| GPU SRAM                     0
+| ANE                          0
+| CPU total                 1308
+|   E-cluster              169
+|   E-cores                 49     42     41     36
+|   E-core manager           0
+|   P-cluster              103   1038
+|   P-cores [ 0- 5]        82     18      1      1      0      0
+|   P-cores [ 6-11]       443    173    172    179     71      0
+|   P-core manager           0
++-----------------------------------------------------------
+| TOTAL                     9215 mJ   =  9.215 J
++-----------------------------------------------------------
+
+====================== variant: batch_cache ======================
+prompts=8 max_num_seqs=8 cache=True max_tokens=48
+INFO 08-20 09:33:30 [utils.py:278] non-default args: {'enable_prefix_caching': True, 'max_num_seqs': 8, 'disable_log_stats': True, 'model': 'unsloth/Llama-3.2-1B-Instruct'}
+INFO 08-20 09:33:32 [model.py:617] Resolved architecture: LlamaForCausalLM
+INFO 08-20 09:33:32 [model.py:1752] Using max model len 131072
+INFO 08-20 09:33:32 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+INFO 08-20 09:33:32 [platform.py:394] Metal: chunked prefill enabled (paged attention), max_num_batched_tokens=8192
+INFO 08-20 09:33:32 [platform.py:467] Metal memory: 25.8GB total, 19.1GB available
+INFO 08-20 09:33:35 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 08-20 09:33:35 [__init__.py:46] - metal -> vllm_metal:register
+INFO 08-20 09:33:35 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 08-20 09:33:38 [__init__.py:238] Platform plugin metal is activated
+INFO 08-20 09:33:38 [importing.py:69] Triton not installed or not compatible; certain GPU-related functions will not be available.
+(EngineCore pid=13644) INFO 08-20 09:33:39 [core.py:112] Initializing a V1 LLM engine (v0.22.0) with config: model='unsloth/Llama-3.2-1B-Instruct', speculative_config=None, tokenizer='unsloth/Llama-3.2-1B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=131072, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cpu, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=unsloth/Llama-3.2-1B-Instruct, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::plamo2_mamba_mixer', 'vllm::qwen_gdn_attention_core', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::kda_attention', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+(EngineCore pid=13644) INFO 08-20 09:33:39 [worker.py:123] MLX device set to: Device(gpu, 0)
+mx.metal.device_info is deprecated and will be removed in a future version. Use mx.device_info instead.
+(EngineCore pid=13644) INFO 08-20 09:33:39 [utils.py:73] Set Metal wired_limit to 17.8 GB
+(EngineCore pid=13644) INFO 08-20 09:33:39 [worker.py:131] PyTorch device set to: mps
+(EngineCore pid=13644) INFO 08-20 09:33:39 [parallel_state.py:1422] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://129.173.242.188:52432 backend=gloo
+(EngineCore pid=13644) INFO 08-20 09:33:39 [parallel_state.py:1735] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=13644) INFO 08-20 09:33:40 [model_lifecycle.py:151] Loading model: unsloth/Llama-3.2-1B-Instruct (VLM: False)
+(EngineCore pid=13644) Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 20589.15it/s]
+(EngineCore pid=13644) INFO 08-20 09:33:41 [model_lifecycle.py:207] Model loaded in 1.29s: unsloth/Llama-3.2-1B-Instruct
+(EngineCore pid=13644) INFO 08-20 09:33:47 [cache_policy.py:743] Paged attention: VLLM_METAL_MEMORY_FRACTION=auto, defaulting to 0.90 for paged path
+(EngineCore pid=13644) INFO 08-20 09:33:47 [cache_policy.py:580] Paged attention memory breakdown: metal_limit=19.07GB, fraction=0.9, usable_metal=17.16GB, model_memory=2.47GB, overhead=1.02GB, kv_budget=13.67GB, per_block_bytes=524288, num_blocks=26068, max_tokens_cached=417088
+(EngineCore pid=13644) INFO 08-20 09:33:47 [kv_cache.py:167] KV cache: 13667.1 MB (16 layers, 26068 blocks, 16 tokens/block)
+(EngineCore pid=13644) INFO 08-20 09:33:47 [cache_policy.py:606] Paged attention enabled: 16 layers patched, 26068 blocks allocated (block_size=16, mla=False, turboquant=False, k_quant=N/A)
+(EngineCore pid=13644) INFO 08-20 09:33:47 [cache_policy.py:647] Paged attention: reporting MPS cache capacity (26068 blocks × 524288 bytes = 13.67 GB)
+(EngineCore pid=13644) INFO 08-20 09:33:47 [kv_cache_utils.py:1733] GPU KV cache size: 417,088 tokens
+(EngineCore pid=13644) INFO 08-20 09:33:47 [kv_cache_utils.py:1734] Maximum concurrency for 131,072 tokens per request: 3.18x
+(EngineCore pid=13644) INFO 08-20 09:33:47 [cache_policy.py:315] KV cache config received: 26068 blocks (MLX manages cache internally)
+(EngineCore pid=13644) INFO 08-20 09:33:47 [model_runner.py:812] Warming up model...
+(EngineCore pid=13644) INFO 08-20 09:33:47 [model_runner.py:818] Model warm-up complete
+(EngineCore pid=13644) INFO 08-20 09:33:47 [__init__.py:256] Warming up v2 paged-attention Metal kernels...
+(EngineCore pid=13644) INFO 08-20 09:33:48 [__init__.py:237] Native paged-attention Metal kernels loaded
+(EngineCore pid=13644) INFO 08-20 09:33:48 [__init__.py:264] Paged-attention Metal kernel warm-up complete
+(EngineCore pid=13644) INFO 08-20 09:33:48 [core.py:302] init engine (profile, create kv cache, warmup model) took 6.09 s (compilation: 0.15 s)
+(EngineCore pid=13644) INFO 08-20 09:33:50 [vllm.py:977] Asynchronous scheduling is enabled.
+(EngineCore pid=13644) INFO 08-20 09:33:50 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+(EngineCore pid=13644) INFO 08-20 09:33:50 [platform.py:394] Metal: chunked prefill enabled (paged attention), max_num_batched_tokens=8192
+(EngineCore pid=13644) INFO 08-20 09:33:50 [platform.py:467] Metal memory: 25.8GB total, 3.1GB available
+(EngineCore pid=13644) INFO 08-20 09:34:02 [core.py:1266] Shutdown initiated (timeout=0)
+(EngineCore pid=13644) INFO 08-20 09:34:02 [core.py:1289] Shutdown complete
+(EngineCore pid=13644) INFO 08-20 09:34:02 [worker.py:409] Metal worker shutdown complete
+(EngineCore pid=13644) Process EngineCore:
+(EngineCore pid=13644) Traceback (most recent call last):
+(EngineCore pid=13644)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1158, in run_engine_core
+(EngineCore pid=13644)     engine_core.run_busy_loop()
+(EngineCore pid=13644)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1201, in run_busy_loop
+(EngineCore pid=13644)     raise SystemExit
+(EngineCore pid=13644) SystemExit
+(EngineCore pid=13644) 
+(EngineCore pid=13644) During handling of the above exception, another exception occurred:
+(EngineCore pid=13644) 
+(EngineCore pid=13644) Traceback (most recent call last):
+(EngineCore pid=13644)   File "/Users/osebhulimenegbor/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+(EngineCore pid=13644)     self.run()
+(EngineCore pid=13644)   File "/Users/osebhulimenegbor/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+(EngineCore pid=13644)     self._target(*self._args, **self._kwargs)
+(EngineCore pid=13644)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1176, in run_engine_core
+(EngineCore pid=13644)     engine_core.shutdown()
+(EngineCore pid=13644)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 611, in shutdown
+(EngineCore pid=13644)     cleanup_dist_env_and_memory()
+(EngineCore pid=13644)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/distributed/parallel_state.py", line 1951, in cleanup_dist_env_and_memory
+(EngineCore pid=13644)     torch.accelerator.empty_cache()
+(EngineCore pid=13644)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/torch/accelerator/memory.py", line 29, in empty_cache
+(EngineCore pid=13644)     if not torch._C._accelerator_isAllocatorInitialized():
+(EngineCore pid=13644)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=13644) RuntimeError: device_allocator INTERNAL ASSERT FAILED at "/Users/runner/work/pytorch/pytorch/pytorch/c10/core/CachingDeviceAllocator.h":253, please report a bug to PyTorch. Allocator for mps is not a DeviceAllocator.
+  probing TTFT (max_tokens=1 x 5)...
+  TTFT estimate: 64.5 ms
+  trial 1/11 (warmup ) wall=0.89s J_raw=8.94 J_net=8.62 tok=122 J/tok_net=0.0707 TPOT=7.3ms [discarded]
+  trial 2/11 (measure) wall=1.06s J_raw=9.92 J_net=9.54 tok=122 J/tok_net=0.0782 TPOT=8.8ms
+  trial 3/11 (measure) wall=1.07s J_raw=10.22 J_net=9.84 tok=122 J/tok_net=0.0807 TPOT=8.8ms
+  trial 4/11 (measure) wall=0.81s J_raw=7.81 J_net=7.52 tok=122 J/tok_net=0.0616 TPOT=6.5ms
+  trial 5/11 (measure) wall=0.89s J_raw=8.76 J_net=8.45 tok=122 J/tok_net=0.0692 TPOT=7.2ms
+  trial 6/11 (measure) wall=0.82s J_raw=7.93 J_net=7.64 tok=122 J/tok_net=0.0626 TPOT=6.6ms
+  trial 7/11 (measure) wall=0.84s J_raw=7.76 J_net=7.47 tok=122 J/tok_net=0.0612 TPOT=6.8ms
+  trial 8/11 (measure) wall=0.91s J_raw=8.11 J_net=7.79 tok=122 J/tok_net=0.0639 TPOT=7.4ms
+  trial 9/11 (measure) wall=0.81s J_raw=7.79 J_net=7.50 tok=122 J/tok_net=0.0615 TPOT=6.6ms
+  trial 10/11 (measure) wall=0.74s J_raw=7.44 J_net=7.17 tok=122 J/tok_net=0.0588 TPOT=6.0ms
+  trial 11/11 (measure) wall=0.80s J_raw=7.79 J_net=7.51 tok=122 J/tok_net=0.0615 TPOT=6.4ms
+
+  --- GPU (Apple Metal / MLX) summary, n=10 ---
+  wall:        0.876 +/- 0.111 s
+  energy_raw:  8.35 +/- 0.97 J
+  energy_net:  8.04 +/- 0.93 J  (idle subtracted)
+  tok/s:       141.2 +/- 16.4
+  J/tok (raw): 0.0685 +/- 0.0079
+  J/tok (net): 0.0659 +/- 0.0076
+  TTFT:        64.5 ms (median of 3 probes)
+  TPOT:        7.11 +/- 0.97 ms
+
++-- energy breakdown (mJ) ----------------------------------
+| DRAM                      2623
+| GPU                       4300
+| GPU SRAM                     0
+| ANE                          0
+| CPU total                  868
+|   E-cluster              178
+|   E-cores                 49     47     42     39
+|   E-core manager           0
+|   P-cluster                5    685
+|   P-cores [ 0- 5]         3      1      0      0      0      0
+|   P-cores [ 6-11]       215    198    141     87     44      0
+|   P-core manager           0
++-----------------------------------------------------------
+| TOTAL                     7791 mJ   =  7.791 J
++-----------------------------------------------------------
+
+====================== variant: batch_no_cache ======================
+prompts=8 max_num_seqs=8 cache=False max_tokens=48
+INFO 08-20 09:34:04 [utils.py:278] non-default args: {'enable_prefix_caching': False, 'max_num_seqs': 8, 'disable_log_stats': True, 'model': 'unsloth/Llama-3.2-1B-Instruct'}
+INFO 08-20 09:34:05 [model.py:617] Resolved architecture: LlamaForCausalLM
+INFO 08-20 09:34:05 [model.py:1752] Using max model len 131072
+INFO 08-20 09:34:05 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+INFO 08-20 09:34:05 [platform.py:394] Metal: chunked prefill enabled (paged attention), max_num_batched_tokens=8192
+INFO 08-20 09:34:06 [platform.py:467] Metal memory: 25.8GB total, 19.0GB available
+INFO 08-20 09:34:08 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 08-20 09:34:08 [__init__.py:46] - metal -> vllm_metal:register
+INFO 08-20 09:34:08 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 08-20 09:34:11 [__init__.py:238] Platform plugin metal is activated
+INFO 08-20 09:34:12 [importing.py:69] Triton not installed or not compatible; certain GPU-related functions will not be available.
+(EngineCore pid=15665) INFO 08-20 09:34:13 [core.py:112] Initializing a V1 LLM engine (v0.22.0) with config: model='unsloth/Llama-3.2-1B-Instruct', speculative_config=None, tokenizer='unsloth/Llama-3.2-1B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=131072, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cpu, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=unsloth/Llama-3.2-1B-Instruct, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::plamo2_mamba_mixer', 'vllm::qwen_gdn_attention_core', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::kda_attention', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+(EngineCore pid=15665) INFO 08-20 09:34:13 [worker.py:123] MLX device set to: Device(gpu, 0)
+mx.metal.device_info is deprecated and will be removed in a future version. Use mx.device_info instead.
+(EngineCore pid=15665) INFO 08-20 09:34:13 [utils.py:73] Set Metal wired_limit to 17.8 GB
+(EngineCore pid=15665) INFO 08-20 09:34:13 [worker.py:131] PyTorch device set to: mps
+(EngineCore pid=15665) INFO 08-20 09:34:13 [parallel_state.py:1422] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://129.173.242.188:52494 backend=gloo
+(EngineCore pid=15665) INFO 08-20 09:34:13 [parallel_state.py:1735] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=15665) INFO 08-20 09:34:14 [model_lifecycle.py:151] Loading model: unsloth/Llama-3.2-1B-Instruct (VLM: False)
+(EngineCore pid=15665) Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 23754.15it/s]
+(EngineCore pid=15665) INFO 08-20 09:34:15 [model_lifecycle.py:207] Model loaded in 1.24s: unsloth/Llama-3.2-1B-Instruct
+(EngineCore pid=15665) INFO 08-20 09:34:20 [cache_policy.py:743] Paged attention: VLLM_METAL_MEMORY_FRACTION=auto, defaulting to 0.90 for paged path
+(EngineCore pid=15665) INFO 08-20 09:34:20 [cache_policy.py:580] Paged attention memory breakdown: metal_limit=19.07GB, fraction=0.9, usable_metal=17.16GB, model_memory=2.47GB, overhead=1.02GB, kv_budget=13.67GB, per_block_bytes=524288, num_blocks=26068, max_tokens_cached=417088
+(EngineCore pid=15665) INFO 08-20 09:34:21 [kv_cache.py:167] KV cache: 13667.1 MB (16 layers, 26068 blocks, 16 tokens/block)
+(EngineCore pid=15665) INFO 08-20 09:34:21 [cache_policy.py:606] Paged attention enabled: 16 layers patched, 26068 blocks allocated (block_size=16, mla=False, turboquant=False, k_quant=N/A)
+(EngineCore pid=15665) INFO 08-20 09:34:21 [cache_policy.py:647] Paged attention: reporting MPS cache capacity (26068 blocks × 524288 bytes = 13.67 GB)
+(EngineCore pid=15665) INFO 08-20 09:34:21 [kv_cache_utils.py:1733] GPU KV cache size: 417,088 tokens
+(EngineCore pid=15665) INFO 08-20 09:34:21 [kv_cache_utils.py:1734] Maximum concurrency for 131,072 tokens per request: 3.18x
+(EngineCore pid=15665) INFO 08-20 09:34:21 [cache_policy.py:315] KV cache config received: 26068 blocks (MLX manages cache internally)
+(EngineCore pid=15665) INFO 08-20 09:34:21 [model_runner.py:812] Warming up model...
+(EngineCore pid=15665) INFO 08-20 09:34:21 [model_runner.py:818] Model warm-up complete
+(EngineCore pid=15665) INFO 08-20 09:34:21 [__init__.py:256] Warming up v2 paged-attention Metal kernels...
+(EngineCore pid=15665) INFO 08-20 09:34:21 [__init__.py:237] Native paged-attention Metal kernels loaded
+(EngineCore pid=15665) INFO 08-20 09:34:21 [__init__.py:264] Paged-attention Metal kernel warm-up complete
+(EngineCore pid=15665) INFO 08-20 09:34:21 [core.py:302] init engine (profile, create kv cache, warmup model) took 5.94 s (compilation: 0.06 s)
+(EngineCore pid=15665) INFO 08-20 09:34:23 [vllm.py:977] Asynchronous scheduling is enabled.
+(EngineCore pid=15665) INFO 08-20 09:34:23 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+(EngineCore pid=15665) INFO 08-20 09:34:23 [platform.py:394] Metal: chunked prefill enabled (paged attention), max_num_batched_tokens=8192
+(EngineCore pid=15665) INFO 08-20 09:34:23 [platform.py:467] Metal memory: 25.8GB total, 8.9GB available
+(EngineCore pid=15665) INFO 08-20 09:34:36 [core.py:1266] Shutdown initiated (timeout=0)
+(EngineCore pid=15665) INFO 08-20 09:34:36 [core.py:1289] Shutdown complete
+(EngineCore pid=15665) INFO 08-20 09:34:36 [worker.py:409] Metal worker shutdown complete
+(EngineCore pid=15665) Process EngineCore:
+(EngineCore pid=15665) Traceback (most recent call last):
+(EngineCore pid=15665)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1158, in run_engine_core
+(EngineCore pid=15665)     engine_core.run_busy_loop()
+(EngineCore pid=15665)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1201, in run_busy_loop
+(EngineCore pid=15665)     raise SystemExit
+(EngineCore pid=15665) SystemExit
+(EngineCore pid=15665) 
+(EngineCore pid=15665) During handling of the above exception, another exception occurred:
+(EngineCore pid=15665) 
+(EngineCore pid=15665) Traceback (most recent call last):
+(EngineCore pid=15665)   File "/Users/osebhulimenegbor/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+(EngineCore pid=15665)     self.run()
+(EngineCore pid=15665)   File "/Users/osebhulimenegbor/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+(EngineCore pid=15665)     self._target(*self._args, **self._kwargs)
+(EngineCore pid=15665)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1176, in run_engine_core
+(EngineCore pid=15665)     engine_core.shutdown()
+(EngineCore pid=15665)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 611, in shutdown
+(EngineCore pid=15665)     cleanup_dist_env_and_memory()
+(EngineCore pid=15665)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/distributed/parallel_state.py", line 1951, in cleanup_dist_env_and_memory
+(EngineCore pid=15665)     torch.accelerator.empty_cache()
+(EngineCore pid=15665)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/torch/accelerator/memory.py", line 29, in empty_cache
+(EngineCore pid=15665)     if not torch._C._accelerator_isAllocatorInitialized():
+(EngineCore pid=15665)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15665) RuntimeError: device_allocator INTERNAL ASSERT FAILED at "/Users/runner/work/pytorch/pytorch/pytorch/c10/core/CachingDeviceAllocator.h":253, please report a bug to PyTorch. Allocator for mps is not a DeviceAllocator.
+  probing TTFT (max_tokens=1 x 5)...
+  TTFT estimate: 242.6 ms
+  trial 1/11 (warmup ) wall=0.82s J_raw=9.66 J_net=9.36 tok=122 J/tok_net=0.0767 TPOT=5.1ms [discarded]
+  trial 2/11 (measure) wall=0.83s J_raw=8.81 J_net=8.51 tok=122 J/tok_net=0.0697 TPOT=5.2ms
+  trial 3/11 (measure) wall=0.87s J_raw=8.94 J_net=8.63 tok=122 J/tok_net=0.0708 TPOT=5.5ms
+  trial 4/11 (measure) wall=0.87s J_raw=8.97 J_net=8.66 tok=122 J/tok_net=0.0710 TPOT=5.5ms
+  trial 5/11 (measure) wall=0.86s J_raw=8.90 J_net=8.60 tok=122 J/tok_net=0.0705 TPOT=5.4ms
+  trial 6/11 (measure) wall=0.86s J_raw=8.85 J_net=8.55 tok=122 J/tok_net=0.0701 TPOT=5.4ms
+  trial 7/11 (measure) wall=0.87s J_raw=8.85 J_net=8.54 tok=122 J/tok_net=0.0700 TPOT=5.5ms
+  trial 8/11 (measure) wall=0.86s J_raw=8.87 J_net=8.57 tok=122 J/tok_net=0.0702 TPOT=5.4ms
+  trial 9/11 (measure) wall=0.85s J_raw=8.78 J_net=8.47 tok=122 J/tok_net=0.0694 TPOT=5.4ms
+  trial 10/11 (measure) wall=0.90s J_raw=9.09 J_net=8.77 tok=122 J/tok_net=0.0719 TPOT=5.8ms
+  trial 11/11 (measure) wall=0.85s J_raw=9.03 J_net=8.73 tok=122 J/tok_net=0.0715 TPOT=5.3ms
+
+  --- GPU (Apple Metal / MLX) summary, n=10 ---
+  wall:        0.861 +/- 0.019 s
+  energy_raw:  8.91 +/- 0.10 J
+  energy_net:  8.60 +/- 0.09 J  (idle subtracted)
+  tok/s:       141.7 +/- 3.0
+  J/tok (raw): 0.0730 +/- 0.0008
+  J/tok (net): 0.0705 +/- 0.0008
+  TTFT:        242.6 ms (median of 3 probes)
+  TPOT:        5.43 +/- 0.16 ms
+
++-- energy breakdown (mJ) ----------------------------------
+| DRAM                      2603
+| GPU                       5886
+| GPU SRAM                     0
+| ANE                          0
+| CPU total                  541
+|   E-cluster               84
+|   E-cores                 26     21     19     17
+|   E-core manager           0
+|   P-cluster                0    458
+|   P-cores [ 0- 5]         0      0      0      0      0      0
+|   P-cores [ 6-11]       151    158     99     37     14      0
+|   P-core manager           0
++-----------------------------------------------------------
+| TOTAL                     9030 mJ   =  9.030 J
++-----------------------------------------------------------
+
+====================== variant: seqs1 ======================
+prompts=8 max_num_seqs=1 cache=True max_tokens=48
+INFO 08-20 09:34:38 [utils.py:278] non-default args: {'enable_prefix_caching': True, 'max_num_seqs': 1, 'disable_log_stats': True, 'model': 'unsloth/Llama-3.2-1B-Instruct'}
+INFO 08-20 09:34:40 [model.py:617] Resolved architecture: LlamaForCausalLM
+INFO 08-20 09:34:40 [model.py:1752] Using max model len 131072
+INFO 08-20 09:34:40 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+INFO 08-20 09:34:40 [platform.py:394] Metal: chunked prefill enabled (paged attention), max_num_batched_tokens=8192
+INFO 08-20 09:34:40 [platform.py:467] Metal memory: 25.8GB total, 19.3GB available
+INFO 08-20 09:34:43 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 08-20 09:34:43 [__init__.py:46] - metal -> vllm_metal:register
+INFO 08-20 09:34:43 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 08-20 09:34:46 [__init__.py:238] Platform plugin metal is activated
+INFO 08-20 09:34:46 [importing.py:69] Triton not installed or not compatible; certain GPU-related functions will not be available.
+(EngineCore pid=15685) INFO 08-20 09:34:47 [core.py:112] Initializing a V1 LLM engine (v0.22.0) with config: model='unsloth/Llama-3.2-1B-Instruct', speculative_config=None, tokenizer='unsloth/Llama-3.2-1B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=131072, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cpu, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=unsloth/Llama-3.2-1B-Instruct, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::plamo2_mamba_mixer', 'vllm::qwen_gdn_attention_core', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::kda_attention', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+(EngineCore pid=15685) INFO 08-20 09:34:47 [worker.py:123] MLX device set to: Device(gpu, 0)
+mx.metal.device_info is deprecated and will be removed in a future version. Use mx.device_info instead.
+(EngineCore pid=15685) INFO 08-20 09:34:47 [utils.py:73] Set Metal wired_limit to 17.8 GB
+(EngineCore pid=15685) INFO 08-20 09:34:47 [worker.py:131] PyTorch device set to: mps
+(EngineCore pid=15685) INFO 08-20 09:34:47 [parallel_state.py:1422] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://129.173.242.188:52580 backend=gloo
+(EngineCore pid=15685) INFO 08-20 09:34:47 [parallel_state.py:1735] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=15685) INFO 08-20 09:34:48 [model_lifecycle.py:151] Loading model: unsloth/Llama-3.2-1B-Instruct (VLM: False)
+(EngineCore pid=15685) Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 17676.18it/s]
+(EngineCore pid=15685) INFO 08-20 09:34:50 [model_lifecycle.py:207] Model loaded in 1.52s: unsloth/Llama-3.2-1B-Instruct
+(EngineCore pid=15685) INFO 08-20 09:34:55 [cache_policy.py:743] Paged attention: VLLM_METAL_MEMORY_FRACTION=auto, defaulting to 0.90 for paged path
+(EngineCore pid=15685) INFO 08-20 09:34:55 [cache_policy.py:580] Paged attention memory breakdown: metal_limit=19.07GB, fraction=0.9, usable_metal=17.16GB, model_memory=2.47GB, overhead=1.06GB, kv_budget=13.63GB, per_block_bytes=524288, num_blocks=26004, max_tokens_cached=416064
+(EngineCore pid=15685) INFO 08-20 09:34:56 [kv_cache.py:167] KV cache: 13633.6 MB (16 layers, 26004 blocks, 16 tokens/block)
+(EngineCore pid=15685) INFO 08-20 09:34:56 [cache_policy.py:606] Paged attention enabled: 16 layers patched, 26004 blocks allocated (block_size=16, mla=False, turboquant=False, k_quant=N/A)
+(EngineCore pid=15685) INFO 08-20 09:34:56 [cache_policy.py:647] Paged attention: reporting MPS cache capacity (26004 blocks × 524288 bytes = 13.63 GB)
+(EngineCore pid=15685) INFO 08-20 09:34:56 [kv_cache_utils.py:1733] GPU KV cache size: 416,064 tokens
+(EngineCore pid=15685) INFO 08-20 09:34:56 [kv_cache_utils.py:1734] Maximum concurrency for 131,072 tokens per request: 3.17x
+(EngineCore pid=15685) INFO 08-20 09:34:56 [cache_policy.py:315] KV cache config received: 26004 blocks (MLX manages cache internally)
+(EngineCore pid=15685) INFO 08-20 09:34:56 [model_runner.py:812] Warming up model...
+(EngineCore pid=15685) INFO 08-20 09:34:56 [model_runner.py:818] Model warm-up complete
+(EngineCore pid=15685) INFO 08-20 09:34:56 [__init__.py:256] Warming up v2 paged-attention Metal kernels...
+(EngineCore pid=15685) INFO 08-20 09:34:56 [__init__.py:237] Native paged-attention Metal kernels loaded
+(EngineCore pid=15685) INFO 08-20 09:34:56 [__init__.py:264] Paged-attention Metal kernel warm-up complete
+(EngineCore pid=15685) INFO 08-20 09:34:56 [core.py:302] init engine (profile, create kv cache, warmup model) took 5.78 s (compilation: 0.05 s)
+(EngineCore pid=15685) INFO 08-20 09:34:59 [vllm.py:977] Asynchronous scheduling is enabled.
+(EngineCore pid=15685) INFO 08-20 09:34:59 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+(EngineCore pid=15685) INFO 08-20 09:34:59 [platform.py:394] Metal: chunked prefill enabled (paged attention), max_num_batched_tokens=8192
+(EngineCore pid=15685) INFO 08-20 09:34:59 [platform.py:467] Metal memory: 25.8GB total, 6.0GB available
+(EngineCore pid=15685) INFO 08-20 09:35:25 [core.py:1266] Shutdown initiated (timeout=0)
+(EngineCore pid=15685) INFO 08-20 09:35:25 [core.py:1289] Shutdown complete
+(EngineCore pid=15685) INFO 08-20 09:35:25 [worker.py:409] Metal worker shutdown complete
+(EngineCore pid=15685) Process EngineCore:
+(EngineCore pid=15685) Traceback (most recent call last):
+(EngineCore pid=15685)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1158, in run_engine_core
+(EngineCore pid=15685)     engine_core.run_busy_loop()
+(EngineCore pid=15685)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1201, in run_busy_loop
+(EngineCore pid=15685)     raise SystemExit
+(EngineCore pid=15685) SystemExit
+(EngineCore pid=15685) 
+(EngineCore pid=15685) During handling of the above exception, another exception occurred:
+(EngineCore pid=15685) 
+(EngineCore pid=15685) Traceback (most recent call last):
+(EngineCore pid=15685)   File "/Users/osebhulimenegbor/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+(EngineCore pid=15685)     self.run()
+(EngineCore pid=15685)   File "/Users/osebhulimenegbor/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+(EngineCore pid=15685)     self._target(*self._args, **self._kwargs)
+(EngineCore pid=15685)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1176, in run_engine_core
+(EngineCore pid=15685)     engine_core.shutdown()
+(EngineCore pid=15685)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 611, in shutdown
+(EngineCore pid=15685)     cleanup_dist_env_and_memory()
+(EngineCore pid=15685)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/vllm/distributed/parallel_state.py", line 1951, in cleanup_dist_env_and_memory
+(EngineCore pid=15685)     torch.accelerator.empty_cache()
+(EngineCore pid=15685)   File "/Users/osebhulimenegbor/Honors/Projects/zeus-energy/.venv/lib/python3.12/site-packages/torch/accelerator/memory.py", line 29, in empty_cache
+(EngineCore pid=15685)     if not torch._C._accelerator_isAllocatorInitialized():
+(EngineCore pid=15685)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15685) RuntimeError: device_allocator INTERNAL ASSERT FAILED at "/Users/runner/work/pytorch/pytorch/pytorch/c10/core/CachingDeviceAllocator.h":253, please report a bug to PyTorch. Allocator for mps is not a DeviceAllocator.
+  probing TTFT (max_tokens=1 x 5)...
+  TTFT estimate: 321.1 ms
+  trial 1/11 (warmup ) wall=1.90s J_raw=17.57 J_net=16.89 tok=122 J/tok_net=0.1384 TPOT=13.9ms [discarded]
+  trial 2/11 (measure) wall=2.00s J_raw=16.12 J_net=15.41 tok=122 J/tok_net=0.1263 TPOT=14.7ms
+  trial 3/11 (measure) wall=1.97s J_raw=16.23 J_net=15.52 tok=122 J/tok_net=0.1272 TPOT=14.5ms
+  trial 4/11 (measure) wall=2.00s J_raw=16.07 J_net=15.36 tok=122 J/tok_net=0.1259 TPOT=14.7ms
+  trial 5/11 (measure) wall=1.99s J_raw=16.01 J_net=15.30 tok=122 J/tok_net=0.1254 TPOT=14.6ms
+  trial 6/11 (measure) wall=1.99s J_raw=16.19 J_net=15.48 tok=122 J/tok_net=0.1269 TPOT=14.7ms
+  trial 7/11 (measure) wall=1.96s J_raw=16.27 J_net=15.58 tok=122 J/tok_net=0.1277 TPOT=14.4ms
+  trial 8/11 (measure) wall=2.20s J_raw=16.98 J_net=16.20 tok=122 J/tok_net=0.1328 TPOT=16.5ms
+  trial 9/11 (measure) wall=2.24s J_raw=18.51 J_net=17.71 tok=122 J/tok_net=0.1452 TPOT=16.8ms
+  trial 10/11 (measure) wall=2.52s J_raw=20.64 J_net=19.74 tok=122 J/tok_net=0.1618 TPOT=19.3ms
+  trial 11/11 (measure) wall=2.07s J_raw=18.84 J_net=18.10 tok=122 J/tok_net=0.1483 TPOT=15.4ms
+
+  --- GPU (Apple Metal / MLX) summary, n=10 ---
+  wall:        2.094 +/- 0.178 s
+  energy_raw:  17.19 +/- 1.60 J
+  energy_net:  16.44 +/- 1.54 J  (idle subtracted)
+  tok/s:       58.6 +/- 4.5
+  J/tok (raw): 0.1409 +/- 0.0131
+  J/tok (net): 0.1347 +/- 0.0126
+  TTFT:        321.1 ms (median of 3 probes)
+  TPOT:        15.55 +/- 1.56 ms
+
++-- energy breakdown (mJ) ----------------------------------
+| DRAM                      9939
+| GPU                       7763
+| GPU SRAM                     0
+| ANE                          3
+| CPU total                 1133
+|   E-cluster              542
+|   E-cores                187    148    114     93
+|   E-core manager           0
+|   P-cluster               27    565
+|   P-cores [ 0- 5]        24      2      1      1      0      0
+|   P-cores [ 6-11]       211    168    117     51     18      0
+|   P-core manager           0
++-----------------------------------------------------------
+| TOTAL                    18838 mJ   =  18.838 J
++-----------------------------------------------------------

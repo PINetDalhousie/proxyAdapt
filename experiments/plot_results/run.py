@@ -8,7 +8,7 @@ Produces four figures mirroring DynamoLLM (HPCA 2025) style:
   Fig C - per-channel mJ stacked bar for batch_cache, per power mode
   Fig D - wall time per variant, grouped by power mode
 
-PNG figures land in vllm_examples/figs/ at 300 dpi.
+PNG figures land in figures/<experiment>/ at 300 dpi.
 """
 
 from __future__ import annotations
@@ -20,12 +20,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 HERE = pathlib.Path(__file__).parent
-EXPERIMENTS = HERE.parent
-FIGS_GPU = EXPERIMENTS / "gpu_sweep" / "figs"
-FIGS_CPU = EXPERIMENTS / "cpu_sweep" / "figs"
-FIGS_TTFT = EXPERIMENTS / "gpu_ttft_tpot" / "figs"
-FIGS_ACC = HERE / "figs"
-for d in (FIGS_GPU, FIGS_CPU, FIGS_TTFT, FIGS_ACC):
+ROOT = HERE.parent.parent                 # repo root
+DATA = ROOT / "data"
+FIGS_GPU = ROOT / "figures" / "gpu_sweep"
+FIGS_TTFT = ROOT / "figures" / "gpu_ttft_tpot"
+FIGS_ACC = ROOT / "figures" / "plot_results"
+for d in (FIGS_GPU, FIGS_TTFT, FIGS_ACC):
     d.mkdir(parents=True, exist_ok=True)
 
 VARIANTS = ["single", "batch_cache", "batch_no_cache", "seqs1"]
@@ -98,6 +98,25 @@ def fmt_axes(ax, ylab):
     ax.spines["right"].set_visible(False)
 
 
+def place_legend(ax, ncol):
+    """Legend goes ABOVE the axes, never inside.
+
+    Inside-the-axes legends collided with bars and with error-bar whiskers, and a
+    frameless legend over a same-coloured bar made its swatch invisible. Putting it
+    outside the data area removes the failure mode instead of tuning around it.
+    """
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.01, 1, 0.15), mode="expand",
+              ncol=ncol, frameon=False, borderaxespad=0, handlelength=1.4,
+              columnspacing=1.4, fontsize=9)
+
+
+def headroom(ax, tops):
+    """Scale the y-axis from zero with room above the tallest bar INCLUDING its
+    error bar, so whiskers are never clipped or crowded."""
+    top = max([t for t in tops if t is not None and not np.isnan(t)] or [1])
+    ax.set_ylim(0, top * 1.18)
+
+
 def grouped_bar(ax, x_labels, series, ylab, title, legend_loc="upper left"):
     """series = {label: (values, errors)}, one bar per label per x position."""
     n_series = len(series)
@@ -109,9 +128,12 @@ def grouped_bar(ax, x_labels, series, ylab, title, legend_loc="upper left"):
         ax.bar(x + offset, vals, bar_w, yerr=errs, label=label, capsize=3)
     ax.set_xticks(x)
     ax.set_xticklabels(x_labels)
-    ax.set_title(title)
+    # title sits above the legend, which itself sits above the axes
+    ax.set_title(title, pad=28)
     fmt_axes(ax, ylab)
-    ax.legend(loc=legend_loc, frameon=False)
+    tops = [(v or 0) + (e or 0) for vals, errs in series.values() for v, e in zip(vals, errs)]
+    headroom(ax, tops)
+    place_legend(ax, n_series)
 
 
 def fig_a_jpt_by_powermode(data, out):
@@ -192,68 +214,16 @@ def fig_c_breakdown_stacked(data, out):
         bottom += vals
     ax.set_xticks(x)
     ax.set_xticklabels(modes_present)
-    ax.set_title("Energy breakdown per channel (batch_cache, Qwen-0.5B)")
+    ax.set_title("Energy breakdown per channel (batch_cache, Qwen-0.5B)", pad=28)
     fmt_axes(ax, "Energy (mJ)")
-    ax.legend(loc="upper right", frameon=False)
+    headroom(ax, [bottom.max() if len(bottom) else 1])
+    place_legend(ax, 3)
     fig.tight_layout()
     fig.savefig(out, dpi=300)
     plt.close(fig)
     print(f"  wrote {out.name}")
 
 
-def fig_c_cpu_breakdown(data, out):
-    """Stacked per-channel mJ breakdown across the 4 variants for the CPU run."""
-    f = "03_zeus_cpu.log"
-    if f not in data:
-        print("  no CPU log found - skipping CPU breakdown")
-        return
-    d = data[f]
-    channels = ["dram", "gpu", "gpu_sram", "ane", "cpu"]
-    channel_labels = ["DRAM", "GPU", "GPU SRAM", "ANE", "CPU total"]
-    chan_vals = {c: [d.get(v, {}).get(c, 0) for v in VARIANTS] for c in channels}
-    fig, ax = plt.subplots(figsize=(7, 4))
-    x = np.arange(len(VARIANTS))
-    bottom = np.zeros(len(VARIANTS))
-    for c, label in zip(channels, channel_labels):
-        vals = np.array(chan_vals[c])
-        if vals.sum() == 0:
-            continue
-        ax.bar(x, vals, bottom=bottom, label=label)
-        bottom += vals
-    ax.set_xticks(x)
-    ax.set_xticklabels(VARIANTS)
-    ax.set_title("Energy breakdown per channel (CPU run, Qwen-0.5B)")
-    fmt_axes(ax, "Energy (mJ)")
-    ax.legend(loc="upper right", frameon=False)
-    fig.tight_layout()
-    fig.savefig(out, dpi=300)
-    plt.close(fig)
-    print(f"  wrote {out.name}")
-
-
-def fig_gpu_vs_cpu_jpt(data, out):
-    """J/tok side-by-side comparison: GPU run vs CPU run, all 4 variants."""
-    gpu_file = "qwen-0.5b_pm-auto.log"
-    cpu_file = "03_zeus_cpu.log"
-    if gpu_file not in data or cpu_file not in data:
-        print("  missing gpu/cpu log - skipping comparison")
-        return
-    series = {
-        "GPU (vllm-metal)": (
-            [data[gpu_file].get(v, {}).get("jpt", np.nan) for v in VARIANTS],
-            [data[gpu_file].get(v, {}).get("jpt_sd", 0) for v in VARIANTS],
-        ),
-        "CPU (transformers)": (
-            [data[cpu_file].get(v, {}).get("jpt", np.nan) for v in VARIANTS],
-            [data[cpu_file].get(v, {}).get("jpt_sd", 0) for v in VARIANTS],
-        ),
-    }
-    fig, ax = plt.subplots(figsize=(7, 4))
-    grouped_bar(ax, VARIANTS, series, "J/tok", "Energy per token: GPU vs CPU (Qwen-0.5B, Auto)")
-    fig.tight_layout()
-    fig.savefig(out, dpi=300)
-    plt.close(fig)
-    print(f"  wrote {out.name}")
 
 
 def fig_e_acc_vs_jpt(data, out):
@@ -398,26 +368,35 @@ def main():
         "legend.fontsize": 9,
     })
 
-    log_sources = {
-        "gpu": EXPERIMENTS / "gpu_sweep" / "logs",
-        "cpu": EXPERIMENTS / "cpu_sweep" / "logs",
-        "ttft": EXPERIMENTS / "gpu_ttft_tpot" / "logs",
-    }
-    data_by_src = {src: {} for src in log_sources}
-    for src, log_dir in log_sources.items():
-        for path in sorted(log_dir.glob("*.log")):
+    # logs are data/<platform>/<experiment>/<model>__<knob>__n<trials>.log; the
+    # figure functions key on the short name (qwen-0.5b_pm-auto.log), so map to
+    # that here. highest n wins if a config was run at more than one count.
+    def collect(subdir, prefix=""):
+        found = {}
+        d = DATA / subdir
+        for path in sorted(d.glob("*.log")) if d.is_dir() else []:
+            stem = path.stem                       # model__knob__nN
+            parts = stem.split("__")
+            if len(parts) != 3:
+                print(f"  skipping unrecognised name: {path.name}")
+                continue
+            model, knob, ntag = parts
+            n = int(ntag.lstrip("n")) if ntag.lstrip("n").isdigit() else 0
+            key = f"{prefix}{model}_{knob}.log"
+            if key in found and found[key][0] >= n:
+                continue
             parsed = parse_log(path)
             if parsed:
-                data_by_src[src][path.name] = parsed
-                print(f"parsed {src}/{path.name}: {len(parsed)} variants")
+                found[key] = (n, parsed)
+                print(f"parsed {subdir}/{path.name}: {len(parsed)} variants, n={n}")
+        return {k: v[1] for k, v in found.items()}
 
     data = {}
-    for fname, parsed in data_by_src["gpu"].items():
-        data[fname] = parsed
-    for fname, parsed in data_by_src["cpu"].items():
-        data[fname] = parsed
-    for fname, parsed in data_by_src["ttft"].items():
-        data[f"ttft__{fname}"] = parsed
+    data.update(collect("apple/gpu_sweep"))
+    data.update(collect("apple/gpu_ttft_tpot", prefix="ttft__"))
+    # NVIDIA lives under clk-<mhz>; keep it separately keyed so it cannot collide
+    data.update({f"nv__{k}": v for k, v in collect("nvidia/gpu_sweep").items()})
+    data.update({f"nvttft__{k}": v for k, v in collect("nvidia/gpu_ttft_tpot").items()})
 
     if not data:
         print("no log data found")
@@ -428,8 +407,6 @@ def main():
     fig_a_jpt_by_powermode(data, FIGS_GPU / "energy_per_token_across_power_modes.png")
     fig_b_jpt_by_model(data, FIGS_GPU / "energy_per_token_across_models.png")
     fig_c_breakdown_stacked(data, FIGS_GPU / "energy_breakdown_per_channel.png")
-    fig_c_cpu_breakdown(data, FIGS_CPU / "energy_breakdown_per_channel.png")
-    fig_gpu_vs_cpu_jpt(data, FIGS_CPU / "energy_per_token_gpu_vs_cpu.png")
     fig_d_wall_by_powermode(data, FIGS_GPU / "wall_time_across_power_modes.png")
     fig_e_acc_vs_jpt(data, FIGS_ACC / "accuracy_vs_energy.png")
     fig_f_ttft_tpot(data, FIGS_TTFT / "time_to_first_token.png", FIGS_TTFT / "time_per_output_token.png")
@@ -449,7 +426,7 @@ def main():
             data, tag, label,
             FIGS_GPU / f"energy_per_token_{tag}.png",
         )
-    print(f"\nfigures landed in: {FIGS_GPU.parent}, {FIGS_CPU.parent}, {FIGS_TTFT.parent}, {FIGS_ACC.parent}")
+    print(f"\nfigures landed in: {FIGS_GPU.parent}")
 
 
 if __name__ == "__main__":

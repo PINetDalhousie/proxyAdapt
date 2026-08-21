@@ -27,39 +27,57 @@ discrete NVIDIA server GPU, so results across the two are directly comparable.
 shared/            energy backend selection and idle-baseline calibration
   energy.py          picks NVML or Apple IOReport at import; nothing else is platform-aware
   zeus_wrapper.py    IdleBaseline: calibrate(), then measure() as a context manager
+  prompts.py         fixed Alpaca prompt pool for the batch-size sweep
 
-experiments/
-  gpu_sweep/         main sweep: 4 workload configs x 3 models, per power mode
-  gpu_ttft_tpot/     same sweep instrumented for time-to-first-token and per-token latency
-  cpu_sweep/         CPU baseline via transformers, for the GPU-vs-CPU contrast
+experiments/       code only, no data
+  gpu_sweep/         main sweep: 4 workload configs x 3 models
+  gpu_ttft_tpot/     same sweep instrumented for TTFT and per-token latency
+  batch_size/        batch-size sweep, 1 to 128, at a fixed clock (NVIDIA)
   idle_baseline/     standalone idle-power characterisation
   mhz_probe/         reads the actual steady-state clock under load
   clock/             NVIDIA clock lock / reset / sweep helpers
-  plot_results/      parses logs from the above and renders figures
+  plot_results/      per-experiment diagnostic figures -> figures/<experiment>/
+  report_figures/    parse_logs.py + build_charts.py -> figures/report/, every figure in the report
 
-eval_results/      lm-eval-harness accuracy output, per model
-rerun_all.sh       full sweep across all three macOS power modes (needs sudo for pmset)
-rerun_nvidia.sh    NVIDIA equivalent
-run_n10_apple.sh   Apple sweep at n=10 in the current power mode (no sudo)
+runners/           top-level drivers
+  apple.sh           Apple sweeps; optionally switches power mode (needs sudo)
+  nvidia.sh          NVIDIA sweep at the currently locked clock
+
+data/              every measurement; the source of truth
+  apple/<experiment>/     <model>__pm-<mode>__n<N>.log
+  nvidia/<experiment>/    <model>__clk-<mhz>__n<N>.log
+  nvidia/batch_size/      <model>__batchsweep__n<N>.log
+  probes/{mhz,idle}/      hardware captures, not measured runs
+  probes/nvidia/          supported-clock dump for the RTX 8000 (121 steps, 300-2100 MHz)
+  eval_accuracy/          lm-eval-harness output, per model
+
+figures/           generated from data/; safe to delete and regenerate
 ```
 
-Each experiment directory owns its `logs/` (raw run output, committed) and
-`figs/` (generated, regenerable). Logs are kept rather than only summaries so
-every number in the report can be traced to the trials it came from, and so a
-change in how a metric is derived does not require re-running anything.
+The filename carries three fields, `<model>__<knob>__n<trials>`, separated by a
+double underscore because model names already contain hyphens and dots. Platform
+lives in the path, so an Apple and an NVIDIA run of the same model cannot collide.
+Putting the trial count in the name means coverage is auditable with `ls`, and a
+re-run at a different n sits alongside the old one instead of silently replacing it.
+
+Raw logs are kept rather than summaries, so every number in the report traces back
+to the trials it came from, and changing how a metric is derived does not require
+re-measuring.
 
 ## Setup
 
-Python 3.11+ and a virtual environment. vLLM differs by platform:
+Python 3.12 and a virtual environment. vLLM differs by platform, so there is one
+requirements file each:
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt        # see platform note below
+pip install -r requirements-apple.txt     # or requirements-nvidia.txt
 ```
 
 - **Apple Silicon**: `vllm` plus the `vllm-metal` backend, and
-  `zeus-apple-silicon` for the energy counters.
-- **NVIDIA**: the standard CUDA `vllm` build and `zeus` (NVML backend).
+  `zeus-apple-silicon` for the energy counters. Weights run as `bfloat16`.
+- **NVIDIA**: the CUDA `vllm` build and `zeus` (NVML backend). Weights run as
+  `float16`.
 
 `shared/energy.py` chooses the backend at import time, so no experiment script
 contains a platform conditional.
@@ -86,15 +104,29 @@ Choices are `1` Qwen2.5-0.5B-Instruct, `2` Qwen2.5-1.5B-Instruct,
 Full sweeps:
 
 ```bash
-./rerun_all.sh        # all three macOS power modes; needs sudo for pmset
-./run_n10_apple.sh    # current power mode only, n=10, no sudo
-./rerun_nvidia.sh     # NVIDIA
+./runners/apple.sh                     # both experiments, current power mode
+./runners/apple.sh gpu_sweep           # one experiment, current power mode
+./runners/apple.sh all low high auto   # every mode; needs sudo for pmset
+./runners/nvidia.sh                    # NVIDIA at the currently locked clock
+CLOCKS="300 450 600 750 900 1050 1200 1350 1500 1800 2100" \
+    bash experiments/clock/sweep_clocks.sh   # lock each clock in turn, run nvidia.sh, reset
+CLK=900 bash experiments/batch_size/rerun_batch.sh   # batch-size sweep, all three models
 ```
+
+`sweep_clocks.sh` reads the clock back before measuring and resets it at the end
+even if a point fails. On gpu4 it is submitted through the GPU queue with the
+reset script as the cleanup hook, so the card is never left locked.
+
+Both skip any configuration already recorded at the requested trial count, so a
+re-run only fills gaps. Each writes through a temp file and replaces the target
+log only on success, so a failed run cannot destroy good data.
 
 Then regenerate figures without re-measuring:
 
 ```bash
-.venv/bin/python experiments/plot_results/run.py
+.venv/bin/python experiments/report_figures/parse_logs.py    # logs -> figures/report/data.json
+.venv/bin/python experiments/report_figures/build_charts.py  # data.json -> figures/report/*.png
+.venv/bin/python experiments/plot_results/run.py             # per-experiment diagnostics
 ```
 
 ## Measurement protocol
@@ -110,10 +142,16 @@ Every configuration is measured the same way:
 4. **Idle subtraction** - per trial, `J_net = J_raw - P_idle * t_wall`. Both raw
    and net are recorded so the size of the correction is always visible.
 5. **Aggregation** - mean over the measured trials; error bars in the figures are
-   95% confidence intervals.
+   95% confidence intervals, `t(0.975, 9) = 2.262` times the standard error.
+
+TTFT is the one exception to the ten-trial rule. It needs a request that stops
+after its first token, so each configuration probes it separately: five
+single-token calls, the first two discarded, median of the rest. It is reported
+without an interval. TPOT is then derived per trial as
+`(wall - TTFT) / tokens after the first`.
 
 ```bash
-N_TRIALS=10 ./run_n10_apple.sh     # default is already 10
+N_TRIALS=10 ./runners/apple.sh          # default is already 10
 ```
 
 A cool-down is inserted between experiments. Without it an idle calibration
@@ -134,6 +172,14 @@ same token budget, same cache setting, only `max_num_seqs` differs. `single` is 
 different question - the cost of one request when there is nothing to batch it
 with.
 
+The batch-size sweep (`experiments/batch_size/`) is a separate experiment with
+its own prompt pool (`shared/prompts.py`): instruction-only Alpaca entries of 3
+to 40 words, sampled once with a fixed seed and served under a shared system
+prompt, so a batch of 128 is 128 distinct requests and every run sees the same
+ones. It runs
+batch sizes 1, 2, 4, 8, 16, 24, 32, 48, 64, 96 and 128 with `max_num_seqs=128`,
+128 output tokens per request, prefix cache on, at a locked 900 MHz.
+
 ## Metrics
 
 | Metric | Definition |
@@ -141,7 +187,7 @@ with.
 | J/tok (net) | `(J_raw - P_idle * t_wall) / tokens_generated`. Primary efficiency metric, lower is better |
 | J/tok (raw) | Uncorrected, recorded alongside so the idle correction is visible |
 | TTFT | Time from request submission to first generated token (ms) |
-| TPOT | Mean interval between successive output tokens once generating (ms) |
+| TPOT | Mean interval between successive output tokens once generating (ms), per trial: `(wall - TTFT) / tokens after the first` |
 | Wall time | End-to-end run duration (s); also the multiplier in the idle subtraction |
 | Throughput | Tokens generated per second |
 | Idle power | Calibrated idle draw (W) with standard deviation |
@@ -149,11 +195,28 @@ with.
 
 ## Log format
 
-Runners write plain text to `experiments/<name>/logs/<model>_pm-<mode>.log`. Each
-log contains the idle calibration block, then one block per workload
-configuration with a line per trial and a summary. `experiments/plot_results/`
-parses these; the parser keys on the source directory as well as the filename,
-because the same model and mode names appear under more than one experiment.
+Runners write plain text to `data/<platform>/<experiment>/<model>__<knob>__n<N>.log`.
+Each log opens with the idle calibration block, then one block per workload
+configuration with a line per trial and a summary.
 
-Logs from the earlier five-trial protocol are preserved under
-`logs/n5-archive/` rather than overwritten.
+`experiments/plot_results/run.py` parses these. It determines the platform from
+the `backend:` line **inside** each file rather than from the name: vLLM prints
+`CUDAGraphMode` and `cudagraph_metrics` on Apple as well, so any check for "CUDA"
+in the text matches every Apple log and would mislabel the lot. Where more than
+one trial count exists for a configuration, the highest n is used.
+
+Two things in the data to know about:
+
+- Seven NVIDIA trials out of 3,210 have a negative `J_net`: the raw counter read
+  below the idle floor over a 0.2 s window. They are kept, not filtered; dropping
+  them would bias the means upward.
+- The six `clk-default` logs were taken at the card's unlocked clock before the
+  sweep, while another job was sharing the card. They are kept for completeness
+  and not used in the report.
+
+Superseded runs are not kept in the tree. Git history holds every earlier version,
+for example:
+
+```bash
+git show f40ea9a:experiments/gpu_sweep/logs/qwen-0.5b_pm-auto.log
+```

@@ -1,0 +1,8 @@
+# NVIDIA (CUDA). The gpu4 logs were produced with vllm 0.6.6.post1; zeus was
+# installed from PyPI at the time and its exact version was not pinned.
+vllm==0.6.6.post1
+zeus-ml
+torch
+numpy
+matplotlib
+lm_eval==0.4.12

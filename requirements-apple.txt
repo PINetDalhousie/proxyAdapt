@@ -1,0 +1,10 @@
+# Apple Silicon. These are the versions the Apple logs were produced with.
+vllm==0.22.0
+vllm-metal==0.3.0.dev20260618155321
+zeus-apple-silicon==1.1.0
+mlx==0.31.2
+torch==2.11.0
+transformers==5.9.0
+numpy==2.3.5
+matplotlib==3.11.0
+lm_eval==0.4.12
