@@ -1,0 +1,121 @@
+backend: ina3221
+machine: jetson-orin-nano
+  power_mode: 25W
+  gpu_clock: 306 MHz (range 306-918, nvhost_podgov)
+engine: llama.cpp
+model: Llama-3.2-1B-Instruct-Q4_K_M.gguf
+workload: ifeval100  each of 100 prompts once, one at a time, max_tokens=500 ctx=1024
+trials: 1 warmup + 100 measured
+
+idle baseline: 3.406 W (sd 0.183 W, 5 x 1s)
+  trial 1/101 (warmup ) wall=10.76s J_raw=161.46 J_idle=36.65 J_net=124.81 in=110 tok=500 ttft=169ms tok/s=46.5 J/tok_net=0.2496 [discarded]
+  trial 2/101 (measure) wall=10.53s J_raw=166.80 J_idle=35.88 J_net=130.92 in=110 tok=500 ttft=83ms tok/s=47.5 J/tok_net=0.2618
+  trial 3/101 (measure) wall=10.54s J_raw=166.98 J_idle=35.91 J_net=131.07 in=73 tok=500 ttft=65ms tok/s=47.4 J/tok_net=0.2621
+  trial 4/101 (measure) wall=8.09s J_raw=128.21 J_idle=27.56 J_net=100.65 in=73 tok=384 ttft=74ms tok/s=47.5 J/tok_net=0.2621
+  trial 5/101 (measure) wall=0.90s J_raw=13.95 J_idle=3.08 J_net=10.87 in=111 tok=40 ttft=85ms tok/s=44.3 J/tok_net=0.2719
+  trial 6/101 (measure) wall=0.76s J_raw=11.78 J_idle=2.59 J_net=9.20 in=75 tok=34 ttft=67ms tok/s=44.8 J/tok_net=0.2705
+  trial 7/101 (measure) wall=5.00s J_raw=79.08 J_idle=17.01 J_net=62.07 in=108 tok=236 ttft=79ms tok/s=47.2 J/tok_net=0.2630
+  trial 8/101 (measure) wall=5.82s J_raw=92.30 J_idle=19.81 J_net=72.49 in=77 tok=276 ttft=69ms tok/s=47.5 J/tok_net=0.2627
+  trial 9/101 (measure) wall=8.85s J_raw=140.77 J_idle=30.15 J_net=110.62 in=80 tok=421 ttft=69ms tok/s=47.5 J/tok_net=0.2627
+  trial 10/101 (measure) wall=5.43s J_raw=86.30 J_idle=18.50 J_net=67.81 in=52 tok=258 ttft=66ms tok/s=47.5 J/tok_net=0.2628
+  trial 11/101 (measure) wall=10.52s J_raw=167.54 J_idle=35.84 J_net=131.71 in=80 tok=500 ttft=70ms tok/s=47.5 J/tok_net=0.2634
+  trial 12/101 (measure) wall=10.52s J_raw=167.48 J_idle=35.83 J_net=131.65 in=55 tok=500 ttft=67ms tok/s=47.5 J/tok_net=0.2633
+  trial 13/101 (measure) wall=10.00s J_raw=159.35 J_idle=34.05 J_net=125.30 in=70 tok=475 ttft=71ms tok/s=47.5 J/tok_net=0.2638
+  trial 14/101 (measure) wall=4.62s J_raw=73.45 J_idle=15.74 J_net=57.72 in=70 tok=219 ttft=72ms tok/s=47.4 J/tok_net=0.2636
+  trial 15/101 (measure) wall=10.52s J_raw=167.80 J_idle=35.81 J_net=131.99 in=64 tok=500 ttft=65ms tok/s=47.5 J/tok_net=0.2640
+  trial 16/101 (measure) wall=6.06s J_raw=96.61 J_idle=20.64 J_net=75.97 in=52 tok=288 ttft=65ms tok/s=47.5 J/tok_net=0.2638
+  trial 17/101 (measure) wall=1.18s J_raw=18.58 J_idle=4.02 J_net=14.56 in=70 tok=54 ttft=69ms tok/s=45.7 J/tok_net=0.2696
+  trial 18/101 (measure) wall=1.42s J_raw=22.38 J_idle=4.84 J_net=17.54 in=64 tok=66 ttft=61ms tok/s=46.5 J/tok_net=0.2658
+  trial 19/101 (measure) wall=1.01s J_raw=15.78 J_idle=3.43 J_net=12.35 in=63 tok=46 ttft=62ms tok/s=45.7 J/tok_net=0.2684
+  trial 20/101 (measure) wall=10.48s J_raw=167.43 J_idle=35.70 J_net=131.73 in=55 tok=500 ttft=84ms tok/s=47.7 J/tok_net=0.2635
+  trial 21/101 (measure) wall=1.30s J_raw=20.44 J_idle=4.43 J_net=16.01 in=59 tok=60 ttft=66ms tok/s=46.2 J/tok_net=0.2669
+  trial 22/101 (measure) wall=4.10s J_raw=65.32 J_idle=13.98 J_net=51.34 in=79 tok=194 ttft=71ms tok/s=47.3 J/tok_net=0.2646
+  trial 23/101 (measure) wall=1.25s J_raw=19.62 J_idle=4.26 J_net=15.35 in=81 tok=57 ttft=75ms tok/s=45.5 J/tok_net=0.2694
+  trial 24/101 (measure) wall=10.54s J_raw=168.45 J_idle=35.88 J_net=132.56 in=124 tok=500 ttft=82ms tok/s=47.5 J/tok_net=0.2651
+  trial 25/101 (measure) wall=8.84s J_raw=141.39 J_idle=30.12 J_net=111.28 in=61 tok=421 ttft=68ms tok/s=47.6 J/tok_net=0.2643
+  trial 26/101 (measure) wall=10.51s J_raw=168.03 J_idle=35.78 J_net=132.25 in=58 tok=500 ttft=68ms tok/s=47.6 J/tok_net=0.2645
+  trial 27/101 (measure) wall=9.40s J_raw=150.35 J_idle=32.02 J_net=118.32 in=82 tok=447 ttft=76ms tok/s=47.5 J/tok_net=0.2647
+  trial 28/101 (measure) wall=7.62s J_raw=121.77 J_idle=25.95 J_net=95.82 in=73 tok=362 ttft=72ms tok/s=47.5 J/tok_net=0.2647
+  trial 29/101 (measure) wall=0.47s J_raw=7.18 J_idle=1.59 J_net=5.60 in=100 tok=19 ttft=82ms tok/s=40.8 J/tok_net=0.2946
+  trial 30/101 (measure) wall=2.19s J_raw=34.61 J_idle=7.46 J_net=27.15 in=116 tok=102 ttft=82ms tok/s=46.6 J/tok_net=0.2662
+  trial 31/101 (measure) wall=3.52s J_raw=56.18 J_idle=11.99 J_net=44.19 in=67 tok=167 ttft=68ms tok/s=47.4 J/tok_net=0.2646
+  trial 32/101 (measure) wall=7.95s J_raw=127.12 J_idle=27.07 J_net=100.05 in=65 tok=378 ttft=68ms tok/s=47.5 J/tok_net=0.2647
+  trial 33/101 (measure) wall=10.51s J_raw=168.17 J_idle=35.80 J_net=132.37 in=63 tok=500 ttft=93ms tok/s=47.6 J/tok_net=0.2647
+  trial 34/101 (measure) wall=1.03s J_raw=16.22 J_idle=3.52 J_net=12.70 in=54 tok=47 ttft=67ms tok/s=45.5 J/tok_net=0.2702
+  trial 35/101 (measure) wall=3.93s J_raw=62.57 J_idle=13.39 J_net=49.18 in=106 tok=185 ttft=75ms tok/s=47.0 J/tok_net=0.2658
+  trial 36/101 (measure) wall=5.97s J_raw=95.30 J_idle=20.34 J_net=74.96 in=88 tok=283 ttft=74ms tok/s=47.4 J/tok_net=0.2649
+  trial 37/101 (measure) wall=0.55s J_raw=8.62 J_idle=1.89 J_net=6.73 in=67 tok=24 ttft=69ms tok/s=43.3 J/tok_net=0.2805
+  trial 38/101 (measure) wall=10.52s J_raw=168.20 J_idle=35.81 J_net=132.38 in=70 tok=500 ttft=64ms tok/s=47.5 J/tok_net=0.2648
+  trial 39/101 (measure) wall=10.52s J_raw=168.27 J_idle=35.83 J_net=132.44 in=76 tok=500 ttft=76ms tok/s=47.5 J/tok_net=0.2649
+  trial 40/101 (measure) wall=3.28s J_raw=52.36 J_idle=11.17 J_net=41.19 in=68 tok=155 ttft=73ms tok/s=47.3 J/tok_net=0.2657
+  trial 41/101 (measure) wall=6.51s J_raw=103.87 J_idle=22.16 J_net=81.71 in=96 tok=308 ttft=75ms tok/s=47.3 J/tok_net=0.2653
+  trial 42/101 (measure) wall=10.53s J_raw=168.47 J_idle=35.87 J_net=132.60 in=69 tok=500 ttft=73ms tok/s=47.5 J/tok_net=0.2652
+  trial 43/101 (measure) wall=3.97s J_raw=63.25 J_idle=13.52 J_net=49.73 in=66 tok=188 ttft=71ms tok/s=47.4 J/tok_net=0.2645
+  trial 44/101 (measure) wall=3.76s J_raw=59.89 J_idle=12.79 J_net=47.10 in=107 tok=177 ttft=79ms tok/s=47.1 J/tok_net=0.2661
+  trial 45/101 (measure) wall=5.07s J_raw=80.86 J_idle=17.27 J_net=63.59 in=72 tok=240 ttft=70ms tok/s=47.3 J/tok_net=0.2650
+  trial 46/101 (measure) wall=9.06s J_raw=144.88 J_idle=30.86 J_net=114.02 in=85 tok=430 ttft=74ms tok/s=47.5 J/tok_net=0.2652
+  trial 47/101 (measure) wall=0.69s J_raw=10.62 J_idle=2.34 J_net=8.28 in=71 tok=30 ttft=74ms tok/s=43.7 J/tok_net=0.2761
+  trial 48/101 (measure) wall=3.72s J_raw=59.27 J_idle=12.68 J_net=46.59 in=61 tok=177 ttft=62ms tok/s=47.5 J/tok_net=0.2632
+  trial 49/101 (measure) wall=5.22s J_raw=83.40 J_idle=17.78 J_net=65.62 in=80 tok=248 ttft=71ms tok/s=47.5 J/tok_net=0.2646
+  trial 50/101 (measure) wall=10.52s J_raw=168.17 J_idle=35.83 J_net=132.34 in=60 tok=500 ttft=65ms tok/s=47.5 J/tok_net=0.2647
+  trial 51/101 (measure) wall=10.55s J_raw=168.47 J_idle=35.92 J_net=132.55 in=72 tok=500 ttft=74ms tok/s=47.4 J/tok_net=0.2651
+  trial 52/101 (measure) wall=0.62s J_raw=9.59 J_idle=2.11 J_net=7.48 in=56 tok=27 ttft=69ms tok/s=43.7 J/tok_net=0.2772
+  trial 53/101 (measure) wall=2.24s J_raw=35.41 J_idle=7.62 J_net=27.79 in=80 tok=105 ttft=66ms tok/s=46.9 J/tok_net=0.2647
+  trial 54/101 (measure) wall=10.51s J_raw=168.22 J_idle=35.80 J_net=132.42 in=71 tok=500 ttft=71ms tok/s=47.6 J/tok_net=0.2648
+  trial 55/101 (measure) wall=3.59s J_raw=57.07 J_idle=12.21 J_net=44.86 in=70 tok=169 ttft=78ms tok/s=47.1 J/tok_net=0.2654
+  trial 56/101 (measure) wall=10.51s J_raw=168.49 J_idle=35.81 J_net=132.68 in=114 tok=500 ttft=87ms tok/s=47.6 J/tok_net=0.2654
+  trial 57/101 (measure) wall=1.05s J_raw=16.49 J_idle=3.59 J_net=12.90 in=121 tok=47 ttft=92ms tok/s=44.6 J/tok_net=0.2745
+  trial 58/101 (measure) wall=10.51s J_raw=168.22 J_idle=35.78 J_net=132.44 in=85 tok=500 ttft=73ms tok/s=47.6 J/tok_net=0.2649
+  trial 59/101 (measure) wall=6.55s J_raw=104.83 J_idle=22.32 J_net=82.51 in=94 tok=311 ttft=78ms tok/s=47.4 J/tok_net=0.2653
+  trial 60/101 (measure) wall=5.64s J_raw=89.92 J_idle=19.21 J_net=70.72 in=72 tok=267 ttft=76ms tok/s=47.3 J/tok_net=0.2649
+  trial 61/101 (measure) wall=10.53s J_raw=168.57 J_idle=35.85 J_net=132.71 in=99 tok=500 ttft=80ms tok/s=47.5 J/tok_net=0.2654
+  trial 62/101 (measure) wall=1.37s J_raw=21.65 J_idle=4.68 J_net=16.98 in=81 tok=63 ttft=78ms tok/s=45.9 J/tok_net=0.2695
+  trial 63/101 (measure) wall=10.51s J_raw=168.28 J_idle=35.80 J_net=132.48 in=78 tok=500 ttft=68ms tok/s=47.6 J/tok_net=0.2650
+  trial 64/101 (measure) wall=10.53s J_raw=168.54 J_idle=35.87 J_net=132.67 in=89 tok=500 ttft=78ms tok/s=47.5 J/tok_net=0.2653
+  trial 65/101 (measure) wall=10.56s J_raw=168.36 J_idle=35.95 J_net=132.41 in=67 tok=500 ttft=78ms tok/s=47.4 J/tok_net=0.2648
+  trial 66/101 (measure) wall=10.54s J_raw=168.50 J_idle=35.89 J_net=132.61 in=90 tok=500 ttft=80ms tok/s=47.4 J/tok_net=0.2652
+  trial 67/101 (measure) wall=10.54s J_raw=168.48 J_idle=35.88 J_net=132.61 in=70 tok=500 ttft=72ms tok/s=47.5 J/tok_net=0.2652
+  trial 68/101 (measure) wall=10.55s J_raw=168.78 J_idle=35.93 J_net=132.85 in=111 tok=500 ttft=85ms tok/s=47.4 J/tok_net=0.2657
+  trial 69/101 (measure) wall=4.39s J_raw=69.93 J_idle=14.95 J_net=54.98 in=86 tok=207 ttft=76ms tok/s=47.2 J/tok_net=0.2656
+  trial 70/101 (measure) wall=3.28s J_raw=52.17 J_idle=11.18 J_net=40.99 in=106 tok=154 ttft=87ms tok/s=46.9 J/tok_net=0.2662
+  trial 71/101 (measure) wall=10.14s J_raw=162.35 J_idle=34.52 J_net=127.82 in=56 tok=483 ttft=63ms tok/s=47.6 J/tok_net=0.2646
+  trial 72/101 (measure) wall=10.50s J_raw=168.24 J_idle=35.78 J_net=132.47 in=57 tok=500 ttft=68ms tok/s=47.6 J/tok_net=0.2649
+  trial 73/101 (measure) wall=10.53s J_raw=168.42 J_idle=35.87 J_net=132.55 in=66 tok=500 ttft=74ms tok/s=47.5 J/tok_net=0.2651
+  trial 74/101 (measure) wall=10.55s J_raw=168.74 J_idle=35.93 J_net=132.81 in=118 tok=500 ttft=89ms tok/s=47.4 J/tok_net=0.2656
+  trial 75/101 (measure) wall=9.38s J_raw=150.21 J_idle=31.96 J_net=118.25 in=115 tok=446 ttft=90ms tok/s=47.5 J/tok_net=0.2651
+  trial 76/101 (measure) wall=6.02s J_raw=96.27 J_idle=20.50 J_net=75.77 in=84 tok=286 ttft=79ms tok/s=47.5 J/tok_net=0.2649
+  trial 77/101 (measure) wall=2.86s J_raw=45.48 J_idle=9.72 J_net=35.76 in=60 tok=135 ttft=66ms tok/s=47.3 J/tok_net=0.2649
+  trial 78/101 (measure) wall=10.50s J_raw=168.15 J_idle=35.74 J_net=132.41 in=71 tok=500 ttft=70ms tok/s=47.6 J/tok_net=0.2648
+  trial 79/101 (measure) wall=2.77s J_raw=43.95 J_idle=9.42 J_net=34.54 in=95 tok=130 ttft=80ms tok/s=47.0 J/tok_net=0.2657
+  trial 80/101 (measure) wall=8.44s J_raw=135.00 J_idle=28.73 J_net=106.27 in=62 tok=402 ttft=64ms tok/s=47.6 J/tok_net=0.2644
+  trial 81/101 (measure) wall=7.94s J_raw=127.14 J_idle=27.06 J_net=100.09 in=97 tok=378 ttft=83ms tok/s=47.6 J/tok_net=0.2648
+  trial 82/101 (measure) wall=10.50s J_raw=168.22 J_idle=35.76 J_net=132.46 in=80 tok=500 ttft=75ms tok/s=47.6 J/tok_net=0.2649
+  trial 83/101 (measure) wall=2.68s J_raw=42.55 J_idle=9.11 J_net=33.43 in=74 tok=126 ttft=75ms tok/s=47.1 J/tok_net=0.2653
+  trial 84/101 (measure) wall=3.25s J_raw=51.79 J_idle=11.06 J_net=40.74 in=108 tok=153 ttft=80ms tok/s=47.1 J/tok_net=0.2662
+  trial 85/101 (measure) wall=10.49s J_raw=168.13 J_idle=35.74 J_net=132.39 in=85 tok=500 ttft=73ms tok/s=47.6 J/tok_net=0.2648
+  trial 86/101 (measure) wall=7.94s J_raw=127.12 J_idle=27.03 J_net=100.10 in=71 tok=378 ttft=75ms tok/s=47.6 J/tok_net=0.2648
+  trial 87/101 (measure) wall=7.38s J_raw=118.11 J_idle=25.13 J_net=92.98 in=76 tok=351 ttft=77ms tok/s=47.6 J/tok_net=0.2649
+  trial 88/101 (measure) wall=2.66s J_raw=42.33 J_idle=9.06 J_net=33.27 in=88 tok=125 ttft=78ms tok/s=47.0 J/tok_net=0.2662
+  trial 89/101 (measure) wall=6.94s J_raw=111.33 J_idle=23.65 J_net=87.69 in=59 tok=331 ttft=63ms tok/s=47.7 J/tok_net=0.2649
+  trial 90/101 (measure) wall=10.49s J_raw=168.44 J_idle=35.74 J_net=132.70 in=81 tok=500 ttft=77ms tok/s=47.6 J/tok_net=0.2654
+  trial 91/101 (measure) wall=7.34s J_raw=117.57 J_idle=25.00 J_net=92.57 in=140 tok=347 ttft=118ms tok/s=47.3 J/tok_net=0.2668
+  trial 92/101 (measure) wall=9.13s J_raw=146.51 J_idle=31.09 J_net=115.43 in=66 tok=435 ttft=78ms tok/s=47.7 J/tok_net=0.2654
+  trial 93/101 (measure) wall=0.44s J_raw=6.75 J_idle=1.49 J_net=5.26 in=65 tok=18 ttft=76ms tok/s=41.1 J/tok_net=0.2923
+  trial 94/101 (measure) wall=3.81s J_raw=60.76 J_idle=12.97 J_net=47.78 in=96 tok=180 ttft=75ms tok/s=47.3 J/tok_net=0.2655
+  trial 95/101 (measure) wall=1.06s J_raw=16.65 J_idle=3.61 J_net=13.04 in=84 tok=48 ttft=75ms tok/s=45.2 J/tok_net=0.2717
+  trial 96/101 (measure) wall=10.52s J_raw=168.93 J_idle=35.82 J_net=133.10 in=91 tok=500 ttft=73ms tok/s=47.5 J/tok_net=0.2662
+  trial 97/101 (measure) wall=10.53s J_raw=168.86 J_idle=35.85 J_net=133.01 in=67 tok=500 ttft=80ms tok/s=47.5 J/tok_net=0.2660
+  trial 98/101 (measure) wall=10.53s J_raw=168.68 J_idle=35.88 J_net=132.81 in=83 tok=500 ttft=91ms tok/s=47.5 J/tok_net=0.2656
+  trial 99/101 (measure) wall=2.15s J_raw=34.14 J_idle=7.34 J_net=26.81 in=74 tok=100 ttft=86ms tok/s=46.4 J/tok_net=0.2681
+  trial 100/101 (measure) wall=4.77s J_raw=76.24 J_idle=16.24 J_net=60.00 in=70 tok=226 ttft=69ms tok/s=47.4 J/tok_net=0.2655
+  trial 101/101 (measure) wall=0.81s J_raw=12.71 J_idle=2.76 J_net=9.95 in=75 tok=36 ttft=70ms tok/s=44.4 J/tok_net=0.2764
+
+  --- summary, n=100 ---
+  wall:        6.529 +/- 3.736 s
+  ttft:        74.606 +/- 8.392 ms
+  tok/s:       46.918 +/- 1.293
+  energy_raw:  104.252 +/- 59.864 J  (board power)
+  energy_net:  82.015 +/- 47.140 J  (idle subtracted)
+  J/tok (raw): 0.339 +/- 0.007
+  J/tok (net): 0.266 +/- 0.005
+  total:       30960 tokens out, 8201.5 J net, 0.2649 J/tok overall

@@ -1,0 +1,30 @@
+backend: ina3221
+machine: jetson-orin-nano
+  power_mode: 25W
+  gpu_clock: 306 MHz (range 306-918, nvhost_podgov)
+engine: llama.cpp
+model: qwen2.5-1.5b-instruct-q4_k_m.gguf
+workload: seq8  prompts=8 parallel=1 max_tokens=48 ctx=1024
+trials: 1 warmup + 10 measured
+
+idle baseline: 3.252 W (sd 0.031 W, 5 x 1s)
+  trial 1/11 (warmup ) wall=3.71s J_raw=44.74 J_idle=12.07 J_net=32.67 tok=108 ttft=72ms tok/s=29.1 J/tok_net=0.3025 [discarded]
+  trial 2/11 (measure) wall=3.37s J_raw=48.28 J_idle=10.96 J_net=37.32 tok=108 ttft=55ms tok/s=32.1 J/tok_net=0.3456
+  trial 3/11 (measure) wall=3.37s J_raw=48.38 J_idle=10.95 J_net=37.43 tok=108 ttft=55ms tok/s=32.1 J/tok_net=0.3466
+  trial 4/11 (measure) wall=3.37s J_raw=48.07 J_idle=10.96 J_net=37.11 tok=108 ttft=55ms tok/s=32.0 J/tok_net=0.3436
+  trial 5/11 (measure) wall=3.37s J_raw=47.80 J_idle=10.95 J_net=36.85 tok=108 ttft=55ms tok/s=32.1 J/tok_net=0.3412
+  trial 6/11 (measure) wall=3.38s J_raw=47.89 J_idle=10.98 J_net=36.91 tok=108 ttft=55ms tok/s=32.0 J/tok_net=0.3417
+  trial 7/11 (measure) wall=3.37s J_raw=47.67 J_idle=10.95 J_net=36.72 tok=108 ttft=55ms tok/s=32.1 J/tok_net=0.3400
+  trial 8/11 (measure) wall=3.37s J_raw=47.70 J_idle=10.96 J_net=36.74 tok=108 ttft=55ms tok/s=32.0 J/tok_net=0.3402
+  trial 9/11 (measure) wall=3.38s J_raw=47.77 J_idle=10.98 J_net=36.79 tok=108 ttft=56ms tok/s=32.0 J/tok_net=0.3406
+  trial 10/11 (measure) wall=3.37s J_raw=47.78 J_idle=10.96 J_net=36.82 tok=108 ttft=55ms tok/s=32.0 J/tok_net=0.3409
+  trial 11/11 (measure) wall=3.38s J_raw=47.87 J_idle=10.98 J_net=36.88 tok=108 ttft=55ms tok/s=32.0 J/tok_net=0.3415
+
+  --- summary, n=10 ---
+  wall:        3.372 +/- 0.004 s
+  ttft:        55.213 +/- 0.161 ms
+  tok/s:       32.032 +/- 0.041
+  energy_raw:  47.920 +/- 0.242 J  (board power)
+  energy_net:  36.957 +/- 0.246 J  (idle subtracted)
+  J/tok (raw): 0.444 +/- 0.002
+  J/tok (net): 0.342 +/- 0.002
