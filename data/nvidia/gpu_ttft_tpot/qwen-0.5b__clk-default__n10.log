@@ -1,293 +1,0 @@
-
-Choose model:
-  1) Qwen/Qwen2.5-0.5B-Instruct
-  2) Qwen/Qwen2.5-1.5B-Instruct
-  3) unsloth/Llama-3.2-1B-Instruct
-Selection [1/2/3]: 
-backend: nvml  (NVIDIA CUDA)
-model: Qwen/Qwen2.5-0.5B-Instruct
-trials per variant: 1 warmup + 10 measured (+ 5 TTFT probes)
-
-calibrating idle baseline (5 x 1s windows)...
-[2026-08-20 07:29:06,021] [zeus.device.gpu.nvidia](nvidia.py:47) pynvml is available and initialized.
-[2026-08-20 07:29:06,029] [zeus.device.cpu.rapl](rapl.py:139) RAPL is available.
-[2026-08-20 07:29:06,030] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:29:06,030] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-[2026-08-20 07:29:06,144] [zeus.utils.framework](framework.py:25) PyTorch with CUDA support is available.
-`torch_dtype` is deprecated! Use `dtype` instead!
-  IdleBaseline(mean=72.737 W, sd=0.557 W, n=5)  (72737 mJ/s idle floor)
-
-====================== variant: single ======================
-prompts=1 max_num_seqs=4 cache=True max_tokens=64
-WARNING 08-20 07:29:12 config.py:2276] Casting torch.bfloat16 to torch.float16.
-INFO 08-20 07:29:21 config.py:510] This model supports multiple tasks: {'embed', 'classify', 'generate', 'score', 'reward'}. Defaulting to 'generate'.
-INFO 08-20 07:29:21 llm_engine.py:234] Initializing an LLM engine (v0.6.6.post1) with config: model='Qwen/Qwen2.5-0.5B-Instruct', speculative_config=None, tokenizer='Qwen/Qwen2.5-0.5B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, override_neuron_config=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, quantization_param_path=None, device_config=cuda, decoding_config=DecodingConfig(guided_decoding_backend='xgrammar'), observability_config=ObservabilityConfig(otlp_traces_endpoint=None, collect_model_forward_time=False, collect_model_execute_time=False), seed=0, served_model_name=Qwen/Qwen2.5-0.5B-Instruct, num_scheduler_steps=1, multi_step_stream_outputs=True, enable_prefix_caching=True, chunked_prefill_enabled=False, use_async_output_proc=True, disable_mm_preprocessor_cache=False, mm_processor_kwargs=None, pooler_config=None, compilation_config={"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output"],"candidate_compile_sizes":[],"compile_sizes":[],"capture_sizes":[4,2,1],"max_capture_size":4}, use_cached_outputs=False, 
-INFO 08-20 07:29:23 selector.py:217] Cannot use FlashAttention-2 backend for Volta and Turing GPUs.
-INFO 08-20 07:29:23 selector.py:129] Using XFormers backend.
-INFO 08-20 07:29:24 model_runner.py:1094] Starting to load model Qwen/Qwen2.5-0.5B-Instruct...
-INFO 08-20 07:29:24 weight_utils.py:251] Using model weights format ['*.safetensors']
-INFO 08-20 07:29:24 weight_utils.py:296] No model.safetensors.index.json found in remote.
-Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
-Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.61s/it]
-Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.61s/it]
-
-INFO 08-20 07:29:26 model_runner.py:1099] Loading model weights took 0.9276 GB
-INFO 08-20 07:29:27 worker.py:241] Memory profiling takes 1.26 seconds
-INFO 08-20 07:29:27 worker.py:241] the current vLLM instance can use total_gpu_memory (47.27GiB) x gpu_memory_utilization (0.30) = 14.18GiB
-INFO 08-20 07:29:27 worker.py:241] model weights take 0.93GiB; non_torch_memory takes 0.12GiB; PyTorch activation peak memory takes 1.12GiB; the rest of the memory reserved for KV Cache is 12.02GiB.
-INFO 08-20 07:29:27 gpu_executor.py:76] # GPU blocks: 65629, # CPU blocks: 21845
-INFO 08-20 07:29:27 gpu_executor.py:80] Maximum concurrency for 32768 tokens per request: 32.05x
-INFO 08-20 07:29:30 model_runner.py:1415] Capturing cudagraphs for decoding. This may lead to unexpected consequences if the model is not static. To run the model in eager mode, set 'enforce_eager=True' or use '--enforce-eager' in the CLI. If out-of-memory error occurs during cudagraph capture, consider decreasing `gpu_memory_utilization` or switching to eager mode. You can also reduce the `max_num_seqs` as needed to decrease memory usage.
-Capturing CUDA graph shapes:   0%|          | 0/3 [00:00<?, ?it/s]Capturing CUDA graph shapes:  33%|███▎      | 1/3 [00:01<00:02,  1.03s/it]Capturing CUDA graph shapes:  67%|██████▋   | 2/3 [00:02<00:01,  1.09s/it]Capturing CUDA graph shapes: 100%|██████████| 3/3 [00:03<00:00,  1.16s/it]Capturing CUDA graph shapes: 100%|██████████| 3/3 [00:03<00:00,  1.14s/it]
-INFO 08-20 07:29:34 model_runner.py:1535] Graph capturing finished in 3 secs, took 0.03 GiB
-INFO 08-20 07:29:34 llm_engine.py:431] init engine (profile, create kv cache, warmup model) took 7.76 seconds
-  probing TTFT (max_tokens=1 x 5)...
-  TTFT estimate: 73.2 ms
-[2026-08-20 07:29:40,733] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:29:40,733] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 1/11 (warmup ) wall=0.43s J_raw=38.82 J_net=7.73 tok=64 J/tok_net=0.1208 TPOT=5.6ms [discarded]
-[2026-08-20 07:29:41,161] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:29:41,161] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 2/11 (measure) wall=0.39s J_raw=66.08 J_net=37.47 tok=64 J/tok_net=0.5854 TPOT=5.1ms
-[2026-08-20 07:29:41,556] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:29:41,556] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 3/11 (measure) wall=0.39s J_raw=71.42 J_net=42.79 tok=64 J/tok_net=0.6686 TPOT=5.1ms
-[2026-08-20 07:29:41,950] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:29:41,950] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 4/11 (measure) wall=0.39s J_raw=68.78 J_net=40.07 tok=64 J/tok_net=0.6261 TPOT=5.1ms
-[2026-08-20 07:29:42,346] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:29:42,346] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 5/11 (measure) wall=0.39s J_raw=70.44 J_net=41.87 tok=64 J/tok_net=0.6543 TPOT=5.1ms
-[2026-08-20 07:29:42,739] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:29:42,740] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 6/11 (measure) wall=0.40s J_raw=72.00 J_net=43.17 tok=64 J/tok_net=0.6745 TPOT=5.1ms
-[2026-08-20 07:29:43,137] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:29:43,137] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 7/11 (measure) wall=0.39s J_raw=72.84 J_net=44.18 tok=64 J/tok_net=0.6903 TPOT=5.1ms
-[2026-08-20 07:29:43,531] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:29:43,532] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 8/11 (measure) wall=0.39s J_raw=70.42 J_net=41.77 tok=64 J/tok_net=0.6527 TPOT=5.1ms
-[2026-08-20 07:29:43,926] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:29:43,926] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 9/11 (measure) wall=0.39s J_raw=72.00 J_net=43.30 tok=64 J/tok_net=0.6765 TPOT=5.1ms
-[2026-08-20 07:29:44,322] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:29:44,322] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 10/11 (measure) wall=0.39s J_raw=73.20 J_net=44.51 tok=64 J/tok_net=0.6954 TPOT=5.1ms
-[2026-08-20 07:29:44,717] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:29:44,717] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 11/11 (measure) wall=0.40s J_raw=70.30 J_net=41.54 tok=64 J/tok_net=0.6491 TPOT=5.1ms
-
-  --- GPU (NVIDIA CUDA) summary, n=10 ---
-  wall:        0.394 +/- 0.001 s
-  energy_raw:  70.75 +/- 2.11 J
-  energy_net:  42.07 +/- 2.09 J  (idle subtracted)
-  tok/s:       162.3 +/- 0.4
-  J/tok (raw): 1.1054 +/- 0.0330
-  J/tok (net): 0.6573 +/- 0.0326
-  TTFT:        73.2 ms (median of 3 probes)
-  TPOT:        5.10 +/- 0.02 ms
-
-====================== variant: batch_cache ======================
-prompts=8 max_num_seqs=8 cache=True max_tokens=48
-WARNING 08-20 07:29:45 config.py:2276] Casting torch.bfloat16 to torch.float16.
-INFO 08-20 07:29:45 config.py:510] This model supports multiple tasks: {'embed', 'classify', 'generate', 'score', 'reward'}. Defaulting to 'generate'.
-INFO 08-20 07:29:45 llm_engine.py:234] Initializing an LLM engine (v0.6.6.post1) with config: model='Qwen/Qwen2.5-0.5B-Instruct', speculative_config=None, tokenizer='Qwen/Qwen2.5-0.5B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, override_neuron_config=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, quantization_param_path=None, device_config=cuda, decoding_config=DecodingConfig(guided_decoding_backend='xgrammar'), observability_config=ObservabilityConfig(otlp_traces_endpoint=None, collect_model_forward_time=False, collect_model_execute_time=False), seed=0, served_model_name=Qwen/Qwen2.5-0.5B-Instruct, num_scheduler_steps=1, multi_step_stream_outputs=True, enable_prefix_caching=True, chunked_prefill_enabled=False, use_async_output_proc=True, disable_mm_preprocessor_cache=False, mm_processor_kwargs=None, pooler_config=None, compilation_config={"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output"],"candidate_compile_sizes":[],"compile_sizes":[],"capture_sizes":[8,4,2,1],"max_capture_size":8}, use_cached_outputs=False, 
-INFO 08-20 07:29:48 model_runner.py:1094] Starting to load model Qwen/Qwen2.5-0.5B-Instruct...
-INFO 08-20 07:29:48 weight_utils.py:251] Using model weights format ['*.safetensors']
-INFO 08-20 07:29:48 weight_utils.py:296] No model.safetensors.index.json found in remote.
-Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
-Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.77s/it]
-Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.77s/it]
-
-INFO 08-20 07:29:51 model_runner.py:1099] Loading model weights took 0.9238 GB
-INFO 08-20 07:29:52 worker.py:241] Memory profiling takes 1.01 seconds
-INFO 08-20 07:29:52 worker.py:241] the current vLLM instance can use total_gpu_memory (47.27GiB) x gpu_memory_utilization (0.30) = 14.18GiB
-INFO 08-20 07:29:52 worker.py:241] model weights take 0.92GiB; non_torch_memory takes 0.03GiB; PyTorch activation peak memory takes 1.11GiB; the rest of the memory reserved for KV Cache is 12.11GiB.
-INFO 08-20 07:29:52 gpu_executor.py:76] # GPU blocks: 66152, # CPU blocks: 21845
-INFO 08-20 07:29:52 gpu_executor.py:80] Maximum concurrency for 32768 tokens per request: 32.30x
-INFO 08-20 07:29:52 model_runner.py:1415] Capturing cudagraphs for decoding. This may lead to unexpected consequences if the model is not static. To run the model in eager mode, set 'enforce_eager=True' or use '--enforce-eager' in the CLI. If out-of-memory error occurs during cudagraph capture, consider decreasing `gpu_memory_utilization` or switching to eager mode. You can also reduce the `max_num_seqs` as needed to decrease memory usage.
-Capturing CUDA graph shapes:   0%|          | 0/4 [00:00<?, ?it/s]Capturing CUDA graph shapes:  25%|██▌       | 1/4 [00:00<00:01,  1.90it/s]Capturing CUDA graph shapes:  50%|█████     | 2/4 [00:01<00:01,  1.92it/s]Capturing CUDA graph shapes:  75%|███████▌  | 3/4 [00:01<00:00,  1.92it/s]Capturing CUDA graph shapes: 100%|██████████| 4/4 [00:02<00:00,  1.92it/s]Capturing CUDA graph shapes: 100%|██████████| 4/4 [00:02<00:00,  1.92it/s]
-INFO 08-20 07:29:54 model_runner.py:1535] Graph capturing finished in 2 secs, took 0.03 GiB
-INFO 08-20 07:29:54 llm_engine.py:431] init engine (profile, create kv cache, warmup model) took 3.74 seconds
-  probing TTFT (max_tokens=1 x 5)...
-  TTFT estimate: 34.3 ms
-[2026-08-20 07:30:02,835] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:02,835] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 1/11 (warmup ) wall=0.28s J_raw=32.63 J_net=12.49 tok=384 J/tok_net=0.0325 TPOT=0.6ms [discarded]
-[2026-08-20 07:30:03,112] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:03,112] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 2/11 (measure) wall=0.26s J_raw=48.17 J_net=29.19 tok=384 J/tok_net=0.0760 TPOT=0.6ms
-[2026-08-20 07:30:03,373] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:03,374] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 3/11 (measure) wall=0.26s J_raw=35.38 J_net=16.49 tok=384 J/tok_net=0.0429 TPOT=0.6ms
-[2026-08-20 07:30:03,634] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:03,634] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 4/11 (measure) wall=0.26s J_raw=57.97 J_net=39.39 tok=384 J/tok_net=0.1026 TPOT=0.6ms
-[2026-08-20 07:30:03,890] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:03,890] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 5/11 (measure) wall=0.25s J_raw=37.38 J_net=18.87 tok=384 J/tok_net=0.0492 TPOT=0.6ms
-[2026-08-20 07:30:04,144] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:04,144] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 6/11 (measure) wall=0.25s J_raw=60.16 J_net=41.68 tok=384 J/tok_net=0.1085 TPOT=0.6ms
-[2026-08-20 07:30:04,399] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:04,399] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 7/11 (measure) wall=0.25s J_raw=37.09 J_net=18.65 tok=384 J/tok_net=0.0486 TPOT=0.6ms
-[2026-08-20 07:30:04,653] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:04,653] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 8/11 (measure) wall=0.25s J_raw=58.10 J_net=39.65 tok=384 J/tok_net=0.1033 TPOT=0.6ms
-[2026-08-20 07:30:04,907] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:04,907] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 9/11 (measure) wall=0.25s J_raw=39.07 J_net=20.68 tok=384 J/tok_net=0.0539 TPOT=0.6ms
-[2026-08-20 07:30:05,160] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:05,160] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 10/11 (measure) wall=0.25s J_raw=58.22 J_net=39.84 tok=384 J/tok_net=0.1038 TPOT=0.6ms
-[2026-08-20 07:30:05,413] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:05,413] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 11/11 (measure) wall=0.25s J_raw=60.16 J_net=41.78 tok=384 J/tok_net=0.1088 TPOT=0.6ms
-
-  --- GPU (NVIDIA CUDA) summary, n=10 ---
-  wall:        0.255 +/- 0.003 s
-  energy_raw:  49.17 +/- 10.85 J
-  energy_net:  30.62 +/- 10.92 J  (idle subtracted)
-  tok/s:       1506.1 +/- 17.1
-  J/tok (raw): 0.1281 +/- 0.0282
-  J/tok (net): 0.0797 +/- 0.0284
-  TTFT:        34.3 ms (median of 3 probes)
-  TPOT:        0.59 +/- 0.01 ms
-
-====================== variant: batch_no_cache ======================
-prompts=8 max_num_seqs=8 cache=False max_tokens=48
-WARNING 08-20 07:30:06 config.py:2276] Casting torch.bfloat16 to torch.float16.
-INFO 08-20 07:30:06 config.py:510] This model supports multiple tasks: {'embed', 'classify', 'generate', 'score', 'reward'}. Defaulting to 'generate'.
-INFO 08-20 07:30:06 llm_engine.py:234] Initializing an LLM engine (v0.6.6.post1) with config: model='Qwen/Qwen2.5-0.5B-Instruct', speculative_config=None, tokenizer='Qwen/Qwen2.5-0.5B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, override_neuron_config=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, quantization_param_path=None, device_config=cuda, decoding_config=DecodingConfig(guided_decoding_backend='xgrammar'), observability_config=ObservabilityConfig(otlp_traces_endpoint=None, collect_model_forward_time=False, collect_model_execute_time=False), seed=0, served_model_name=Qwen/Qwen2.5-0.5B-Instruct, num_scheduler_steps=1, multi_step_stream_outputs=True, enable_prefix_caching=False, chunked_prefill_enabled=False, use_async_output_proc=True, disable_mm_preprocessor_cache=False, mm_processor_kwargs=None, pooler_config=None, compilation_config={"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output"],"candidate_compile_sizes":[],"compile_sizes":[],"capture_sizes":[8,4,2,1],"max_capture_size":8}, use_cached_outputs=False, 
-INFO 08-20 07:30:08 model_runner.py:1094] Starting to load model Qwen/Qwen2.5-0.5B-Instruct...
-INFO 08-20 07:30:08 weight_utils.py:251] Using model weights format ['*.safetensors']
-INFO 08-20 07:30:08 weight_utils.py:296] No model.safetensors.index.json found in remote.
-Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
-Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.14it/s]
-Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  1.14it/s]
-
-INFO 08-20 07:30:09 model_runner.py:1099] Loading model weights took 0.9238 GB
-INFO 08-20 07:30:10 worker.py:241] Memory profiling takes 0.81 seconds
-INFO 08-20 07:30:10 worker.py:241] the current vLLM instance can use total_gpu_memory (47.27GiB) x gpu_memory_utilization (0.30) = 14.18GiB
-INFO 08-20 07:30:10 worker.py:241] model weights take 0.92GiB; non_torch_memory takes 0.03GiB; PyTorch activation peak memory takes 1.11GiB; the rest of the memory reserved for KV Cache is 12.11GiB.
-INFO 08-20 07:30:10 gpu_executor.py:76] # GPU blocks: 66152, # CPU blocks: 21845
-INFO 08-20 07:30:10 gpu_executor.py:80] Maximum concurrency for 32768 tokens per request: 32.30x
-INFO 08-20 07:30:10 model_runner.py:1415] Capturing cudagraphs for decoding. This may lead to unexpected consequences if the model is not static. To run the model in eager mode, set 'enforce_eager=True' or use '--enforce-eager' in the CLI. If out-of-memory error occurs during cudagraph capture, consider decreasing `gpu_memory_utilization` or switching to eager mode. You can also reduce the `max_num_seqs` as needed to decrease memory usage.
-Capturing CUDA graph shapes:   0%|          | 0/4 [00:00<?, ?it/s]Capturing CUDA graph shapes:  25%|██▌       | 1/4 [00:00<00:01,  1.89it/s]Capturing CUDA graph shapes:  50%|█████     | 2/4 [00:01<00:01,  1.91it/s]Capturing CUDA graph shapes:  75%|███████▌  | 3/4 [00:01<00:00,  1.92it/s]Capturing CUDA graph shapes: 100%|██████████| 4/4 [00:02<00:00,  1.92it/s]Capturing CUDA graph shapes: 100%|██████████| 4/4 [00:02<00:00,  1.92it/s]
-INFO 08-20 07:30:12 model_runner.py:1535] Graph capturing finished in 2 secs, took 0.02 GiB
-INFO 08-20 07:30:12 llm_engine.py:431] init engine (profile, create kv cache, warmup model) took 3.57 seconds
-  probing TTFT (max_tokens=1 x 5)...
-  TTFT estimate: 40.6 ms
-[2026-08-20 07:30:14,874] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:14,874] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 1/11 (warmup ) wall=0.27s J_raw=35.23 J_net=15.39 tok=384 J/tok_net=0.0401 TPOT=0.6ms [discarded]
-[2026-08-20 07:30:15,147] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:15,147] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 2/11 (measure) wall=0.26s J_raw=51.21 J_net=32.51 tok=384 J/tok_net=0.0847 TPOT=0.6ms
-[2026-08-20 07:30:15,405] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:15,405] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 3/11 (measure) wall=0.26s J_raw=39.42 J_net=20.79 tok=384 J/tok_net=0.0542 TPOT=0.6ms
-[2026-08-20 07:30:15,661] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:15,661] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 4/11 (measure) wall=0.26s J_raw=60.28 J_net=41.61 tok=384 J/tok_net=0.1084 TPOT=0.6ms
-[2026-08-20 07:30:15,918] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:15,919] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 5/11 (measure) wall=0.26s J_raw=38.62 J_net=19.99 tok=384 J/tok_net=0.0521 TPOT=0.6ms
-[2026-08-20 07:30:16,175] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:16,175] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 6/11 (measure) wall=0.26s J_raw=57.53 J_net=38.81 tok=384 J/tok_net=0.1011 TPOT=0.6ms
-[2026-08-20 07:30:16,433] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:16,433] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 7/11 (measure) wall=0.26s J_raw=37.38 J_net=18.77 tok=384 J/tok_net=0.0489 TPOT=0.6ms
-[2026-08-20 07:30:16,689] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:16,689] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 8/11 (measure) wall=0.26s J_raw=61.00 J_net=42.37 tok=384 J/tok_net=0.1103 TPOT=0.6ms
-[2026-08-20 07:30:16,946] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:16,946] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 9/11 (measure) wall=0.26s J_raw=39.50 J_net=20.89 tok=384 J/tok_net=0.0544 TPOT=0.6ms
-[2026-08-20 07:30:17,202] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:17,202] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 10/11 (measure) wall=0.26s J_raw=62.68 J_net=44.05 tok=384 J/tok_net=0.1147 TPOT=0.6ms
-[2026-08-20 07:30:17,459] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:17,459] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 11/11 (measure) wall=0.26s J_raw=59.00 J_net=40.39 tok=384 J/tok_net=0.1052 TPOT=0.6ms
-
-  --- GPU (NVIDIA CUDA) summary, n=10 ---
-  wall:        0.256 +/- 0.001 s
-  energy_raw:  50.66 +/- 10.72 J
-  energy_net:  32.02 +/- 10.70 J  (idle subtracted)
-  tok/s:       1498.3 +/- 3.0
-  J/tok (raw): 0.1319 +/- 0.0279
-  J/tok (net): 0.0834 +/- 0.0279
-  TTFT:        40.6 ms (median of 3 probes)
-  TPOT:        0.57 +/- 0.00 ms
-
-====================== variant: seqs1 ======================
-prompts=8 max_num_seqs=1 cache=True max_tokens=48
-WARNING 08-20 07:30:18 config.py:2276] Casting torch.bfloat16 to torch.float16.
-INFO 08-20 07:30:18 config.py:510] This model supports multiple tasks: {'embed', 'classify', 'generate', 'score', 'reward'}. Defaulting to 'generate'.
-INFO 08-20 07:30:18 llm_engine.py:234] Initializing an LLM engine (v0.6.6.post1) with config: model='Qwen/Qwen2.5-0.5B-Instruct', speculative_config=None, tokenizer='Qwen/Qwen2.5-0.5B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, override_neuron_config=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, kv_cache_dtype=auto, quantization_param_path=None, device_config=cuda, decoding_config=DecodingConfig(guided_decoding_backend='xgrammar'), observability_config=ObservabilityConfig(otlp_traces_endpoint=None, collect_model_forward_time=False, collect_model_execute_time=False), seed=0, served_model_name=Qwen/Qwen2.5-0.5B-Instruct, num_scheduler_steps=1, multi_step_stream_outputs=True, enable_prefix_caching=True, chunked_prefill_enabled=False, use_async_output_proc=True, disable_mm_preprocessor_cache=False, mm_processor_kwargs=None, pooler_config=None, compilation_config={"splitting_ops":["vllm.unified_attention","vllm.unified_attention_with_output"],"candidate_compile_sizes":[],"compile_sizes":[],"capture_sizes":[1],"max_capture_size":1}, use_cached_outputs=False, 
-INFO 08-20 07:30:19 model_runner.py:1094] Starting to load model Qwen/Qwen2.5-0.5B-Instruct...
-INFO 08-20 07:30:19 weight_utils.py:251] Using model weights format ['*.safetensors']
-INFO 08-20 07:30:20 weight_utils.py:296] No model.safetensors.index.json found in remote.
-Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
-Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.48s/it]
-Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.48s/it]
-
-INFO 08-20 07:30:21 model_runner.py:1099] Loading model weights took 0.9238 GB
-INFO 08-20 07:30:23 worker.py:241] Memory profiling takes 2.01 seconds
-INFO 08-20 07:30:23 worker.py:241] the current vLLM instance can use total_gpu_memory (47.27GiB) x gpu_memory_utilization (0.30) = 14.18GiB
-INFO 08-20 07:30:23 worker.py:241] model weights take 0.92GiB; non_torch_memory takes 0.03GiB; PyTorch activation peak memory takes 1.11GiB; the rest of the memory reserved for KV Cache is 12.11GiB.
-INFO 08-20 07:30:24 gpu_executor.py:76] # GPU blocks: 66152, # CPU blocks: 21845
-INFO 08-20 07:30:24 gpu_executor.py:80] Maximum concurrency for 32768 tokens per request: 32.30x
-INFO 08-20 07:30:24 model_runner.py:1415] Capturing cudagraphs for decoding. This may lead to unexpected consequences if the model is not static. To run the model in eager mode, set 'enforce_eager=True' or use '--enforce-eager' in the CLI. If out-of-memory error occurs during cudagraph capture, consider decreasing `gpu_memory_utilization` or switching to eager mode. You can also reduce the `max_num_seqs` as needed to decrease memory usage.
-Capturing CUDA graph shapes:   0%|          | 0/1 [00:00<?, ?it/s]Capturing CUDA graph shapes: 100%|██████████| 1/1 [00:00<00:00,  1.91it/s]Capturing CUDA graph shapes: 100%|██████████| 1/1 [00:00<00:00,  1.91it/s]
-INFO 08-20 07:30:25 model_runner.py:1535] Graph capturing finished in 1 secs, took 0.02 GiB
-INFO 08-20 07:30:25 llm_engine.py:431] init engine (profile, create kv cache, warmup model) took 3.20 seconds
-  probing TTFT (max_tokens=1 x 5)...
-  TTFT estimate: 206.3 ms
-[2026-08-20 07:30:29,102] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:29,102] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 1/11 (warmup ) wall=1.65s J_raw=329.86 J_net=209.66 tok=384 J/tok_net=0.5460 TPOT=3.8ms [discarded]
-[2026-08-20 07:30:30,755] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:30,755] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 2/11 (measure) wall=1.64s J_raw=379.34 J_net=259.99 tok=384 J/tok_net=0.6770 TPOT=3.8ms
-[2026-08-20 07:30:32,396] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:32,396] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 3/11 (measure) wall=1.64s J_raw=356.11 J_net=236.74 tok=384 J/tok_net=0.6165 TPOT=3.8ms
-[2026-08-20 07:30:34,038] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:34,038] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 4/11 (measure) wall=1.64s J_raw=355.04 J_net=235.77 tok=384 J/tok_net=0.6140 TPOT=3.8ms
-[2026-08-20 07:30:35,678] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:35,678] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 5/11 (measure) wall=1.64s J_raw=385.17 J_net=265.88 tok=384 J/tok_net=0.6924 TPOT=3.8ms
-[2026-08-20 07:30:37,318] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:37,318] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 6/11 (measure) wall=1.64s J_raw=361.31 J_net=242.02 tok=384 J/tok_net=0.6303 TPOT=3.8ms
-[2026-08-20 07:30:38,959] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:38,959] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 7/11 (measure) wall=1.64s J_raw=360.49 J_net=241.21 tok=384 J/tok_net=0.6282 TPOT=3.8ms
-[2026-08-20 07:30:40,599] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:40,599] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 8/11 (measure) wall=1.64s J_raw=389.42 J_net=270.11 tok=384 J/tok_net=0.7034 TPOT=3.8ms
-[2026-08-20 07:30:42,240] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:42,240] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 9/11 (measure) wall=1.64s J_raw=365.26 J_net=245.81 tok=384 J/tok_net=0.6401 TPOT=3.8ms
-[2026-08-20 07:30:43,882] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:43,883] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 10/11 (measure) wall=1.64s J_raw=362.38 J_net=242.77 tok=384 J/tok_net=0.6322 TPOT=3.8ms
-[2026-08-20 07:30:45,527] [zeus.monitor.energy](energy.py:209) Monitoring GPU indices [0].
-[2026-08-20 07:30:45,527] [zeus.monitor.energy](energy.py:210) Monitoring CPU indices []
-  trial 11/11 (measure) wall=1.64s J_raw=389.59 J_net=270.10 tok=384 J/tok_net=0.7034 TPOT=3.8ms
-
-  --- GPU (NVIDIA CUDA) summary, n=10 ---
-  wall:        1.641 +/- 0.002 s
-  energy_raw:  370.41 +/- 13.90 J
-  energy_net:  251.04 +/- 13.90 J  (idle subtracted)
-  tok/s:       234.0 +/- 0.2
-  J/tok (raw): 0.9646 +/- 0.0362
-  J/tok (net): 0.6538 +/- 0.0362
-  TTFT:        206.3 ms (median of 3 probes)
-  TPOT:        3.82 +/- 0.00 ms
-[rank0]:[W820 07:30:48.260354302 ProcessGroupNCCL.cpp:1250] Warning: WARNING: process group has NOT been destroyed before we destruct ProcessGroupNCCL. On normal program exit, the application should call destroy_process_group to ensure that any pending NCCL operations have finished in this process. In rare cases this process can exit before this point and block the progress of another member of the process group. This constraint has always been present,  but this warning has only been added since PyTorch 2.4 (function operator())

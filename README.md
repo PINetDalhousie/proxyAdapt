@@ -12,11 +12,11 @@ the plotting code that turns those logs into the figures used in the report.
 Energy per generated token (J/tok) for LLM inference, and the latency it buys,
 under three runtime knobs:
 
-| Knob | Layer it acts on | How it is set |
-|---|---|---|
-| Batching | serving system | vLLM `max_num_seqs` |
-| Prefix caching | model / KV cache | vLLM `enable_prefix_caching` |
-| GPU frequency | hardware | `nvidia-smi -lgc` (NVIDIA), `pmset` power modes (Apple) |
+| Knob           | Layer it acts on | How it is set                                           |
+| -------------- | ---------------- | ------------------------------------------------------- |
+| Batching       | serving system   | vLLM `max_num_seqs`                                     |
+| Prefix caching | model / KV cache | vLLM `enable_prefix_caching`                            |
+| GPU frequency  | hardware         | `nvidia-smi -lgc` (NVIDIA), `pmset` power modes (Apple) |
 
 The same harness runs on both a unified-memory Apple Silicon machine and a
 discrete NVIDIA server GPU, so results across the two are directly comparable.
@@ -39,14 +39,29 @@ experiments/       code only, no data
   plot_results/      per-experiment diagnostic figures -> figures/<experiment>/
   report_figures/    parse_logs.py + build_charts.py -> figures/report/, every figure in the report
 
+harness/           llama.cpp harness: same command on every machine (see below)
+  core.py            trial loop, idle subtraction, log format; knows nothing about hardware
+  meters.py          where the joules come from: INA3221 (Jetson), Apple counters, NVML, or none
+  machines.py        one class per board: which meter it has and what state it is in
+  engines.py         starts llama-server and times requests from the client side
+  workloads.py       prompt sets: single, seq8, batch8 (the vLLM shapes) and ifeval100 / ifeval
+harness.sh         runs the harness on whatever machine this is
+
 runners/           top-level drivers
   apple.sh           Apple sweeps; optionally switches power mode (needs sudo)
   nvidia.sh          NVIDIA sweep at the currently locked clock
+  sweep.sh           llama.cpp harness: every model through every workload on one machine
+  jetson_setup.sh    one-time setup on a Jetson Orin Nano: build llama.cpp, fetch models
+  askpass.sh         lets sudo read a password file (Mac powermetrics)
+
+docs/
+  jetson-orin-nano.md   setting up the Orin Nano, from a blank SD card to a measured run
 
 data/              every measurement; the source of truth
   apple/<experiment>/     <model>__pm-<mode>__n<N>.log
   nvidia/<experiment>/    <model>__clk-<mhz>__n<N>.log
   nvidia/batch_size/      <model>__batchsweep__n<N>.log
+  orin-nano/llamacpp_<workload>/   <model>__pm-<mode>__n<N>.log, from the harness
   probes/{mhz,idle}/      hardware captures, not measured runs
   probes/nvidia/          supported-clock dump for the RTX 8000 (121 steps, 300-2100 MHz)
   eval_accuracy/          lm-eval-harness output, per model
@@ -63,6 +78,39 @@ re-run at a different n sits alongside the old one instead of silently replacing
 Raw logs are kept rather than summaries, so every number in the report traces back
 to the trials it came from, and changing how a metric is derived does not require
 re-measuring.
+
+## The llama.cpp harness
+
+The vLLM experiments above produced the report. Edge boards run llama.cpp
+instead, so `harness/` measures llama.cpp the same way on every machine. Each
+board only supplies how it reads energy and what state it is in; a board that
+cannot measure energy (the Jetson Nano 2GB) still runs and reports speed, with
+the log saying why there is no energy number.
+
+```bash
+./harness.sh check                     # what this machine can measure
+./harness.sh run --model <file.gguf> --workload single
+./runners/sweep.sh orin-nano           # every model and workload, logs under data/
+```
+
+`ifeval100` and `ifeval` are the edge workload: the first 100 (or all 541)
+prompts from Google's IFEval set, sent one at a time in the model's chat format,
+up to 500 tokens out, 1024 context, so most answers end by themselves.
+Each prompt is its own measured trial, so the log has one line per prompt and a
+total at the end. The prompts are
+downloaded once and checked against their SHA-256. The other three are the
+shapes from the vLLM sweeps, kept so old and new runs can be compared.
+
+| Machine     | Energy source               | What it covers                  |
+| ----------- | --------------------------- | ------------------------------- |
+| `orin-nano` | INA3221 `VDD_IN`            | whole board                     |
+| `nano-2gb`  | none                        | speed only                      |
+| `apple-m4`  | Apple counters through Zeus | CPU + GPU + DRAM                |
+| `rtx8000`   | NVML through Zeus           | GPU only (written, not run yet) |
+
+The joules cover different parts of each machine, so compare across machines
+with that in mind. Python 3.12 or newer; `uv run` handles it. Orin setup:
+`docs/jetson-orin-nano.md`.
 
 ## Setup
 
@@ -82,13 +130,10 @@ pip install -r requirements-apple.txt     # or requirements-nvidia.txt
 `shared/energy.py` chooses the backend at import time, so no experiment script
 contains a platform conditional.
 
-Two platform constraints are hard-coded because they are properties of the
-hardware, not preferences:
+One platform constraint is hard-coded because it is a property of the hardware,
+not a preference:
 
 - The RTX 8000 is Turing and has no `bfloat16`, so NVIDIA runs force `float16`.
-- The NVIDIA card is shared, so the harness caps its allocation at 30% of device
-  memory (`GPU_MEM_FRAC`). This bounds the KV cache and therefore the largest
-  batch that will fit.
 
 ## Running an experiment
 
@@ -160,12 +205,12 @@ inflates `P_idle` and over-subtracts from everything that follows.
 
 ## Workload configurations
 
-| Config | Prompts | `max_num_seqs` | Prefix cache | What it isolates |
-|---|---|---|---|---|
-| `single` | 1 | 4 | on | One request alone; no batching opportunity exists |
-| `seqs1` | 8 | 1 | on | Eight requests the engine may not batch |
-| `batch_no_cache` | 8 | 8 | off | Batched, prefix reuse disabled |
-| `batch_cache` | 8 | 8 | on | Batched, prefix reuse enabled |
+| Config           | Prompts | `max_num_seqs` | Prefix cache | What it isolates                                  |
+| ---------------- | ------- | -------------- | ------------ | ------------------------------------------------- |
+| `single`         | 1       | 4              | on           | One request alone; no batching opportunity exists |
+| `seqs1`          | 8       | 1              | on           | Eight requests the engine may not batch           |
+| `batch_no_cache` | 8       | 8              | off          | Batched, prefix reuse disabled                    |
+| `batch_cache`    | 8       | 8              | on           | Batched, prefix reuse enabled                     |
 
 `seqs1` vs `batch_cache` is the controlled comparison for batching: same prompts,
 same token budget, same cache setting, only `max_num_seqs` differs. `single` is a
@@ -182,16 +227,16 @@ batch sizes 1, 2, 4, 8, 16, 24, 32, 48, 64, 96 and 128 with `max_num_seqs=128`,
 
 ## Metrics
 
-| Metric | Definition |
-|---|---|
-| J/tok (net) | `(J_raw - P_idle * t_wall) / tokens_generated`. Primary efficiency metric, lower is better |
-| J/tok (raw) | Uncorrected, recorded alongside so the idle correction is visible |
-| TTFT | Time from request submission to first generated token (ms) |
-| TPOT | Mean interval between successive output tokens once generating (ms), per trial: `(wall - TTFT) / tokens after the first` |
-| Wall time | End-to-end run duration (s); also the multiplier in the idle subtraction |
-| Throughput | Tokens generated per second |
-| Idle power | Calibrated idle draw (W) with standard deviation |
-| Steady-state MHz | Measured clock under sustained load, via `powermetrics` or the locked NVIDIA clock |
+| Metric           | Definition                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| J/tok (net)      | `(J_raw - P_idle * t_wall) / tokens_generated`. Primary efficiency metric, lower is better                               |
+| J/tok (raw)      | Uncorrected, recorded alongside so the idle correction is visible                                                        |
+| TTFT             | Time from request submission to first generated token (ms)                                                               |
+| TPOT             | Mean interval between successive output tokens once generating (ms), per trial: `(wall - TTFT) / tokens after the first` |
+| Wall time        | End-to-end run duration (s); also the multiplier in the idle subtraction                                                 |
+| Throughput       | Tokens generated per second                                                                                              |
+| Idle power       | Calibrated idle draw (W) with standard deviation                                                                         |
+| Steady-state MHz | Measured clock under sustained load, via `powermetrics` or the locked NVIDIA clock                                       |
 
 ## Log format
 
@@ -205,14 +250,11 @@ the `backend:` line **inside** each file rather than from the name: vLLM prints
 in the text matches every Apple log and would mislabel the lot. Where more than
 one trial count exists for a configuration, the highest n is used.
 
-Two things in the data to know about:
+One thing in the data to know about:
 
 - Seven NVIDIA trials out of 3,210 have a negative `J_net`: the raw counter read
   below the idle floor over a 0.2 s window. They are kept, not filtered; dropping
   them would bias the means upward.
-- The six `clk-default` logs were taken at the card's unlocked clock before the
-  sweep, while another job was sharing the card. They are kept for completeness
-  and not used in the report.
 
 Superseded runs are not kept in the tree. Git history holds every earlier version,
 for example:

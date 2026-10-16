@@ -61,7 +61,7 @@ def parse_ttft(path):
         out[v] = {"ttft": tf, "ttft_sd": tfsd, "tpot": tp, "tpot_sd": tpsd}
     return out
 
-data = {"nvidia": {}, "apple": {}, "idle": {"apple": [], "nvidia": {}, "nvidia_default": []}}
+data = {"nvidia": {}, "apple": {}, "idle": {"apple": [], "nvidia": {}}}
 nvclocks = [300, 450, 600, 750, 900, 1050, 1200, 1350, 1500, 1800, 2100]   # NVIDIA locked SM clocks (MHz)
 for m in MODELS:
     data["nvidia"][m] = {}
@@ -72,9 +72,6 @@ for m in MODELS:
         data["idle"]["nvidia"].setdefault(str(mhz), []).extend(
             w for w in (idle_of(find_log(f"{NV}/gpu_sweep", m, f"clk-{mhz}")),
                         idle_of(find_log(f"{NV}/gpu_ttft_tpot", m, f"clk-{mhz}"))) if w is not None)
-    data["idle"]["nvidia_default"].extend(
-        w for w in (idle_of(find_log(f"{NV}/gpu_sweep", m, "clk-default")),
-                    idle_of(find_log(f"{NV}/gpu_ttft_tpot", m, "clk-default"))) if w is not None)
 for m in MODELS:
     data["apple"][m] = {}
     for tag in ["auto", "low", "high"]:                # Apple power modes
