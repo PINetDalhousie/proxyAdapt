@@ -1,0 +1,8 @@
+start 2026-10-08T10:21:28Z
+# R32 (release), REVISION: 7.1, GCID: 29818004, BOARD: t210ref, EABI: aarch64, DATE: Sat Feb 19 17:05:08 UTC 2022
+NVPM WARN: fan mode is not set!
+gpu governor: nvhost_podgov
+Mem:           1951         250        1144          26         557        1595
+Swap:          7119           0        7119
+RAM 289/1952MB (lfb 283x4MB) SWAP 0/7120MB (cached 0MB) CPU [1%@102,1%@102,1%@102,2%@102] EMC_FREQ 0% GR3D_FREQ 0% PLL@21C CPU@22C PMIC@50C GPU@23C AO@31C thermal@22.5C
+end 2026-10-13T14:17:19Z

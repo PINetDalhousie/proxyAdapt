@@ -56,6 +56,7 @@ runners/           top-level drivers
 
 docs/
   jetson-orin-nano.md   setting up the Orin Nano, from a blank SD card to a measured run
+  jetson-nano-2gb.md    the Nano 2GB: cross-compiled build, what fits, speed check
 
 data/              every measurement; the source of truth
   apple/<experiment>/     <model>__pm-<mode>__n<N>.log
