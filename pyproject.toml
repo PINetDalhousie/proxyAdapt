@@ -7,7 +7,7 @@ dependencies = []
 
 [project.optional-dependencies]
 apple = ["zeus-apple-silicon==1.1.0"]
-nvidia = ["zeus-ml"]
+nvidia = ["nvidia-ml-py"]
 
 [project.scripts]
 proxyadapt = "harness.__main__:main"

@@ -32,19 +32,17 @@ def find_rail(label: str) -> tuple[Path, Path] | None:
     return None
 
 
-class Ina3221:
-    """Jetson board power: samples one rail's mV and mA from sysfs and integrates."""
+class Sampled:
+    """Polls a power reading in a thread and integrates it over the work."""
 
-    name = "ina3221"
-
-    def __init__(self, volt: Path, curr: Path, interval_s: float = 0.05) -> None:
-        self.volt = volt
-        self.curr = curr
+    def __init__(self, name: str, watts: Callable[[], float], scope: Scope, interval_s: float) -> None:
+        self.name = name
+        self.watts = watts
+        self.scope = scope
         self.interval_s = interval_s
 
     def _sample(self) -> tuple[float, float]:
-        watts = float(self.volt.read_text()) * float(self.curr.read_text()) / 1e6
-        return time.perf_counter(), watts
+        return time.perf_counter(), self.watts()
 
     def measure[T](self, work: Callable[[], T]) -> tuple[T, Reading]:
         samples = [self._sample()]
@@ -63,21 +61,29 @@ class Ina3221:
             thread.join()
         samples.append(self._sample())
         joules = sum((w0 + w1) / 2 * (t1 - t0) for (t0, w0), (t1, w1) in itertools.pairwise(samples))
-        return out, Measured(joules, Scope.BOARD)
+        return out, Measured(joules, self.scope)
 
 
-class ZeusNvml:
-    name = "zeus-nvml"
+def ina3221(volt: Path, curr: Path) -> Sampled:
+    """Jetson board power from one INA3221 rail (mV x mA in sysfs)."""
+    return Sampled(
+        "ina3221",
+        lambda: float(volt.read_text()) * float(curr.read_text()) / 1e6,
+        Scope.BOARD,
+        0.05,
+    )
 
-    def __init__(self) -> None:
-        zeus: Any = importlib.import_module("zeus.monitor")  # optional install, no type stubs
-        self._mon: Any = zeus.ZeusMonitor()
 
-    def measure[T](self, work: Callable[[], T]) -> tuple[T, Reading]:
-        self._mon.begin_window("w")
-        out = work()
-        m = self._mon.end_window("w")
-        return out, Measured(float(m.total_energy), Scope.GPU)
+def nvml_power() -> Sampled:
+    """GPU power from NVML.
+
+    The NVML energy counter on the RTX 8000 under driver 580.178 reads about a third
+    of the sampled power, so we integrate the power reading (updated every 100 ms).
+    """
+    nvml: Any = importlib.import_module("pynvml")  # optional install, no type stubs
+    nvml.nvmlInit()
+    gpu = nvml.nvmlDeviceGetHandleByIndex(0)
+    return Sampled("nvml-power", lambda: nvml.nvmlDeviceGetPowerUsage(gpu) / 1000, Scope.GPU, 0.02)
 
 
 def _sudo() -> list[str] | NotMeasurable:

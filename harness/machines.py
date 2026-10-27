@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from harness.core import Machine, Meter, NotMeasurable
-from harness.meters import AppleCounters, Ina3221, NoMeter, ZeusNvml, find_rail
+from harness.meters import AppleCounters, NoMeter, find_rail, ina3221, nvml_power
 
 
 def _run(cmd: list[str]) -> str:
@@ -26,7 +26,7 @@ class Jetson:
     @contextmanager
     def meter(self) -> Iterator[Meter]:
         rail = find_rail("VDD_IN")
-        yield Ina3221(*rail) if rail else NoMeter("no INA3221 power monitor on this board")
+        yield ina3221(*rail) if rail else NoMeter("no INA3221 power monitor on this board")
 
     def state(self) -> dict[str, str]:
         mode = next((ln for ln in _run(["nvpmodel", "-q"]).splitlines() if "Power Mode" in ln), "")
@@ -70,9 +70,9 @@ class NvidiaGpu:
     @contextmanager
     def meter(self) -> Iterator[Meter]:
         try:
-            meter: Meter = ZeusNvml()
+            meter: Meter = nvml_power()
         except ImportError:
-            meter = NoMeter("zeus-ml is not installed: uv sync --extra nvidia")
+            meter = NoMeter("pynvml is not installed: uv sync --extra nvidia")
         yield meter
 
     def state(self) -> dict[str, str]:
