@@ -57,6 +57,7 @@ runners/           top-level drivers
 docs/
   jetson-orin-nano.md   setting up the Orin Nano, from a blank SD card to a measured run
   jetson-nano-2gb.md    the Nano 2GB: cross-compiled build, what fits, speed check
+  design-choices.md     why llama.cpp, the models, the workload and the energy sources
 
 data/              every measurement; the source of truth
   apple/<experiment>/     <model>__pm-<mode>__n<N>.log
@@ -96,9 +97,8 @@ the log saying why there is no energy number.
 
 `ifeval100` and `ifeval` are the edge workload: the first 100 (or all 541)
 prompts from Google's IFEval set, sent one at a time in the model's chat format,
-up to 500 tokens out, 1024 context, so most answers end by themselves.
-Each prompt is its own measured trial, so the log has one line per prompt and a
-total at the end. The prompts are
+up to 500 tokens out, 1024 context. Each prompt is its own measured trial, so
+the log has one line per prompt and a total at the end. The prompts are
 downloaded once and checked against their SHA-256. The other three are the
 shapes from the vLLM sweeps, kept so old and new runs can be compared.
 
@@ -107,11 +107,27 @@ shapes from the vLLM sweeps, kept so old and new runs can be compared.
 | `orin-nano` | INA3221 `VDD_IN`            | whole board                     |
 | `nano-2gb`  | none                        | speed only                      |
 | `apple-m4`  | Apple counters through Zeus | CPU + GPU + DRAM                |
-| `rtx8000`   | NVML through Zeus           | GPU only (written, not run yet) |
+| `rtx8000`   | NVML power, sampled         | GPU only                        |
 
 The joules cover different parts of each machine, so compare across machines
-with that in mind. Python 3.12 or newer; `uv run` handles it. Orin setup:
-`docs/jetson-orin-nano.md`.
+with that in mind. Python 3.12 or newer; `uv run` handles it.
+
+### Reproducing the results
+
+1. Set up the board with `docs/jetson-orin-nano.md` (Orin) or
+   `docs/jetson-nano-2gb.md` (Nano 2GB). It ends with `./harness.sh check`,
+   which tells you whether the setup is right: it should find the board, the
+   power sensor, llama.cpp and the four models.
+2. Run every model through every workload:
+
+   ```bash
+   N_TRIALS=10 KNOB=pm-25w ./runners/sweep.sh orin-nano single seq8 batch8 ifeval100
+   ```
+
+3. Compare the logs in `data/<machine>/llamacpp_<workload>/` with ours.
+
+Why each setting (llama.cpp, the models, the 500-token cap, the energy sources)
+is what it is: `docs/design-choices.md`.
 
 ## Setup
 

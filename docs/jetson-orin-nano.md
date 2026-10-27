@@ -221,7 +221,7 @@ works out which machine it is running on.
 | `orin-nano` | INA3221 `VDD_IN`                         | whole board      |
 | `nano-2gb`  | none, the 2GB board has no power monitor | speed only       |
 | `apple-m4`  | Apple energy counters through Zeus       | CPU + GPU + DRAM |
-| `rtx8000`   | NVML energy counter through Zeus         | GPU only         |
+| `rtx8000`   | NVML power reading, sampled every 20 ms  | GPU only         |
 
 A machine that cannot measure energy still runs. Its log says
 `energy: not measurable` with the reason, and reports speed.
