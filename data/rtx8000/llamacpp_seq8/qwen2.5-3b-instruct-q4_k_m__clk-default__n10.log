@@ -1,0 +1,30 @@
+backend: nvml-power
+machine: rtx-8000
+  gpu: Quadro RTX 8000, 300 MHz
+engine: llama.cpp
+model: qwen2.5-3b-instruct-q4_k_m.gguf
+workload: seq8  the same 8 prompt(s) every trial, 1 at a time, max_tokens=48 ctx=1024
+trials: 1 warmup + 10 measured
+
+idle baseline: 15.917 W (sd 0.065 W, 5 x 1s)
+  trial 1/11 (warmup ) wall=0.73s J_raw=170.03 J_idle=11.70 J_net=158.34 in=303 tok=99 ttft=19ms tok/s=134.7 J/tok_net=1.5994 [discarded]
+  trial 2/11 (measure) wall=0.72s J_raw=180.36 J_idle=11.39 J_net=168.97 in=303 tok=99 ttft=18ms tok/s=138.3 J/tok_net=1.7068
+  trial 3/11 (measure) wall=0.71s J_raw=180.98 J_idle=11.34 J_net=169.64 in=303 tok=99 ttft=18ms tok/s=139.0 J/tok_net=1.7136
+  trial 4/11 (measure) wall=0.71s J_raw=180.83 J_idle=11.35 J_net=169.49 in=303 tok=99 ttft=18ms tok/s=138.9 J/tok_net=1.7120
+  trial 5/11 (measure) wall=0.72s J_raw=182.27 J_idle=11.42 J_net=170.85 in=303 tok=99 ttft=18ms tok/s=138.0 J/tok_net=1.7257
+  trial 6/11 (measure) wall=0.72s J_raw=180.99 J_idle=11.41 J_net=169.58 in=303 tok=99 ttft=18ms tok/s=138.1 J/tok_net=1.7129
+  trial 7/11 (measure) wall=0.72s J_raw=180.88 J_idle=11.39 J_net=169.49 in=303 tok=99 ttft=18ms tok/s=138.4 J/tok_net=1.7120
+  trial 8/11 (measure) wall=0.72s J_raw=181.54 J_idle=11.39 J_net=170.14 in=303 tok=99 ttft=18ms tok/s=138.3 J/tok_net=1.7186
+  trial 9/11 (measure) wall=0.72s J_raw=180.73 J_idle=11.40 J_net=169.33 in=303 tok=99 ttft=18ms tok/s=138.2 J/tok_net=1.7104
+  trial 10/11 (measure) wall=0.72s J_raw=180.56 J_idle=11.40 J_net=169.16 in=303 tok=99 ttft=18ms tok/s=138.3 J/tok_net=1.7087
+  trial 11/11 (measure) wall=0.72s J_raw=180.36 J_idle=11.43 J_net=168.93 in=303 tok=99 ttft=18ms tok/s=137.9 J/tok_net=1.7064
+
+  --- summary, n=10 ---
+  wall:        0.716 +/- 0.002 s
+  ttft:        17.754 +/- 0.095 ms
+  tok/s:       138.328 +/- 0.354
+  energy_raw:  180.950 +/- 0.577 J  (gpu power)
+  energy_net:  169.559 +/- 0.574 J  (idle subtracted)
+  J/tok (raw): 1.828 +/- 0.006
+  J/tok (net): 1.713 +/- 0.006
+  total:       990 tokens out, 1695.6 J net, 1.7127 J/tok overall

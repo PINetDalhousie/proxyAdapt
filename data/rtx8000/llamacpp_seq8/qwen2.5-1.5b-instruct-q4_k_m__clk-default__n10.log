@@ -1,0 +1,30 @@
+backend: nvml-power
+machine: rtx-8000
+  gpu: Quadro RTX 8000, 300 MHz
+engine: llama.cpp
+model: qwen2.5-1.5b-instruct-q4_k_m.gguf
+workload: seq8  the same 8 prompt(s) every trial, 1 at a time, max_tokens=48 ctx=1024
+trials: 1 warmup + 10 measured
+
+idle baseline: 15.715 W (sd 0.082 W, 5 x 1s)
+  trial 1/11 (warmup ) wall=0.57s J_raw=81.18 J_idle=9.03 J_net=72.15 in=303 tok=108 ttft=14ms tok/s=187.9 J/tok_net=0.6680 [discarded]
+  trial 2/11 (measure) wall=0.51s J_raw=121.77 J_idle=8.01 J_net=113.75 in=303 tok=108 ttft=12ms tok/s=211.8 J/tok_net=1.0533
+  trial 3/11 (measure) wall=0.51s J_raw=122.82 J_idle=8.03 J_net=114.79 in=303 tok=108 ttft=12ms tok/s=211.3 J/tok_net=1.0628
+  trial 4/11 (measure) wall=0.51s J_raw=123.24 J_idle=8.03 J_net=115.21 in=303 tok=108 ttft=12ms tok/s=211.3 J/tok_net=1.0667
+  trial 5/11 (measure) wall=0.51s J_raw=123.79 J_idle=8.02 J_net=115.76 in=303 tok=108 ttft=12ms tok/s=211.5 J/tok_net=1.0719
+  trial 6/11 (measure) wall=0.51s J_raw=123.83 J_idle=8.03 J_net=115.81 in=303 tok=108 ttft=12ms tok/s=211.5 J/tok_net=1.0723
+  trial 7/11 (measure) wall=0.51s J_raw=124.36 J_idle=8.07 J_net=116.29 in=303 tok=108 ttft=12ms tok/s=210.4 J/tok_net=1.0768
+  trial 8/11 (measure) wall=0.51s J_raw=124.91 J_idle=8.09 J_net=116.82 in=303 tok=108 ttft=12ms tok/s=209.7 J/tok_net=1.0817
+  trial 9/11 (measure) wall=0.51s J_raw=125.79 J_idle=8.09 J_net=117.70 in=303 tok=108 ttft=12ms tok/s=209.8 J/tok_net=1.0898
+  trial 10/11 (measure) wall=0.51s J_raw=125.95 J_idle=8.07 J_net=117.88 in=303 tok=108 ttft=12ms tok/s=210.4 J/tok_net=1.0915
+  trial 11/11 (measure) wall=0.52s J_raw=125.59 J_idle=8.13 J_net=117.46 in=303 tok=108 ttft=12ms tok/s=208.8 J/tok_net=1.0876
+
+  --- summary, n=10 ---
+  wall:        0.513 +/- 0.002 s
+  ttft:        11.626 +/- 0.091 ms
+  tok/s:       210.664 +/- 0.976
+  energy_raw:  124.204 +/- 1.378 J  (gpu power)
+  energy_net:  116.148 +/- 1.348 J  (idle subtracted)
+  J/tok (raw): 1.150 +/- 0.013
+  J/tok (net): 1.075 +/- 0.012
+  total:       1080 tokens out, 1161.5 J net, 1.0754 J/tok overall

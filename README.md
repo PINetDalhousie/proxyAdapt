@@ -64,6 +64,8 @@ data/              every measurement; the source of truth
   nvidia/<experiment>/    <model>__clk-<mhz>__n<N>.log
   nvidia/batch_size/      <model>__batchsweep__n<N>.log
   orin-nano/llamacpp_<workload>/   <model>__pm-<mode>__n<N>.log, from the harness
+  rtx8000/llamacpp_<workload>/     <model>__clk-default__n<N>.log, from the harness
+  nano-2gb/llamacpp_bench/         llama-bench speed logs, GPU and CPU
   probes/{mhz,idle}/      hardware captures, not measured runs
   probes/nvidia/          supported-clock dump for the RTX 8000 (121 steps, 300-2100 MHz)
   eval_accuracy/          lm-eval-harness output, per model

@@ -1,0 +1,30 @@
+backend: nvml-power
+machine: rtx-8000
+  gpu: Quadro RTX 8000, 300 MHz
+engine: llama.cpp
+model: Llama-3.2-1B-Instruct-Q4_K_M.gguf
+workload: seq8  the same 8 prompt(s) every trial, 1 at a time, max_tokens=48 ctx=1024
+trials: 1 warmup + 10 measured
+
+idle baseline: 14.297 W (sd 0.019 W, 5 x 1s)
+  trial 1/11 (warmup ) wall=0.43s J_raw=61.40 J_idle=6.17 J_net=55.23 in=311 tok=118 ttft=11ms tok/s=273.3 J/tok_net=0.4681 [discarded]
+  trial 2/11 (measure) wall=0.39s J_raw=96.59 J_idle=5.64 J_net=90.95 in=311 tok=118 ttft=9ms tok/s=299.1 J/tok_net=0.7708
+  trial 3/11 (measure) wall=0.39s J_raw=96.14 J_idle=5.60 J_net=90.54 in=311 tok=118 ttft=8ms tok/s=301.4 J/tok_net=0.7673
+  trial 4/11 (measure) wall=0.39s J_raw=96.18 J_idle=5.63 J_net=90.56 in=311 tok=118 ttft=8ms tok/s=299.7 J/tok_net=0.7674
+  trial 5/11 (measure) wall=0.39s J_raw=95.62 J_idle=5.56 J_net=90.06 in=311 tok=118 ttft=8ms tok/s=303.2 J/tok_net=0.7632
+  trial 6/11 (measure) wall=0.39s J_raw=96.68 J_idle=5.55 J_net=91.13 in=311 tok=118 ttft=8ms tok/s=304.0 J/tok_net=0.7723
+  trial 7/11 (measure) wall=0.39s J_raw=97.27 J_idle=5.59 J_net=91.68 in=311 tok=118 ttft=8ms tok/s=301.8 J/tok_net=0.7770
+  trial 8/11 (measure) wall=0.39s J_raw=97.43 J_idle=5.60 J_net=91.83 in=311 tok=118 ttft=8ms tok/s=301.1 J/tok_net=0.7782
+  trial 9/11 (measure) wall=0.39s J_raw=97.03 J_idle=5.57 J_net=91.46 in=311 tok=118 ttft=8ms tok/s=303.0 J/tok_net=0.7751
+  trial 10/11 (measure) wall=0.39s J_raw=96.84 J_idle=5.60 J_net=91.24 in=311 tok=118 ttft=8ms tok/s=301.0 J/tok_net=0.7732
+  trial 11/11 (measure) wall=0.39s J_raw=97.94 J_idle=5.62 J_net=92.33 in=311 tok=118 ttft=8ms tok/s=300.4 J/tok_net=0.7825
+
+  --- summary, n=10 ---
+  wall:        0.391 +/- 0.002 s
+  ttft:        8.382 +/- 0.114 ms
+  tok/s:       301.492 +/- 1.561
+  energy_raw:  96.774 +/- 0.687 J  (gpu power)
+  energy_net:  91.178 +/- 0.683 J  (idle subtracted)
+  J/tok (raw): 0.820 +/- 0.006
+  J/tok (net): 0.773 +/- 0.006
+  total:       1180 tokens out, 911.8 J net, 0.7727 J/tok overall

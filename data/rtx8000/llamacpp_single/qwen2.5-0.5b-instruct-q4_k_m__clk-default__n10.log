@@ -1,0 +1,30 @@
+backend: nvml-power
+machine: rtx-8000
+  gpu: Quadro RTX 8000, 300 MHz
+engine: llama.cpp
+model: qwen2.5-0.5b-instruct-q4_k_m.gguf
+workload: single  the same 1 prompt(s) every trial, 1 at a time, max_tokens=64 ctx=1024
+trials: 1 warmup + 10 measured
+
+idle baseline: 13.036 W (sd 0.093 W, 5 x 1s)
+  trial 1/11 (warmup ) wall=0.23s J_raw=18.87 J_idle=3.01 J_net=15.86 in=12 tok=64 ttft=24ms tok/s=277.2 J/tok_net=0.2479 [discarded]
+  trial 2/11 (measure) wall=0.18s J_raw=22.80 J_idle=2.38 J_net=20.42 in=12 tok=64 ttft=10ms tok/s=349.9 J/tok_net=0.3190
+  trial 3/11 (measure) wall=0.18s J_raw=30.87 J_idle=2.33 J_net=28.54 in=12 tok=64 ttft=8ms tok/s=358.2 J/tok_net=0.4459
+  trial 4/11 (measure) wall=0.18s J_raw=31.35 J_idle=2.29 J_net=29.06 in=12 tok=64 ttft=7ms tok/s=363.6 J/tok_net=0.4540
+  trial 5/11 (measure) wall=0.18s J_raw=31.97 J_idle=2.31 J_net=29.66 in=12 tok=64 ttft=7ms tok/s=361.7 J/tok_net=0.4634
+  trial 6/11 (measure) wall=0.18s J_raw=31.13 J_idle=2.29 J_net=28.84 in=12 tok=64 ttft=7ms tok/s=364.3 J/tok_net=0.4507
+  trial 7/11 (measure) wall=0.19s J_raw=30.87 J_idle=2.51 J_net=28.36 in=12 tok=64 ttft=7ms tok/s=331.9 J/tok_net=0.4431
+  trial 8/11 (measure) wall=0.19s J_raw=30.51 J_idle=2.43 J_net=28.08 in=12 tok=64 ttft=7ms tok/s=343.3 J/tok_net=0.4387
+  trial 9/11 (measure) wall=0.18s J_raw=31.35 J_idle=2.30 J_net=29.04 in=12 tok=64 ttft=7ms tok/s=362.2 J/tok_net=0.4538
+  trial 10/11 (measure) wall=0.18s J_raw=31.78 J_idle=2.30 J_net=29.48 in=12 tok=64 ttft=7ms tok/s=362.9 J/tok_net=0.4607
+  trial 11/11 (measure) wall=0.18s J_raw=31.86 J_idle=2.30 J_net=29.56 in=12 tok=64 ttft=7ms tok/s=363.2 J/tok_net=0.4619
+
+  --- summary, n=10 ---
+  wall:        0.180 +/- 0.006 s
+  ttft:        7.602 +/- 0.892 ms
+  tok/s:       356.113 +/- 10.966
+  energy_raw:  30.449 +/- 2.728 J  (gpu power)
+  energy_net:  28.104 +/- 2.751 J  (idle subtracted)
+  J/tok (raw): 0.476 +/- 0.043
+  J/tok (net): 0.439 +/- 0.043
+  total:       640 tokens out, 281.0 J net, 0.4391 J/tok overall

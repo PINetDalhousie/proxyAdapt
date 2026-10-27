@@ -1,0 +1,30 @@
+backend: nvml-power
+machine: rtx-8000
+  gpu: Quadro RTX 8000, 300 MHz
+engine: llama.cpp
+model: qwen2.5-0.5b-instruct-q4_k_m.gguf
+workload: batch8  the same 8 prompt(s) every trial, 8 at a time, max_tokens=48 ctx=1024
+trials: 1 warmup + 10 measured
+
+idle baseline: 16.151 W (sd 0.336 W, 5 x 1s)
+  trial 1/11 (warmup ) wall=0.50s J_raw=52.71 J_idle=8.03 J_net=44.68 in=303 tok=384 ttft=85ms tok/s=772.7 J/tok_net=0.1164 [discarded]
+  trial 2/11 (measure) wall=0.42s J_raw=70.80 J_idle=6.77 J_net=64.03 in=303 tok=384 ttft=46ms tok/s=915.9 J/tok_net=0.1667
+  trial 3/11 (measure) wall=0.42s J_raw=73.18 J_idle=6.72 J_net=66.47 in=303 tok=384 ttft=44ms tok/s=923.2 J/tok_net=0.1731
+  trial 4/11 (measure) wall=0.41s J_raw=72.92 J_idle=6.67 J_net=66.25 in=303 tok=384 ttft=37ms tok/s=930.1 J/tok_net=0.1725
+  trial 5/11 (measure) wall=0.41s J_raw=73.40 J_idle=6.70 J_net=66.70 in=303 tok=384 ttft=36ms tok/s=925.8 J/tok_net=0.1737
+  trial 6/11 (measure) wall=0.41s J_raw=72.55 J_idle=6.57 J_net=65.98 in=303 tok=384 ttft=39ms tok/s=943.3 J/tok_net=0.1718
+  trial 7/11 (measure) wall=0.42s J_raw=73.82 J_idle=6.71 J_net=67.11 in=303 tok=384 ttft=36ms tok/s=924.9 J/tok_net=0.1748
+  trial 8/11 (measure) wall=0.41s J_raw=73.42 J_idle=6.66 J_net=66.76 in=303 tok=384 ttft=37ms tok/s=931.6 J/tok_net=0.1739
+  trial 9/11 (measure) wall=0.41s J_raw=73.84 J_idle=6.66 J_net=67.18 in=303 tok=384 ttft=38ms tok/s=931.7 J/tok_net=0.1750
+  trial 10/11 (measure) wall=0.42s J_raw=73.95 J_idle=6.71 J_net=67.24 in=303 tok=384 ttft=38ms tok/s=924.7 J/tok_net=0.1751
+  trial 11/11 (measure) wall=0.41s J_raw=74.10 J_idle=6.66 J_net=67.44 in=303 tok=384 ttft=35ms tok/s=931.1 J/tok_net=0.1756
+
+  --- summary, n=10 ---
+  wall:        0.414 +/- 0.003 s
+  ttft:        38.659 +/- 3.531 ms
+  tok/s:       928.245 +/- 7.202
+  energy_raw:  73.198 +/- 0.972 J  (gpu power)
+  energy_net:  66.517 +/- 0.990 J  (idle subtracted)
+  J/tok (raw): 0.191 +/- 0.003
+  J/tok (net): 0.173 +/- 0.003
+  total:       3840 tokens out, 665.2 J net, 0.1732 J/tok overall
