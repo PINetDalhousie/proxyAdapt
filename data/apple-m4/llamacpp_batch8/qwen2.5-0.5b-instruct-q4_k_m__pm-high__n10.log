@@ -1,0 +1,31 @@
+backend: zeus-apple
+machine: apple-m4-pro
+  power_mode: high
+  os: macOS 27.2
+engine: llama.cpp
+model: qwen2.5-0.5b-instruct-q4_k_m.gguf
+workload: batch8  the same 8 prompt(s) every trial, 8 at a time, max_tokens=48 ctx=1024
+trials: 1 warmup + 10 measured
+
+idle baseline: 1.716 W (sd 0.393 W, 5 x 1s)
+  trial 1/11 (warmup ) wall=0.53s J_raw=16.74 J_idle=0.91 J_net=15.83 in=303 tok=384 ttft=236ms tok/s=726.5 J/tok_net=0.0412 [discarded]
+  trial 2/11 (measure) wall=0.34s J_raw=15.64 J_idle=0.58 J_net=15.06 in=303 tok=384 ttft=72ms tok/s=1130.0 J/tok_net=0.0392
+  trial 3/11 (measure) wall=0.32s J_raw=15.30 J_idle=0.55 J_net=14.75 in=303 tok=384 ttft=67ms tok/s=1197.3 J/tok_net=0.0384
+  trial 4/11 (measure) wall=0.35s J_raw=16.80 J_idle=0.59 J_net=16.20 in=303 tok=384 ttft=79ms tok/s=1110.7 J/tok_net=0.0422
+  trial 5/11 (measure) wall=0.34s J_raw=15.98 J_idle=0.58 J_net=15.40 in=303 tok=384 ttft=70ms tok/s=1144.5 J/tok_net=0.0401
+  trial 6/11 (measure) wall=0.34s J_raw=15.59 J_idle=0.59 J_net=15.00 in=303 tok=384 ttft=71ms tok/s=1124.4 J/tok_net=0.0391
+  trial 7/11 (measure) wall=0.34s J_raw=15.80 J_idle=0.59 J_net=15.22 in=303 tok=384 ttft=73ms tok/s=1117.5 J/tok_net=0.0396
+  trial 8/11 (measure) wall=0.34s J_raw=17.97 J_idle=0.58 J_net=17.39 in=303 tok=384 ttft=70ms tok/s=1127.4 J/tok_net=0.0453
+  trial 9/11 (measure) wall=0.34s J_raw=15.74 J_idle=0.59 J_net=15.15 in=303 tok=384 ttft=72ms tok/s=1118.0 J/tok_net=0.0395
+  trial 10/11 (measure) wall=0.34s J_raw=15.70 J_idle=0.59 J_net=15.11 in=303 tok=384 ttft=72ms tok/s=1113.4 J/tok_net=0.0394
+  trial 11/11 (measure) wall=0.34s J_raw=17.55 J_idle=0.58 J_net=16.97 in=303 tok=384 ttft=72ms tok/s=1143.2 J/tok_net=0.0442
+
+  --- summary, n=10 ---
+  wall:        0.339 +/- 0.007 s
+  ttft:        71.766 +/- 2.912 ms
+  tok/s:       1132.630 +/- 25.443
+  energy_raw:  16.207 +/- 0.910 J  (cpu+gpu+dram power)
+  energy_net:  15.626 +/- 0.908 J  (idle subtracted)
+  J/tok (raw): 0.042 +/- 0.002
+  J/tok (net): 0.041 +/- 0.002
+  total:       3840 tokens out, 156.3 J net, 0.0407 J/tok overall

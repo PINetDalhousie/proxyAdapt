@@ -1,0 +1,31 @@
+backend: zeus-apple
+machine: apple-m4-pro
+  power_mode: high
+  os: macOS 27.2
+engine: llama.cpp
+model: qwen2.5-3b-instruct-q4_k_m.gguf
+workload: single  the same 1 prompt(s) every trial, 1 at a time, max_tokens=64 ctx=1024
+trials: 1 warmup + 10 measured
+
+idle baseline: 2.005 W (sd 0.213 W, 5 x 1s)
+  trial 1/11 (warmup ) wall=0.58s J_raw=22.36 J_idle=1.16 J_net=21.20 in=12 tok=50 ttft=39ms tok/s=86.3 J/tok_net=0.4241 [discarded]
+  trial 2/11 (measure) wall=0.57s J_raw=22.44 J_idle=1.14 J_net=21.29 in=12 tok=50 ttft=27ms tok/s=87.6 J/tok_net=0.4258
+  trial 3/11 (measure) wall=0.56s J_raw=22.66 J_idle=1.13 J_net=21.53 in=12 tok=50 ttft=26ms tok/s=88.7 J/tok_net=0.4306
+  trial 4/11 (measure) wall=0.57s J_raw=23.07 J_idle=1.14 J_net=21.94 in=12 tok=50 ttft=27ms tok/s=88.2 J/tok_net=0.4387
+  trial 5/11 (measure) wall=0.59s J_raw=24.62 J_idle=1.17 J_net=23.45 in=12 tok=50 ttft=27ms tok/s=85.4 J/tok_net=0.4690
+  trial 6/11 (measure) wall=0.59s J_raw=24.75 J_idle=1.19 J_net=23.56 in=12 tok=50 ttft=28ms tok/s=84.4 J/tok_net=0.4712
+  trial 7/11 (measure) wall=0.59s J_raw=24.79 J_idle=1.18 J_net=23.61 in=12 tok=50 ttft=27ms tok/s=85.0 J/tok_net=0.4722
+  trial 8/11 (measure) wall=0.59s J_raw=25.18 J_idle=1.19 J_net=23.99 in=12 tok=50 ttft=28ms tok/s=84.3 J/tok_net=0.4797
+  trial 9/11 (measure) wall=0.57s J_raw=21.83 J_idle=1.14 J_net=20.69 in=12 tok=50 ttft=28ms tok/s=88.3 J/tok_net=0.4138
+  trial 10/11 (measure) wall=0.57s J_raw=22.80 J_idle=1.13 J_net=21.67 in=12 tok=50 ttft=28ms tok/s=88.5 J/tok_net=0.4334
+  trial 11/11 (measure) wall=0.56s J_raw=22.62 J_idle=1.13 J_net=21.49 in=12 tok=50 ttft=28ms tok/s=88.8 J/tok_net=0.4298
+
+  --- summary, n=10 ---
+  wall:        0.575 +/- 0.013 s
+  ttft:        27.381 +/- 0.616 ms
+  tok/s:       86.927 +/- 1.899
+  energy_raw:  23.476 +/- 1.218 J  (cpu+gpu+dram power)
+  energy_net:  22.321 +/- 1.195 J  (idle subtracted)
+  J/tok (raw): 0.470 +/- 0.024
+  J/tok (net): 0.446 +/- 0.024
+  total:       500 tokens out, 223.2 J net, 0.4464 J/tok overall

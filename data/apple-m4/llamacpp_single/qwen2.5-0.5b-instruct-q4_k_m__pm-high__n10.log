@@ -1,0 +1,31 @@
+backend: zeus-apple
+machine: apple-m4-pro
+  power_mode: high
+  os: macOS 27.2
+engine: llama.cpp
+model: qwen2.5-0.5b-instruct-q4_k_m.gguf
+workload: single  the same 1 prompt(s) every trial, 1 at a time, max_tokens=64 ctx=1024
+trials: 1 warmup + 10 measured
+
+idle baseline: 2.143 W (sd 0.464 W, 5 x 1s)
+  trial 1/11 (warmup ) wall=0.42s J_raw=10.57 J_idle=0.91 J_net=9.66 in=12 tok=64 ttft=179ms tok/s=151.1 J/tok_net=0.1510 [discarded]
+  trial 2/11 (measure) wall=0.25s J_raw=10.79 J_idle=0.53 J_net=10.26 in=12 tok=64 ttft=8ms tok/s=257.8 J/tok_net=0.1603
+  trial 3/11 (measure) wall=0.26s J_raw=11.27 J_idle=0.56 J_net=10.71 in=12 tok=64 ttft=8ms tok/s=245.4 J/tok_net=0.1674
+  trial 4/11 (measure) wall=0.26s J_raw=10.73 J_idle=0.55 J_net=10.17 in=12 tok=64 ttft=9ms tok/s=248.4 J/tok_net=0.1590
+  trial 5/11 (measure) wall=0.25s J_raw=10.96 J_idle=0.54 J_net=10.42 in=12 tok=64 ttft=8ms tok/s=254.8 J/tok_net=0.1629
+  trial 6/11 (measure) wall=0.25s J_raw=10.86 J_idle=0.54 J_net=10.32 in=12 tok=64 ttft=8ms tok/s=252.6 J/tok_net=0.1613
+  trial 7/11 (measure) wall=0.26s J_raw=10.97 J_idle=0.55 J_net=10.41 in=12 tok=64 ttft=9ms tok/s=248.7 J/tok_net=0.1627
+  trial 8/11 (measure) wall=0.25s J_raw=10.86 J_idle=0.55 J_net=10.31 in=12 tok=64 ttft=7ms tok/s=251.1 J/tok_net=0.1611
+  trial 9/11 (measure) wall=0.26s J_raw=11.01 J_idle=0.55 J_net=10.46 in=12 tok=64 ttft=7ms tok/s=248.8 J/tok_net=0.1635
+  trial 10/11 (measure) wall=0.25s J_raw=10.89 J_idle=0.55 J_net=10.34 in=12 tok=64 ttft=9ms tok/s=251.2 J/tok_net=0.1616
+  trial 11/11 (measure) wall=0.25s J_raw=10.39 J_idle=0.54 J_net=9.85 in=12 tok=64 ttft=8ms tok/s=252.5 J/tok_net=0.1539
+
+  --- summary, n=10 ---
+  wall:        0.255 +/- 0.004 s
+  ttft:        8.107 +/- 0.665 ms
+  tok/s:       251.124 +/- 3.557
+  energy_raw:  10.874 +/- 0.225 J  (cpu+gpu+dram power)
+  energy_net:  10.328 +/- 0.221 J  (idle subtracted)
+  J/tok (raw): 0.170 +/- 0.004
+  J/tok (net): 0.161 +/- 0.003
+  total:       640 tokens out, 103.3 J net, 0.1614 J/tok overall

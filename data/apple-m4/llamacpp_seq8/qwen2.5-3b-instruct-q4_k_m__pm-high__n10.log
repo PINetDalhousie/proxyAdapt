@@ -1,0 +1,31 @@
+backend: zeus-apple
+machine: apple-m4-pro
+  power_mode: high
+  os: macOS 27.2
+engine: llama.cpp
+model: qwen2.5-3b-instruct-q4_k_m.gguf
+workload: seq8  the same 8 prompt(s) every trial, 1 at a time, max_tokens=48 ctx=1024
+trials: 1 warmup + 10 measured
+
+idle baseline: 1.461 W (sd 0.329 W, 5 x 1s)
+  trial 1/11 (warmup ) wall=1.64s J_raw=55.77 J_idle=2.39 J_net=53.38 in=303 tok=99 ttft=76ms tok/s=60.5 J/tok_net=0.5392 [discarded]
+  trial 2/11 (measure) wall=1.65s J_raw=58.37 J_idle=2.41 J_net=55.96 in=303 tok=99 ttft=74ms tok/s=60.1 J/tok_net=0.5653
+  trial 3/11 (measure) wall=1.58s J_raw=54.19 J_idle=2.31 J_net=51.88 in=303 tok=99 ttft=74ms tok/s=62.5 J/tok_net=0.5240
+  trial 4/11 (measure) wall=1.56s J_raw=54.22 J_idle=2.29 J_net=51.93 in=303 tok=99 ttft=73ms tok/s=63.3 J/tok_net=0.5246
+  trial 5/11 (measure) wall=1.60s J_raw=58.07 J_idle=2.34 J_net=55.73 in=303 tok=99 ttft=75ms tok/s=61.8 J/tok_net=0.5629
+  trial 6/11 (measure) wall=1.73s J_raw=69.62 J_idle=2.53 J_net=67.09 in=303 tok=99 ttft=79ms tok/s=57.1 J/tok_net=0.6776
+  trial 7/11 (measure) wall=1.55s J_raw=52.65 J_idle=2.27 J_net=50.38 in=303 tok=99 ttft=73ms tok/s=63.8 J/tok_net=0.5089
+  trial 8/11 (measure) wall=1.56s J_raw=53.10 J_idle=2.27 J_net=50.83 in=303 tok=99 ttft=73ms tok/s=63.6 J/tok_net=0.5134
+  trial 9/11 (measure) wall=1.56s J_raw=53.66 J_idle=2.28 J_net=51.38 in=303 tok=99 ttft=73ms tok/s=63.5 J/tok_net=0.5190
+  trial 10/11 (measure) wall=1.56s J_raw=53.76 J_idle=2.29 J_net=51.48 in=303 tok=99 ttft=74ms tok/s=63.3 J/tok_net=0.5200
+  trial 11/11 (measure) wall=1.60s J_raw=60.12 J_idle=2.34 J_net=57.77 in=303 tok=99 ttft=74ms tok/s=61.7 J/tok_net=0.5836
+
+  --- summary, n=10 ---
+  wall:        1.597 +/- 0.056 s
+  ttft:        74.168 +/- 1.678 ms
+  tok/s:       62.072 +/- 2.078
+  energy_raw:  56.775 +/- 5.195 J  (cpu+gpu+dram power)
+  energy_net:  54.443 +/- 5.116 J  (idle subtracted)
+  J/tok (raw): 0.573 +/- 0.052
+  J/tok (net): 0.550 +/- 0.052
+  total:       990 tokens out, 544.4 J net, 0.5499 J/tok overall

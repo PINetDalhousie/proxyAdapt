@@ -1,0 +1,31 @@
+backend: zeus-apple
+machine: apple-m4-pro
+  power_mode: high
+  os: macOS 27.2
+engine: llama.cpp
+model: qwen2.5-1.5b-instruct-q4_k_m.gguf
+workload: seq8  the same 8 prompt(s) every trial, 1 at a time, max_tokens=48 ctx=1024
+trials: 1 warmup + 10 measured
+
+idle baseline: 1.180 W (sd 0.073 W, 5 x 1s)
+  trial 1/11 (warmup ) wall=1.04s J_raw=39.52 J_idle=1.23 J_net=38.30 in=303 tok=108 ttft=53ms tok/s=103.7 J/tok_net=0.3546 [discarded]
+  trial 2/11 (measure) wall=0.93s J_raw=40.41 J_idle=1.10 J_net=39.31 in=303 tok=108 ttft=39ms tok/s=116.0 J/tok_net=0.3640
+  trial 3/11 (measure) wall=0.94s J_raw=39.71 J_idle=1.10 J_net=38.61 in=303 tok=108 ttft=39ms tok/s=115.5 J/tok_net=0.3575
+  trial 4/11 (measure) wall=0.94s J_raw=40.53 J_idle=1.10 J_net=39.42 in=303 tok=108 ttft=39ms tok/s=115.3 J/tok_net=0.3650
+  trial 5/11 (measure) wall=0.93s J_raw=38.67 J_idle=1.10 J_net=37.57 in=303 tok=108 ttft=39ms tok/s=115.9 J/tok_net=0.3479
+  trial 6/11 (measure) wall=0.93s J_raw=39.07 J_idle=1.10 J_net=37.97 in=303 tok=108 ttft=39ms tok/s=115.8 J/tok_net=0.3516
+  trial 7/11 (measure) wall=0.93s J_raw=39.48 J_idle=1.10 J_net=38.38 in=303 tok=108 ttft=39ms tok/s=115.8 J/tok_net=0.3554
+  trial 8/11 (measure) wall=0.94s J_raw=40.41 J_idle=1.10 J_net=39.31 in=303 tok=108 ttft=39ms tok/s=115.4 J/tok_net=0.3640
+  trial 9/11 (measure) wall=0.94s J_raw=39.33 J_idle=1.10 J_net=38.23 in=303 tok=108 ttft=39ms tok/s=115.3 J/tok_net=0.3539
+  trial 10/11 (measure) wall=0.90s J_raw=38.61 J_idle=1.07 J_net=37.54 in=303 tok=108 ttft=38ms tok/s=119.4 J/tok_net=0.3476
+  trial 11/11 (measure) wall=0.91s J_raw=38.78 J_idle=1.07 J_net=37.71 in=303 tok=108 ttft=38ms tok/s=119.3 J/tok_net=0.3492
+
+  --- summary, n=10 ---
+  wall:        0.928 +/- 0.012 s
+  ttft:        38.724 +/- 0.298 ms
+  tok/s:       116.387 +/- 1.583
+  energy_raw:  39.500 +/- 0.744 J  (cpu+gpu+dram power)
+  energy_net:  38.405 +/- 0.735 J  (idle subtracted)
+  J/tok (raw): 0.366 +/- 0.007
+  J/tok (net): 0.356 +/- 0.007
+  total:       1080 tokens out, 384.0 J net, 0.3556 J/tok overall
