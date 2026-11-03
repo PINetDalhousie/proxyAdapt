@@ -11,6 +11,8 @@ from typing import TypedDict, assert_never
 
 from harness.core import Budget, Chat, Completion, Exactly, Prompt, Raw, Session, UpTo
 
+TEMPLATE_DATE = "03 Nov 2026"
+
 
 class _Chunk(TypedDict, total=False):
     content: str
@@ -137,6 +139,7 @@ class LlamaServer:
         # llama-server splits -c evenly across the -np slots
         cmd = [str(self.binary), "-m", str(model), "--host", "127.0.0.1", "--port", str(self.port)]
         cmd += ["-c", str(ctx * slots), "-np", str(slots), "-ngl", str(self.gpu_layers)]
+        cmd += ["--chat-template-kwargs", json.dumps({"date_string": TEMPLATE_DATE})]
         proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             for _ in range(600):

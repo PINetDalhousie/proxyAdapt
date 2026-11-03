@@ -54,6 +54,10 @@ machine checks them, so all three run identical weights.
 - **Context:** 1024 tokens. The longest prompt is 345 tokens, plus 500 out.
 - **Decoding:** greedy (temperature 0), as in Hydra. Prompt caching is off, so
   every prompt pays for its own prefill.
+- **Template date:** Llama 3.2's chat template writes today's date into the system
+  prompt, so the same prompts gave different answers on different days (Llama 1B
+  total tokens differ by 2% between 28 Oct and 3 Nov). The date is fixed to
+  03 Nov 2026 in `harness/engines.py`. Qwen's template has no date.
 
 ## Energy
 
