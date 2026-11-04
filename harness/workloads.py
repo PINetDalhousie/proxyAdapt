@@ -6,7 +6,7 @@ import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 
-from harness.core import Chat, EachPrompt, Raw, Repeat, UpTo, Workload
+from harness.core import Chat, EachPrompt, Pool, Raw, Repeat, UpTo, Workload
 
 SYSTEM_PROMPT = (
     "You are a helpful, careful assistant. Always answer in one sentence. "
@@ -48,6 +48,11 @@ def _ifeval(name: str, n: int | None) -> Workload:
     return Workload(name=name, shape=EachPrompt(prompts=prompts), budget=UpTo(500), ctx=1024)
 
 
+def _ifeval_pool(name: str, n: int | None, clients: int) -> Workload:
+    prompts = tuple(Chat(p) for p in ifeval_prompts()[:n])
+    return Workload(name=name, shape=Pool(prompts=prompts, clients=clients), budget=UpTo(500), ctx=1024)
+
+
 WORKLOADS: dict[str, Callable[[], Workload]] = {
     "single": lambda: Workload(
         name="single",
@@ -63,4 +68,8 @@ WORKLOADS: dict[str, Callable[[], Workload]] = {
     ),
     "ifeval100": lambda: _ifeval("ifeval100", 100),
     "ifeval": lambda: _ifeval("ifeval", None),
+    "ifeval-c2": lambda: _ifeval_pool("ifeval-c2", None, 2),
+    "ifeval-c4": lambda: _ifeval_pool("ifeval-c4", None, 4),
+    "ifeval-c8": lambda: _ifeval_pool("ifeval-c8", None, 8),
+    "ifeval16-c4": lambda: _ifeval_pool("ifeval16-c4", 16, 4),
 }
