@@ -101,9 +101,19 @@ class EachPrompt:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class Pool:
+    prompts: tuple[Prompt, ...]
+    clients: int
+
+    def __post_init__(self) -> None:
+        if self.clients < 1 or not self.prompts:
+            raise ValueError("a pool needs at least one client and one prompt")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class Workload:
     name: str
-    shape: Repeat | EachPrompt
+    shape: Repeat | EachPrompt | Pool
     budget: Budget
     ctx: int
 
@@ -189,6 +199,10 @@ def run_trial(
     return Trial(wall_s=wall_s, energy=net_of(reading, idle, wall_s), done=done)
 
 
+def _pct(xs: list[float], q: int) -> float:
+    return statistics.quantiles(xs, n=100, method="inclusive")[q - 1]
+
+
 def _pm(xs: list[float]) -> str:
     if len(xs) < 2:
         return f"{xs[0]:.3f}"
@@ -199,6 +213,12 @@ def _trial_line(t: Trial) -> str:
     ttft_ms = statistics.mean(c.ttft_s for c in t.done) * 1000
     prompt_tok = sum(c.prompt_tokens for c in t.done)
     speed = f"in={prompt_tok} tok={t.tokens} ttft={ttft_ms:.0f}ms tok/s={t.tokens / t.wall_s:.1f}"
+    if len(t.done) > 1:
+        lat = [c.total_s * 1000 for c in t.done]
+        first = [c.ttft_s * 1000 for c in t.done]
+        speed += (
+            f" ttft_p90={_pct(first, 90):.0f}ms lat_p50={_pct(lat, 50):.0f}ms lat_p90={_pct(lat, 90):.0f}ms"
+        )
     match t.energy:
         case Joules() as e:
             per_tok = f"{e.net / t.tokens:.4f}" if t.tokens else "n/a"
@@ -272,6 +292,10 @@ def run(
             parallel = 1
             plan = [prompts[:1]] * warmup + [(p,) for p in prompts]
             shape = f"each of {len(prompts)} prompts once, one at a time"
+        case Pool(prompts=prompts, clients=clients):
+            parallel = clients
+            plan = [prompts[:clients]] * warmup + [prompts]
+            shape = f"all {len(prompts)} prompts in one run, {clients} at a time"
         case _ as unreachable:
             assert_never(unreachable)
 

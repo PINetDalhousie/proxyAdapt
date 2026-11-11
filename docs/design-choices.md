@@ -59,6 +59,15 @@ machine checks them, so all three run identical weights.
   total tokens differ by 2% between 28 Oct and 3 Nov). The date is fixed to
   03 Nov 2026 in `harness/engines.py`. Qwen's template has no date.
 
+## Concurrency
+
+`ifeval-c2`, `ifeval-c4` and `ifeval-c8` send the same 541 prompts with 2, 4 or 8 clients at
+once. Each client takes the next prompt when it finishes, and the server gets that many
+slots (`-np`). The whole pass is one energy window, so J/token is for the pass and not per
+prompt, and one pass has no spread of its own. Answers can differ a little from the
+one-at-a-time runs because batching changes the arithmetic. The levels follow the batch
+sizes in the group paper, and Camel is the only llama.cpp study on a Jetson.
+
 ## Energy
 
 | Machine | Source | Covers |
