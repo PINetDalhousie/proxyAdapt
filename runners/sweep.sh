@@ -17,6 +17,9 @@ MODEL_DIR="${MODEL_DIR:-$HOME/models}"
 N_TRIALS="${N_TRIALS:-10}" WARMUP_TRIALS="${WARMUP_TRIALS:-1}"
 KNOB="${KNOB:-default}"
 
+# the orin has 8 GB shared with the gpu and llama-server's default 8 GB request cache fills it until the board freezes
+if [ "$MACHINE" = orin-nano ]; then export LLAMA_ARG_CACHE_RAM="${LLAMA_ARG_CACHE_RAM:-2048}"; fi
+
 for w in $WORKLOADS; do
     dir="data/$MACHINE/llamacpp_$w"; mkdir -p "$dir"
     for model in "$MODEL_DIR"/*.gguf; do
