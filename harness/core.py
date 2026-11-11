@@ -14,6 +14,7 @@ from typing import Protocol, assert_never
 class Scope(StrEnum):
     GPU = "gpu"
     SOC = "cpu+gpu+dram"
+    CPU_DRAM = "cpu+dram"
     BOARD = "board"
 
 
