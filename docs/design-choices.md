@@ -96,3 +96,8 @@ measurements.
 
 The three machines measure different parts of the system, so joules should be
 compared within a machine, or across machines only with that in mind.
+
+On gpu4 the CPU package and DRAM energy can be added to the GPU reading. They come from the RAPL counters,
+which only root can read, so a root shell reads them. Set `RAPL=1` and the RTX then reports
+cpu+gpu+dram like the Mac. Without it the RTX is GPU only. If the counters cannot be read the energy shows
+as not measurable.

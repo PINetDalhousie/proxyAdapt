@@ -1,5 +1,6 @@
 """The boards. Each one says how it measures energy and what state it is in."""
 
+import os
 import platform
 import shutil
 import subprocess
@@ -9,7 +10,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from harness.core import Machine, Meter, NotMeasurable
-from harness.meters import AppleCounters, NoMeter, find_rail, ina3221, nvml_power
+from harness.meters import AppleCounters, Combined, NoMeter, find_rail, ina3221, nvml_power, rapl
 
 
 def _run(cmd: list[str]) -> str:
@@ -70,14 +71,21 @@ class NvidiaGpu:
     @contextmanager
     def meter(self) -> Iterator[Meter]:
         try:
-            meter: Meter = nvml_power()
+            gpu = nvml_power()
         except ImportError:
-            meter = NoMeter("pynvml is not installed: uv sync --extra nvidia")
-        yield meter
+            yield NoMeter("pynvml is not installed: uv sync --extra nvidia")
+            return
+        if os.environ.get("RAPL"):
+            with rapl() as cpu:
+                yield Combined(gpu, cpu)
+        else:
+            yield gpu
 
     def state(self) -> dict[str, str]:
         q = _run(["nvidia-smi", "--query-gpu=name,clocks.sm", "--format=csv,noheader"])
-        return {"gpu": q or "unknown"}
+        scope = "gpu + cpu package + dram (rapl)" if os.environ.get("RAPL") else "gpu only"
+        load = " ".join(f"{x:.2f}" for x in os.getloadavg())
+        return {"gpu": q or "unknown", "energy": scope, "load": load}
 
 
 MACHINES: dict[str, Machine] = {

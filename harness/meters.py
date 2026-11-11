@@ -7,11 +7,12 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Self
 
-from harness.core import Measured, NotMeasurable, Reading, Scope
+from harness.core import Measured, Meter, NotMeasurable, Reading, Scope
 
 
 class NoMeter:
@@ -84,6 +85,103 @@ def nvml_power() -> Sampled:
     nvml.nvmlInit()
     gpu = nvml.nvmlDeviceGetHandleByIndex(0)
     return Sampled("nvml-power", lambda: nvml.nvmlDeviceGetPowerUsage(gpu) / 1000, Scope.GPU, 0.02)
+
+
+RAPL_ROOT = Path("/sys/class/powercap")
+
+
+def rapl_domains(root: Path = RAPL_ROOT) -> list[Path]:
+    return sorted(
+        d
+        for d in root.glob("intel-rapl:*")
+        if (d / "name").read_text().strip().split("-")[0] in ("package", "dram")
+    )
+
+
+class Rapl:
+    """CPU package and DRAM energy from the Intel RAPL counters."""
+
+    name = "rapl"
+
+    def __init__(self, domains: list[Path], read: Callable[[Path], int]) -> None:
+        self._files = [d / "energy_uj" for d in domains]
+        self._read = read
+        self._ranges = [read(d / "max_energy_range_uj") for d in domains]
+
+    def measure[T](self, work: Callable[[], T]) -> tuple[T, Reading]:
+        before = [self._read(f) for f in self._files]
+        out = work()
+        after = [self._read(f) for f in self._files]
+        uj = sum((a - b) % r for a, b, r in zip(after, before, self._ranges, strict=True))
+        return out, Measured(uj / 1e6, Scope.CPU_DRAM)
+
+
+@contextmanager
+def rapl(root: Path = RAPL_ROOT) -> Iterator[Meter]:
+    """The counters are root-only on most kernels, so a root shell reads them for us."""
+    domains = rapl_domains(root)
+    if not domains:
+        yield NoMeter(f"no RAPL domains under {root}")
+        return
+    try:
+        for d in domains:
+            int((d / "energy_uj").read_text())
+    except PermissionError:
+        pass
+    else:
+        yield Rapl(domains, lambda p: int(p.read_text()))
+        return
+    cred = Path(os.environ.get("GPU4_CRED", str(Path.home() / ".gpu4_clk.bin")))
+    if not cred.is_file():
+        yield NoMeter("RAPL counters need root: set GPU4_CRED to a file holding the sudo password")
+        return
+    shell = ["sudo", "-S", "-p", "", "sh", "-c", 'while read -r f; do cat "$f"; done']
+    proc = subprocess.Popen(shell, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    stdin, stdout = proc.stdin, proc.stdout
+    if stdin is None or stdout is None:
+        raise RuntimeError("no pipes to the root shell")
+
+    def read(path: Path) -> int:
+        stdin.write(f"{path}\n".encode())
+        stdin.flush()
+        return int(stdout.readline())
+
+    try:
+        stdin.write(cred.read_bytes().rstrip(b"\n") + b"\n")
+        stdin.flush()
+        meter: Meter
+        try:
+            meter = Rapl(domains, read)
+        except ValueError:
+            meter = NoMeter("sudo refused to read the RAPL counters")
+        yield meter
+    finally:
+        stdin.close()
+        proc.terminate()
+        proc.wait()
+
+
+class Combined:
+    """Runs two meters over the same work and adds their joules."""
+
+    def __init__(self, a: Meter, b: Meter) -> None:
+        self.name = f"{a.name}+{b.name}"
+        self._a = a
+        self._b = b
+
+    def measure[T](self, work: Callable[[], T]) -> tuple[T, Reading]:
+        (out, rb), ra = self._a.measure(lambda: self._b.measure(work))
+        return out, _add(ra, rb)
+
+
+def _add(a: Reading, b: Reading) -> Reading:
+    if isinstance(a, NotMeasurable):
+        return a
+    if isinstance(b, NotMeasurable):
+        return b
+    if {a.scope, b.scope} != {Scope.GPU, Scope.CPU_DRAM}:
+        raise ValueError(f"cannot add {a.scope} and {b.scope}")
+    return Measured(a.joules + b.joules, Scope.SOC)
 
 
 def _sudo() -> list[str] | NotMeasurable:
