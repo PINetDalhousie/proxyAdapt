@@ -1,13 +1,16 @@
 # proxyAdapt
 
-Directed study (Summer 2026): characterising the energy cost of LLM inference
-across edge and server hardware.
-Supervisor: Dr Israat Haque, Dalhousie University.
+Energy cost of LLM inference on edge and server hardware. Honours thesis (Fall 2026) at Dalhousie
+under Dr Israat Haque; it builds on a directed study from Summer 2026.
 
 This repository holds the measurement harness, the raw logs from every run, and
-the plotting code that turns those logs into the figures used in the report.
+the code that turns those logs into tables and figures. The current work runs the same llama.cpp
+workload on a Jetson Orin Nano Super, an Apple M4 laptop and a Quadro RTX 8000 server.
 
-## What this measures
+To set a machine up and reproduce the results start with
+[docs/setup-from-scratch.md](docs/setup-from-scratch.md).
+
+## Directed study (vLLM): what was measured
 
 Energy per generated token (J/tok) for LLM inference, and the latency it buys,
 under three runtime knobs:
@@ -102,17 +105,18 @@ prompts from Google's IFEval set, sent one at a time in the model's chat format,
 up to 500 tokens out, 1024 context. Each prompt is its own measured trial, so
 the log has one line per prompt and a total at the end. The prompts are
 downloaded once and checked against their SHA-256. The other three are the
-shapes from the vLLM sweeps, kept so old and new runs can be compared.
+shapes from the vLLM sweeps, kept so old and new runs can be compared. `ifeval-c2`, `ifeval-c4` and
+`ifeval-c8` send all 541 prompts with that many clients at once and measure the whole pass as one window.
 
 | Machine     | Energy source               | What it covers                  |
 | ----------- | --------------------------- | ------------------------------- |
 | `orin-nano` | INA3221 `VDD_IN`            | whole board                     |
 | `nano-2gb`  | none                        | speed only                      |
 | `apple-m4`  | Apple counters through Zeus | CPU + GPU + DRAM                |
-| `rtx8000`   | NVML power, sampled         | GPU only                        |
+| `rtx8000`   | NVML power, sampled         | GPU only, or CPU + GPU + DRAM with `RAPL=1` |
 
-The joules cover different parts of each machine, so compare across machines
-with that in mind. Python 3.12 or newer; `uv run` handles it.
+Set `RAPL=1` on gpu4 to add the CPU and memory, so the RTX covers the same as the Mac. Without it the
+joules cover different parts of each machine, so compare across machines with that in mind. Python 3.12 or newer; `uv run` handles it.
 
 ### Reproducing the results
 
@@ -123,10 +127,11 @@ with that in mind. Python 3.12 or newer; `uv run` handles it.
 2. Run every model through every workload:
 
    ```bash
-   N_TRIALS=10 KNOB=pm-25w ./runners/sweep.sh orin-nano single seq8 batch8 ifeval100
+   KNOB=pm-25w ./runners/sweep.sh orin-nano ifeval
    ```
 
-3. Compare the logs in `data/<machine>/llamacpp_<workload>/` with ours.
+3. Compare the logs in `data/<machine>/llamacpp_<workload>/` with ours. `python3 analysis/pass_variance.py orin-nano`
+   prints the tokens, J/token and speed of every pass.
 
 Why each setting (llama.cpp, the models, the 500-token cap, the energy sources)
 is what it is: `docs/design-choices.md`.

@@ -101,6 +101,28 @@ sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.ta
 
 The monitor and keyboard can be unplugged now. Everything after this is over SSH.
 
+### Reaching the board from anywhere with Tailscale
+
+The board's address on the local network changes. Tailscale gives it a fixed one that works from any
+network, which is how we run it from home or the lab.
+
+1. Install Tailscale on your laptop and sign in.
+2. On the board: `curl -fsSL https://tailscale.com/install.sh | sh`, then `sudo tailscale up`. Open the link it
+   prints and sign in to the same account.
+3. `tailscale status` on the laptop now lists the board with an address starting with 100.
+4. Add it to `~/.ssh/config` on the laptop:
+
+   ```
+   Host orin
+       HostName <the 100.x address>
+       User <your user>
+   ```
+
+5. `ssh-copy-id orin`, then check with `ssh orin uptime`.
+
+The Dal VPN needed for gpu4 switches Tailscale off on the laptop while it is on. A run that is already
+going on the board keeps going without a connection, you just cannot look at it until you switch back.
+
 ## 4. Build llama.cpp and download the models
 
 ```bash
