@@ -54,3 +54,13 @@ for model in sorted({m for m, _ in cells}):
         net, raw, speed = (statistics.mean(x[i] for x in v) for i in range(3))
         row.append(f"{net:.3f} / {raw:.3f} ({speed:.0f}) x{len(v)}")
     print(f"{model[:20]}," + ",".join(row))
+
+print()
+for model in sorted({m for m, _ in cells}):
+    got = {c: tuple(statistics.mean(x[i] for x in cells[(model, c)]) for i in range(3)) for c in clocks if (model, c) in cells}
+    if "2100" not in got:
+        continue
+    best = min(got, key=lambda c: got[c][0])
+    net, raw, speed = got[best]
+    n0, r0, s0 = got["2100"]
+    print(f"{model[:20]}: lowest net J/tok at {best} MHz ({net:.3f}); against 2100 MHz net {100 * (net / n0 - 1):+.0f}%, raw {100 * (raw / r0 - 1):+.0f}%, speed {100 * (speed / s0 - 1):+.0f}%")
