@@ -246,7 +246,7 @@ class AppleCounters:
         out = work()
         m = self._mon.end_window("w")
         if not m.gpu_mj or not m.cpu_total_mj:
-            return out, NotMeasurable("apple counters did not update during the trial, it is too short")
+            return out, NotMeasurable(f"apple counters did not update during the trial (cpu={m.cpu_total_mj} gpu={m.gpu_mj} mJ)")
         return out, Measured((m.cpu_total_mj + m.gpu_mj + (m.dram_mj or 0)) / 1000, Scope.SOC)
 
     def close(self) -> None:
