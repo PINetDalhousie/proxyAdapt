@@ -49,11 +49,11 @@ It lists the machine, the energy source, llama.cpp and the models. Nothing is ru
 Follow `docs/jetson-orin-nano.md` from flashing the SD card to the first toy run. It also covers
 reaching the board from your laptop with Tailscale. Two settings matter for long runs:
 
-- **Memory.** The board has 8 GB shared with the GPU. llama-server keeps a copy of every finished
+- Memory: the board has 8 GB shared with the GPU. llama-server keeps a copy of every finished
   request in RAM, up to 8 GB by default, so a long run fills the board and it freezes after about
   50 minutes. `runners/sweep.sh` sets `LLAMA_ARG_CACHE_RAM=2048` for the Orin. If you call
   `harness.sh run` yourself, set it first: `export LLAMA_ARG_CACHE_RAM=2048`.
-- **Power mode.** `sudo nvpmodel -q` shows it. We use 25W (`-m 1`) as the baseline, 15W is `-m 0` and
+- Power mode: `sudo nvpmodel -q` shows it. We use 25W (`-m 1`) as the baseline, 15W is `-m 0` and
   MAXN_SUPER is `-m 2`. Do not change it while a run is going. The 7W mode needs a reboot to enter
   and to leave.
 
@@ -172,12 +172,13 @@ repeats should agree to within a percent. Why each setting is what it is: `docs/
 
 ## 8. Things that go wrong
 
-- **The Orin freezes after about 50 minutes** and ssh hangs: the request cache filled the memory, see
+- The Orin freezes after about 50 minutes and ssh hangs: the request cache filled the memory, see
   section 2.
-- **The Mac log says "apple counters did not update"** for most trials: it has happened from the second
-  model of a pass on, for a reason we have not found. The speed is still valid, rerun the pass.
-- **Results differ a lot between passes on the Mac:** another process was using it. Look at the idle
+- The Mac log says "apple counters did not update" for most trials: it has happened from the second
+  model of a pass on, for a reason we have not found. The log says which counter read zero. The speed
+  is still valid, move the log out and rerun that model.
+- Results differ a lot between passes on the Mac: another process was using it. Look at the idle
   baseline in the log header.
-- **gpu4 refuses to connect** with "Connection reset": either the VPN is off, or you opened too many
+- gpu4 refuses to connect with "Connection reset": either the VPN is off, or you opened too many
   connections, wait ten minutes and use one shared connection.
-- **Tailscale or the VPN stops working** when the other is on, see section 4.
+- Tailscale or the VPN stops working when the other is on, see section 4.

@@ -1,7 +1,6 @@
 # Design choices
 
 Why each setting in the llama.cpp runs is what it is, and where it came from.
-Paper letters (A to K) match the workload survey notes.
 
 ## Serving system: llama.cpp
 
@@ -40,21 +39,21 @@ machine checks them, so all three run identical weights.
 
 ## Workload: IFEval, one request at a time, up to 500 tokens
 
-- **Prompts:** Google's IFEval set (541 prompts, file SHA-256 checked on
+- Prompts: Google's IFEval set (541 prompts, file SHA-256 checked on
   download). Hydra (IISWC 2026, Sec. IV-B) uses it for single-user edge
-  inference. The runs so far use the first 100 (`ifeval100`).
-- **One request at a time:** Hydra runs batch 1 to match a single user on the
+  inference. The full runs use all 541; `ifeval100` is the first 100, for quick checks.
+- One request at a time: Hydra runs batch 1 to match a single user on the
   device. The supervisors agreed single requests are fine (16 Oct meeting).
-- **Output length:** up to 500 tokens, Hydra's decode budget. Hydra turns off
+- Output length: up to 500 tokens, Hydra's decode budget. Hydra turns off
   early stopping so every answer is exactly 500 tokens. We let the model stop
   and cap it at 500, so the energy per request matches a real answer. On the
   Orin 25 to 36 of 100 answers reached the cap. An earlier run capped at 192
   (the value in Giedra et al.) gave the same J/token within 2%, so the cap does
   not change the cost of a token.
-- **Context:** 1024 tokens. The longest prompt is 345 tokens, plus 500 out.
-- **Decoding:** greedy (temperature 0), as in Hydra. Prompt caching is off, so
+- Context: 1024 tokens. The longest prompt is 345 tokens, plus 500 out.
+- Decoding: greedy (temperature 0), as in Hydra. Prompt caching is off, so
   every prompt pays for its own prefill.
-- **Template date:** Llama 3.2's chat template writes today's date into the system
+- Template date: Llama 3.2's chat template writes today's date into the system
   prompt, so the same prompts gave different answers on different days (Llama 1B
   total tokens differ by 2% between 28 Oct and 3 Nov). The date is fixed to
   03 Nov 2026 in `harness/engines.py`. Qwen's template has no date.
@@ -66,7 +65,7 @@ once. Each client takes the next prompt when it finishes, and the server gets th
 slots (`-np`). The whole pass is one energy window, so J/token is for the pass and not per
 prompt, and one pass has no spread of its own. Answers can differ a little from the
 one-at-a-time runs because batching changes the arithmetic. The levels follow the batch
-sizes in the group paper, and Camel is the only llama.cpp study on a Jetson.
+sizes in the group paper.
 
 ## Energy
 
