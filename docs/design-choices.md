@@ -65,7 +65,8 @@ once. Each client takes the next prompt when it finishes, and the server gets th
 slots (`-np`). The whole pass is one energy window, so J/token is for the pass and not per
 prompt, and one pass has no spread of its own. Answers can differ a little from the
 one-at-a-time runs because batching changes the arithmetic. The levels follow the batch
-sizes in the group paper.
+sizes in the group paper. On the RTX the throughput was still going up at 8, so it also
+runs `ifeval-c16` and `ifeval-c32` to find where it levels off.
 
 ## Energy
 

@@ -105,8 +105,8 @@ prompts from Google's IFEval set, sent one at a time in the model's chat format,
 up to 500 tokens out, 1024 context. Each prompt is its own measured trial, so
 the log has one line per prompt and a total at the end. The prompts are
 downloaded once and checked against their SHA-256. The other three are the
-shapes from the vLLM sweeps, kept so old and new runs can be compared. `ifeval-c2`, `ifeval-c4` and
-`ifeval-c8` send all 541 prompts with that many clients at once and measure the whole pass as one window.
+shapes from the vLLM sweeps, kept so old and new runs can be compared. `ifeval-c2` to
+`ifeval-c32` send all 541 prompts with that many clients at once and measure the whole pass as one window.
 
 | Machine     | Energy source               | What it covers                  |
 | ----------- | --------------------------- | ------------------------------- |

@@ -141,7 +141,7 @@ label is skipped, so a repeat needs a new label (`pm-25w-r2`) and logs are never
 | --- | --- |
 | `single`, `seq8`, `batch8` | the short toy prompts from the vLLM sweeps |
 | `ifeval100`, `ifeval` | 100 or all 541 IFEval prompts, one at a time, each its own trial |
-| `ifeval-c2`, `ifeval-c4`, `ifeval-c8` | all 541 prompts with 2, 4 or 8 clients at once, the whole pass is one trial |
+| `ifeval-c2` to `ifeval-c32` | all 541 prompts with 2, 4, 8, 16 or 32 clients at once, the whole pass is one trial |
 | `ifeval16-c4` | 16 prompts with 4 clients, for testing |
 
 The Llama 3.2 chat template writes today's date into the prompt, which changes its answers from day to
