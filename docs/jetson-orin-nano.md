@@ -162,7 +162,7 @@ grep . in[123]_label in[123]_input curr[123]_input
 
 | Rail             | What it is                                                              |
 | ---------------- | ----------------------------------------------------------------------- |
-| `VDD_IN`         | the whole board, from the power jack. This is the one the harness reads |
+| `VDD_IN`         | total input power of the module (the carrier board is not included). This is the one the harness reads |
 | `VDD_CPU_GPU_CV` | CPU, GPU and the vision accelerators together                           |
 | `VDD_SOC`        | the rest of the chip                                                    |
 
@@ -240,7 +240,7 @@ works out which machine it is running on.
 
 | Machine     | Energy source                            | What it covers   |
 | ----------- | ---------------------------------------- | ---------------- |
-| `orin-nano` | INA3221 `VDD_IN`                         | whole board      |
+| `orin-nano` | INA3221 `VDD_IN`                         | whole module     |
 | `nano-2gb`  | none, the 2GB board has no power monitor | speed only       |
 | `apple-m4`  | Apple energy counters through Zeus       | CPU + GPU + DRAM |
 | `rtx8000`   | NVML power reading, sampled every 20 ms  | GPU only         |
