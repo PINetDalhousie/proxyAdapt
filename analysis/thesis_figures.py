@@ -1,4 +1,5 @@
-"""Thesis figures: Orin power modes, RTX 8000 clock sweep, RTX 8000 concurrency.
+"""Thesis figures: Orin power modes, RTX 8000 clock sweep, RTX 8000 concurrency, concurrency on both
+machines (concurrency.png) and latency (latency.png).
 
 usage: uv run --with matplotlib python analysis/thesis_figures.py
 Reads the logs under data/ and writes PNGs and CSVs of the plotted values to figures/thesis/.
@@ -16,6 +17,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -297,8 +300,266 @@ def fig_concurrency():
     return stats, clients
 
 
+LAT = re.compile(r"lat_p50=([\d.]+)ms lat_p90=([\d.]+)ms")
+WALL_TTFT = re.compile(r"\(measure\) wall=([\d.]+)s.*?ttft=([\d.]+)ms")
+NAN = float("nan")
+
+
+def pct(xs, q):
+    return statistics.quantiles(xs, n=100, method="inclusive")[q - 1]
+
+
+def nz(x):
+    return 0.0 if x != x else x
+
+
+def read_latency_full(path):
+    """Per-request ttft and wall time over the 541 trials: median and p90."""
+    ttft, wall = [], []
+    for line in path.read_text().splitlines():
+        if m := WALL_TTFT.search(line):
+            wall.append(float(m[1]))
+            ttft.append(float(m[2]))
+    return statistics.median(ttft), pct(ttft, 90), statistics.median(wall), pct(wall, 90)
+
+
+def read_conc_pass(path, full):
+    """net J/token, tok/s, latency p50 (s), latency p90 (s), mean ttft (ms) for one pass."""
+    net = tok = 0.0
+    speeds, ttft, wall, p50, p90 = [], [], [], [], []
+    for line in path.read_text().splitlines():
+        if "(measure)" not in line:
+            continue
+        if m := TRIAL.search(line):
+            speeds.append(float(m[2]))
+        if m := WALL_TTFT.search(line):
+            wall.append(float(m[1]))
+            ttft.append(float(m[2]))
+        if (j := JOULES.search(line)) and (t := TRIAL.search(line)):
+            net += float(j[3])
+            tok += int(t[1])
+        if m := LAT.search(line):
+            p50.append(float(m[1]) / 1000)
+            p90.append(float(m[2]) / 1000)
+    if not tok:
+        return None
+    if full:
+        p50, p90 = [statistics.median(wall)], [pct(wall, 90)]
+    return net / tok, statistics.mean(speeds), statistics.mean(p50), statistics.mean(p90), statistics.mean(ttft)
+
+
+def collect_conc(machine, knob, bad=()):
+    cells = defaultdict(list)
+    for c in (2, 4, 8, 16, 32):
+        d = DATA / machine / f"llamacpp_ifeval-c{c}"
+        if not d.exists():
+            continue
+        pat = re.compile(rf"(.+)__{re.escape(knob)}(?:-r\d+)?__n1\.log$")
+        for p in sorted(d.glob("*__n1.log")):
+            if f"{d.name}/{p.name}" in bad:
+                continue
+            if (m := pat.match(p.name)) and (v := read_conc_pass(p, False)):
+                cells[(m[1], c)].append(v)
+    pat = re.compile(rf"(.+)__{re.escape(knob)}(?:\d+|-r\d+)?__n541\.log$")
+    for p in sorted((DATA / machine / "llamacpp_ifeval").glob("*__n541.log")):
+        if (m := pat.match(p.name)) and (v := read_conc_pass(p, True)):
+            cells[(m[1], 1)].append(v)
+    return cells, sorted({c for _, c in cells})
+
+
+CONC_METRICS = ["net_J_per_token", "tok_per_s", "lat_p50_s", "lat_p90_s", "ttft_mean_ms"]
+
+
+def fig_concurrency_both():
+    machines = [
+        ("rtx8000", "clk-default-soc", "Quadro RTX 8000",
+         {"llamacpp_ifeval-c2/Llama-3.2-1B-Instruct-Q4_K_M__clk-default-soc__n1.log"}),
+        ("orin-nano", "pm-25w", "Jetson Orin Nano Super (25 W)", set()),
+    ]
+    rows = []
+    stats = {}
+    clients_by = {}
+    for machine, knob, mlabel, bad in machines:
+        cells, clients = collect_conc(machine, knob, bad)
+        clients_by[machine] = clients
+        for key, label in MODELS:
+            for c in clients:
+                v = cells[(key, c)]
+                cols = [ci95([a[i] for a in v]) for i in range(5)]
+                stats[(machine, key, c)] = cols
+                rows.append([mlabel, label, c, len(v)] + [f"{x:.4g}" for mu, h in cols for x in (mu, h)])
+    header = ["machine", "model", "clients", "passes"] + [f"{m}{s}" for m in CONC_METRICS for s in ("", "_ci95")]
+    write_csv("concurrency.csv", header, rows)
+
+    titles = ["Net energy per token", "Throughput", "Per-request latency", "Time to first token"]
+    ylabs = ["net energy (J / token)", "throughput (tokens / s)", "latency (s)", "mean TTFT (ms)"]
+    fig, axes = plt.subplots(2, 4, figsize=(15.5, 8.6))
+    for r, (machine, knob, mlabel, _) in enumerate(machines):
+        clients = clients_by[machine]
+        for col in range(4):
+            ax = axes[r, col]
+            tops = []
+            for (key, label), color in zip(MODELS, MODEL_COLORS):
+                st = [stats[(machine, key, c)] for c in clients]
+                if col == 2:
+                    m50 = [s[2][0] for s in st]
+                    e50 = [s[2][1] for s in st]
+                    m90 = [s[3][0] for s in st]
+                    e90 = [s[3][1] for s in st]
+                    ax.errorbar(clients, m90, yerr=e90, color=color, marker="^", ms=4, lw=1.1, ls="--", alpha=0.6, capsize=2)
+                    ax.errorbar(clients, m50, yerr=e50, color=color, marker="o", ms=5, lw=1.8, capsize=2.5)
+                    tops += [a + nz(b) for a, b in zip(m90, e90)]
+                else:
+                    idx = {0: 0, 1: 1, 3: 4}[col]
+                    y = [s[idx][0] for s in st]
+                    e = [s[idx][1] for s in st]
+                    ax.errorbar(clients, y, yerr=e, color=color, marker="o", ms=5, lw=1.8, capsize=2.5)
+                    tops += [a + nz(b) for a, b in zip(y, e)]
+            ax.set_xscale("log", base=2)
+            ax.set_xticks(clients)
+            ax.set_xticklabels([str(c) for c in clients])
+            ax.minorticks_off()
+            ax.set_xlim(0.85, max(clients) * 1.18)
+            headroom(ax, tops)
+            ax.grid(axis="x", color="#F0F0F0", linewidth=0.5)
+            style_ax(ax, "concurrent clients" if r == 1 else None, ylabs[col])
+            if r == 0:
+                ax.set_title(titles[col], fontsize=10.5, fontweight="bold", color=INK, pad=8)
+        fig.text(0.012, 0.69 if r == 0 else 0.30, mlabel, rotation=90, ha="center", va="center",
+                 fontsize=11, fontweight="bold", color=INK)
+    handles = [Line2D([], [], color=c, marker="o", lw=1.8, ms=5, label=l) for (_, l), c in zip(MODELS, MODEL_COLORS)]
+    handles += [Line2D([], [], color=MUTED, marker="o", lw=1.8, ms=5, label="latency median"),
+                Line2D([], [], color=MUTED, marker="^", lw=1.1, ls="--", ms=4, label="latency p90")]
+    leg = fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.06, 0.925), ncol=6,
+                     frameon=False, fontsize=9, handlelength=1.8, columnspacing=1.6)
+    fig.suptitle("Energy, throughput and latency against concurrent clients (llama.cpp, full IFEval)",
+                 x=0.01, ha="left", fontsize=12.5, fontweight="bold", y=0.985)
+    fig.text(0.01, 0.948, "Energy lower is better, throughput higher is better, latency lower is better. Each panel has its own scale from zero. 95% CI across passes.",
+             fontsize=9.5, color="#555555")
+    caption(fig, "n = 5 passes per point (4 for Llama 3.2 1B at 2 clients on the RTX 8000). 1 client is the one-at-a-time run (541 requests per pass); throughput there is the mean per-request speed, "
+            "for 2 or more clients it is the whole pool.\n"
+            "Latency is per request, median and p90 over the 541 requests of a pass; TTFT is the mean over requests. Clients on a log2 axis.")
+    fig.subplots_adjust(left=0.085, right=0.99, top=0.83, bottom=0.13, wspace=0.34, hspace=0.30)
+    fig.canvas.draw()
+    lb = leg.get_window_extent()
+    assert not any(lb.overlaps(a.get_window_extent()) for a in axes.flat)
+    assert not any(lb.overlaps(a.title.get_window_extent()) for a in axes[0])
+    fig.savefig(OUT / "concurrency.png", dpi=200)
+    plt.close(fig)
+    return stats, clients_by
+
+
+def fig_latency():
+    modes = [("pm-15w", "15 W", "#B8B8B8"), ("pm-25w", "25 W", "#6F8FAF"), ("pm-maxn-super", "MAXN SUPER", "#0072B2")]
+    orin = defaultdict(list)
+    folder = DATA / "orin-nano" / "llamacpp_ifeval"
+    for key, _ in MODELS:
+        for knob, _, _ in modes:
+            pat = re.compile(rf"{re.escape(key)}__{re.escape(knob)}(?:-r\d+)?__n541\.log$")
+            for p in sorted(folder.glob("*__n541.log")):
+                if pat.match(p.name):
+                    orin[(key, knob)].append(read_latency_full(p))
+    rtx = defaultdict(list)
+    name = re.compile(r"(?P<model>.+)__clk-(?P<clk>\d+)-soc\d+__n541\.log$")
+    for p in (DATA / "rtx8000" / "llamacpp_ifeval").glob("*__n541.log"):
+        if m := name.match(p.name):
+            rtx[(m["model"], int(m["clk"]))].append(read_latency_full(p))
+    clocks = sorted({c for _, c in rtx})
+
+    def summ(v):
+        out = []
+        for i, scale in enumerate((1, 1, 1, 1)):
+            mu, h = ci95([a[i] * scale for a in v])
+            out.append((mu, h))
+        return out
+
+    stats = {}
+    rows = []
+    for key, label in MODELS:
+        for knob, mlabel, _ in modes:
+            v = orin[(key, knob)]
+            stats[("orin", key, knob)] = s = summ(v)
+            rows.append(["Orin Nano Super", label, knob, "", len(v)] + [f"{x:.4g}" for mu, h in s for x in (mu, h)])
+        for c in clocks:
+            v = rtx[(key, c)]
+            stats[("rtx", key, c)] = s = summ(v)
+            rows.append(["Quadro RTX 8000", label, f"clk-{c}-soc1..5", c, len(v)] + [f"{x:.4g}" for mu, h in s for x in (mu, h)])
+    write_csv("latency.csv",
+              ["machine", "model", "config", "clock_mhz", "passes", "ttft_p50_ms", "ttft_p50_ci95", "ttft_p90_ms", "ttft_p90_ci95",
+               "latency_p50_s", "latency_p50_ci95", "latency_p90_s", "latency_p90_ci95"], rows)
+
+    fig = plt.figure(figsize=(14.5, 12.8))
+    gs = fig.add_gridspec(5, 4, height_ratios=[1, 1, 0.3, 1, 1], left=0.07, right=0.99, top=0.9, bottom=0.075,
+                          wspace=0.30, hspace=0.42)
+    blocks = []
+    for b in range(2):
+        r0 = 0 if b == 0 else 3
+        axes = np.array([[fig.add_subplot(gs[r0 + r, c]) for c in range(4)] for r in range(2)])
+        blocks.append(axes)
+        for r, (i50, i90, ylab) in enumerate([(0, 1, "TTFT (ms)"), (2, 3, "per-request latency (s)")]):
+            for col, ((key, label), color) in enumerate(zip(MODELS, MODEL_COLORS)):
+                ax = axes[r, col]
+                if b == 0:
+                    x = np.arange(len(modes))
+                    m50 = [stats[("orin", key, k)][i50] for k, _, _ in modes]
+                    m90 = [stats[("orin", key, k)][i90] for k, _, _ in modes]
+                    w = 0.36
+                    for xi, (k, _, mc), a, z in zip(x, modes, m50, m90):
+                        ax.bar(xi - w / 2, a[0], w, yerr=nz(a[1]), capsize=2.5, color=mc, error_kw={"elinewidth": 1, "ecolor": INK})
+                        ax.bar(xi + w / 2, z[0], w, yerr=nz(z[1]), capsize=2.5, facecolor="white", edgecolor=mc, hatch="////",
+                               linewidth=1.2, error_kw={"elinewidth": 1, "ecolor": INK})
+                    top = max(z[0] + nz(z[1]) for z in m90)
+                    for xi, a, z in zip(x, m50, m90):
+                        ax.text(xi - w / 2, a[0] + nz(a[1]) + top * 0.02, f"{a[0]:.3g}", ha="center", va="bottom", fontsize=7.5, color=INK)
+                        ax.text(xi + w / 2, z[0] + nz(z[1]) + top * 0.02, f"{z[0]:.3g}", ha="center", va="bottom", fontsize=7.5, color=INK)
+                    ax.set_xticks(x)
+                    ax.set_xticklabels([m for _, m, _ in modes], fontsize=8.5)
+                    headroom(ax, [z[0] + nz(z[1]) for z in m90])
+                else:
+                    m50 = [stats[("rtx", key, c)][i50] for c in clocks]
+                    m90 = [stats[("rtx", key, c)][i90] for c in clocks]
+                    ax.fill_between(clocks, [a[0] for a in m50], [z[0] for z in m90], color=color, alpha=0.12, lw=0)
+                    ax.errorbar(clocks, [z[0] for z in m90], yerr=[nz(z[1]) for z in m90], color=color, marker="^", ms=4, lw=1.1,
+                                ls="--", alpha=0.7, capsize=2)
+                    ax.errorbar(clocks, [a[0] for a in m50], yerr=[nz(a[1]) for a in m50], color=color, marker="o", ms=5, lw=1.8, capsize=2.5)
+                    ax.set_xticks([300, 900, 1500, 2100])
+                    ax.set_xlim(200, 2200)
+                    ax.grid(axis="x", color="#F0F0F0", linewidth=0.5)
+                    headroom(ax, [z[0] + nz(z[1]) for z in m90])
+                style_ax(ax, ("power mode" if b == 0 else "GPU clock (MHz)") if r == 1 else None, ylab if col == 0 else None)
+                if r == 0:
+                    ax.set_title(label, fontsize=11, fontweight="bold", color=INK, pad=8)
+    fig.canvas.draw()
+    legs = []
+    for b, axes in enumerate(blocks):
+        y = axes[0, 0].get_position().y1 + 0.038
+        head = "Jetson Orin Nano Super: power modes" if b == 0 else "Quadro RTX 8000: pinned GPU clock sweep"
+        fig.text(0.01, y, head, fontsize=11.5, fontweight="bold", color=INK, va="bottom")
+        if b == 0:
+            hs = [Patch(facecolor=MUTED, label="median"), Patch(facecolor="white", edgecolor=MUTED, hatch="////", label="p90")]
+        else:
+            hs = [Line2D([], [], color=MUTED, marker="o", lw=1.8, ms=5, label="median"),
+                  Line2D([], [], color=MUTED, marker="^", lw=1.1, ls="--", ms=4, label="p90")]
+        legs.append(fig.legend(handles=hs, loc="lower right", bbox_to_anchor=(0.99, y), ncol=2, frameon=False, fontsize=9))
+    fig.suptitle("Latency: time to first token and per-request latency (llama.cpp, full IFEval, one request at a time)",
+                 x=0.01, ha="left", fontsize=12.5, fontweight="bold", y=0.995)
+    fig.text(0.01, 0.966, "Lower is better; each panel has its own scale from zero. Median and p90 are over the 541 requests of a pass; points are the mean of 5 passes with 95% CI across passes.",
+             fontsize=9.5, color="#555555")
+    caption(fig, "Per-request latency is the trial wall time (request sent to last token). Orin: 5 passes per power mode. RTX 8000: 5 passes per clock (soc1 to soc5).")
+    fig.canvas.draw()
+    for leg, axes in zip(legs, blocks):
+        lb = leg.get_window_extent()
+        assert not any(lb.overlaps(a.get_window_extent()) for a in axes.flat)
+        assert not any(lb.overlaps(a.title.get_window_extent()) for a in axes.flat)
+    fig.savefig(OUT / "latency.png", dpi=200)
+    plt.close(fig)
+    return stats
+
+
 if __name__ == "__main__":
     fig_orin()
     fig_clock()
     fig_concurrency()
+    fig_concurrency_both()
+    fig_latency()
     print("wrote", sorted(p.name for p in OUT.iterdir()))
