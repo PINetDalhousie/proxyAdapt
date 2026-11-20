@@ -337,6 +337,8 @@ def run(
             plan = [prompts[:slots]] * warmup + [prompts]
             rng = random.Random(seed)
             gaps = [rng.expovariate(rate) for _ in prompts]
+            # rescale so the gaps add up to exactly n / rate, otherwise one seed can be 20% off the asked rate
+            gaps = [g * len(prompts) / (rate * sum(gaps)) for g in gaps]
             shape = f"{len(prompts)} prompts arriving at {rate:g} req/s (poisson, seed {seed}), {slots} slots"
         case _ as unreachable:
             assert_never(unreachable)
