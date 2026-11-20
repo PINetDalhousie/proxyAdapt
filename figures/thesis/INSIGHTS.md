@@ -24,12 +24,12 @@ On both machines more clients means cheaper tokens, but each request waits longe
 
 Mean time to first token also grows with load: 154 ms to 341 ms on the Orin for Qwen2.5 3B, and 45.8 ms to 83.6 ms on the RTX 8000. TTFT is a mean over requests here, because the harness reports a mean for the pool runs; the one-client point is also a mean so the two are comparable.
 
-Guideline: on the Orin, batching requests is nearly free in latency for the smaller models. Llama 3.2 1B goes from 46.7 to 287 tok/s and from 0.270 to 0.0397 J/token while its median latency moves from 6.60 s to 8.49 s (about 1.3 times). If the application can queue requests, run 8 clients rather than 1.
+Guideline: on the Orin, batching requests costs little latency for Llama 3.2 1B, Qwen2.5 1.5B and Qwen2.5 3B (median 1.14 to 1.29 times the one-user value at 8 users), but not for Qwen2.5 0.5B (3.97 s to 10.45 s, 2.63 times). Llama 3.2 1B goes from 46.7 to 287 tok/s and from 0.270 to 0.0397 J/token while its median latency moves from 6.60 s to 8.49 s (about 1.3 times). If the application can queue requests, run 8 clients rather than 1.
 
 ## latency.png (latency.csv)
 
 Latency follows the power mode and the clock in the opposite direction to energy. On the Orin, Qwen2.5 3B has a median per-request latency of 15.0 s in 15 W, 10.2 s in 25 W and 9.43 s in MAXN SUPER, and median TTFT of 211 ms, 150 ms and 139 ms. The p90 is much further out than the median (35.6 s against 15.0 s in 15 W), so a slow request takes more than twice the typical time.
 
-On the RTX 8000 latency is flat above about 900 MHz and rises sharply at the bottom of the range. Qwen2.5 3B has a median latency of 7.06 s at 300 MHz, 2.33 s at 600 MHz, 1.43 s at 1200 MHz and 1.34 s at 2100 MHz; TTFT goes 172, 70, 49.8 and 45.2 ms.
+On the RTX 8000 latency levels off at about 1350 MHz (Qwen2.5 3B: 1.78 s at 900 MHz against 1.34 s at 2100 MHz) and rises sharply at the bottom of the range. Qwen2.5 3B has a median latency of 7.06 s at 300 MHz, 2.33 s at 600 MHz, 1.43 s at 1200 MHz and 1.34 s at 2100 MHz; TTFT goes 172, 70, 49.8 and 45.2 ms.
 
 Guideline: 1200 MHz costs only about 7% more median latency than 2100 MHz for Qwen2.5 3B (1.43 s against 1.34 s) and gives lower energy per token for the smaller models, so it is a reasonable default. Below 600 MHz the latency penalty is large (over 5 times at 300 MHz) and not worth it. On the Orin, MAXN SUPER improves median latency by only 8% over 25 W for the 3B model (9.43 s against 10.2 s), so 25 W is the sensible speed setting.
