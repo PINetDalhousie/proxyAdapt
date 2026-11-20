@@ -2,11 +2,12 @@
 
 import hashlib
 import json
+import re
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 
-from harness.core import Chat, EachPrompt, Pool, Raw, Repeat, UpTo, Workload
+from harness.core import Chat, EachPrompt, Open, Pool, Raw, Repeat, UpTo, Workload
 
 SYSTEM_PROMPT = (
     "You are a helpful, careful assistant. Always answer in one sentence. "
@@ -75,3 +76,16 @@ WORKLOADS: dict[str, Callable[[], Workload]] = {
     "ifeval-c32": lambda: _ifeval_pool("ifeval-c32", None, 32),
     "ifeval16-c4": lambda: _ifeval_pool("ifeval16-c4", 16, 4),
 }
+
+
+def workload(name: str) -> Workload:
+    if name in WORKLOADS:
+        return WORKLOADS[name]()
+    # ifeval<n>-rate<r>-np<slots>, e.g. ifeval100-rate0.5-np8
+    m = re.fullmatch(r"ifeval(\d+)-rate([\d.]+)-np(\d+)", name)
+    if not m:
+        raise ValueError(f"unknown workload {name}")
+    prompts = tuple(Chat(p) for p in ifeval_prompts()[: int(m[1])])
+    return Workload(
+        name=name, shape=Open(prompts=prompts, rate=float(m[2]), slots=int(m[3])), budget=UpTo(500), ctx=1024
+    )

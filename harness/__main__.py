@@ -15,7 +15,7 @@ from typing import assert_never
 from harness.core import Machine, Measured, NotMeasurable, describe, idle_baseline, run, show_idle
 from harness.engines import LlamaServer
 from harness.machines import MACHINES, detect
-from harness.workloads import WORKLOADS
+from harness.workloads import WORKLOADS, workload
 
 
 def _machine(name: str) -> Machine:
@@ -66,7 +66,9 @@ def main() -> None:
 
     r = sub.add_parser("run", help="run a workload and print the trials")
     r.add_argument("--model", required=True, type=Path)
-    r.add_argument("--workload", default="single", choices=sorted(WORKLOADS))
+    r.add_argument(
+        "--workload", default="single", help=f"one of {sorted(WORKLOADS)} or ifeval<n>-rate<r>-np<slots>"
+    )
     r.add_argument("--gpu-layers", type=int, default=99)
     r.add_argument("--trials", type=int, default=10)
     r.add_argument("--warmup", type=int, default=1)
@@ -86,7 +88,7 @@ def main() -> None:
             machine,
             LlamaServer(server, args.gpu_layers),
             args.model.expanduser(),
-            WORKLOADS[args.workload](),
+            workload(args.workload),
             trials=args.trials,
             warmup=args.warmup,
         )

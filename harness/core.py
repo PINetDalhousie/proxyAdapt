@@ -1,5 +1,6 @@
 """The part that is the same on every machine: types, the three ports, the trial loop."""
 
+import random
 import statistics
 import time
 from collections.abc import Callable
@@ -112,9 +113,21 @@ class Pool:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class Open:
+    prompts: tuple[Prompt, ...]
+    rate: float
+    slots: int
+    seed: int = 0
+
+    def __post_init__(self) -> None:
+        if self.rate <= 0 or self.slots < 1 or not self.prompts:
+            raise ValueError("open loop needs a positive rate, at least one slot and one prompt")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class Workload:
     name: str
-    shape: Repeat | EachPrompt | Pool
+    shape: Repeat | EachPrompt | Pool | Open
     budget: Budget
     ctx: int
 
@@ -200,6 +213,26 @@ def run_trial(
     return Trial(wall_s=wall_s, energy=net_of(reading, idle, wall_s), done=done)
 
 
+def run_open(
+    session: Session, meter: Meter, idle: Idle, prompts: tuple[Prompt, ...], gaps: list[float], budget: Budget
+) -> Trial:
+    # requests go out on the poisson schedule even if the server is behind, so latency includes its queue
+    def send() -> tuple[Completion, ...]:
+        with ThreadPoolExecutor(len(prompts)) as pool:
+            jobs = []
+            due = time.perf_counter()
+            for prompt, gap in zip(prompts, gaps, strict=True):
+                due += gap
+                time.sleep(max(0.0, due - time.perf_counter()))
+                jobs.append(pool.submit(session.generate, prompt, budget))
+            return tuple(j.result() for j in jobs)
+
+    t0 = time.perf_counter()
+    done, reading = meter.measure(send)
+    wall_s = time.perf_counter() - t0
+    return Trial(wall_s=wall_s, energy=net_of(reading, idle, wall_s), done=done)
+
+
 def _pct(xs: list[float], q: int) -> float:
     return statistics.quantiles(xs, n=100, method="inclusive")[q - 1]
 
@@ -219,6 +252,7 @@ def _trial_line(t: Trial) -> str:
         first = [c.ttft_s * 1000 for c in t.done]
         speed += (
             f" ttft_p90={_pct(first, 90):.0f}ms lat_p50={_pct(lat, 50):.0f}ms lat_p90={_pct(lat, 90):.0f}ms"
+            f" req/s={len(t.done) / t.wall_s:.3f}"
         )
     match t.energy:
         case Joules() as e:
@@ -285,6 +319,7 @@ def _budget(b: Budget) -> str:
 def run(
     machine: Machine, engine: Engine, model: Path, work: Workload, *, trials: int, warmup: int
 ) -> list[Trial]:
+    gaps: list[float] = []
     match work.shape:
         case Repeat(prompts=prompts, parallel=parallel):
             plan = [prompts] * (warmup + trials)
@@ -297,6 +332,12 @@ def run(
             parallel = clients
             plan = [prompts[:clients]] * warmup + [prompts]
             shape = f"all {len(prompts)} prompts in one run, {clients} at a time"
+        case Open(prompts=prompts, rate=rate, slots=slots, seed=seed):
+            parallel = slots
+            plan = [prompts[:slots]] * warmup + [prompts]
+            rng = random.Random(seed)
+            gaps = [rng.expovariate(rate) for _ in prompts]
+            shape = f"{len(prompts)} prompts arriving at {rate:g} req/s (poisson, seed {seed}), {slots} slots"
         case _ as unreachable:
             assert_never(unreachable)
 
@@ -314,7 +355,10 @@ def run(
         measured: list[Trial] = []
         with engine.serve(model, work.ctx, parallel) as session:
             for i, prompts in enumerate(plan):
-                t = run_trial(session, meter, idle, prompts, parallel, work.budget)
+                if gaps and i >= warmup:
+                    t = run_open(session, meter, idle, prompts, gaps, work.budget)
+                else:
+                    t = run_trial(session, meter, idle, prompts, parallel, work.budget)
                 if i < warmup:
                     print(f"  trial {i + 1}/{len(plan)} (warmup ) {_trial_line(t)} [discarded]")
                 else:
