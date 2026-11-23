@@ -74,6 +74,8 @@ WORKLOADS: dict[str, Callable[[], Workload]] = {
     "ifeval-c8": lambda: _ifeval_pool("ifeval-c8", None, 8),
     "ifeval-c16": lambda: _ifeval_pool("ifeval-c16", None, 16),
     "ifeval-c32": lambda: _ifeval_pool("ifeval-c32", None, 32),
+    "ifeval-c64": lambda: _ifeval_pool("ifeval-c64", None, 64),
+    "ifeval-c128": lambda: _ifeval_pool("ifeval-c128", None, 128),
     "ifeval16-c4": lambda: _ifeval_pool("ifeval16-c4", 16, 4),
 }
 
