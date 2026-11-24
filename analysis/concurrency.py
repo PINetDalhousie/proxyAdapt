@@ -55,7 +55,7 @@ args = [a for a in sys.argv[1:] if not a.startswith("--")]
 machine, knob = args[0], args[1]
 base = args[2] if len(args) > 2 else None
 rows = defaultdict(list)
-for c in (2, 4, 8, 16, 32):
+for c in (2, 4, 8, 16, 32, 64, 128):
     pat = re.compile(rf"(.+)__{re.escape(knob)}(?:-r\d+)?__n1\.log$")
     for path in sorted((DATA / machine / f"llamacpp_ifeval-c{c}").glob("*__n1.log")):
         if f"{path.parent.name}/{path.name}" not in drop and (m := pat.match(path.name)) and (v := read(path)):
