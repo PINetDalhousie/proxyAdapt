@@ -1,0 +1,22 @@
+backend: ina3221
+machine: jetson-orin-nano
+  power_mode: 25W
+  gpu_clock: 306 MHz (range 306-918, nvhost_podgov)
+engine: llama.cpp
+model: qwen2.5-3b-instruct-q4_k_m.gguf
+workload: ifeval541-rate0.506-np8  541 prompts arriving at 0.506 req/s (poisson, seed 0), 8 slots, max_tokens=500 ctx=1024
+trials: 1 warmup + 1 measured
+
+idle baseline: 3.432 W (sd 0.061 W, 5 x 1s)
+  trial 1/2 (warmup ) wall=47.79s J_raw=747.51 J_idle=164.03 J_net=583.48 in=663 tok=1966 ttft=1324ms tok/s=41.1 ttft_p90=1489ms lat_p50=28836ms lat_p90=45128ms req/s=0.167 J/tok_net=0.2968 [discarded]
+  trial 2/2 (measure) wall=1079.26s J_raw=16994.60 J_idle=3704.55 J_net=13290.05 in=40787 tok=132025 ttft=7395ms tok/s=122.3 ttft_p90=21183ms lat_p50=21209ms lat_p90=38919ms req/s=0.501 J/tok_net=0.1007
+
+  --- summary, n=1 ---
+  wall:        1079.263 s
+  ttft:        7394.686 ms
+  tok/s:       122.329
+  energy_raw:  16994.598 J  (board power)
+  energy_net:  13290.045 J  (idle subtracted)
+  J/tok (raw): 0.129
+  J/tok (net): 0.101
+  total:       132025 tokens out, 13290.0 J net, 0.1007 J/tok overall
