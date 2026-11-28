@@ -1,0 +1,23 @@
+backend: nvml-power+rapl
+machine: rtx-8000
+  gpu: Quadro RTX 8000, 300 MHz
+  energy: gpu + cpu package + dram (rapl)
+  load: 0.46 1.38 1.56
+engine: llama.cpp
+model: qwen2.5-3b-instruct-q4_k_m.gguf
+workload: ifeval-c16  all 541 prompts in one run, 16 at a time, max_tokens=500 ctx=1024
+trials: 1 warmup + 1 measured
+
+idle baseline: 37.619 W (sd 2.827 W, 5 x 1s)
+  trial 1/2 (warmup ) wall=18.61s J_raw=3232.59 J_idle=700.13 J_net=2532.46 in=1134 tok=4345 ttft=387ms tok/s=233.5 ttft_p90=420ms lat_p50=11458ms lat_p90=18594ms req/s=0.860 J/tok_net=0.5828 [discarded]
+  trial 2/2 (measure) wall=218.21s J_raw=38606.20 J_idle=8208.98 J_net=30397.22 in=40787 tok=131852 ttft=120ms tok/s=604.2 ttft_p90=149ms lat_p50=5092ms lat_p90=12770ms req/s=2.479 J/tok_net=0.2305
+
+  --- summary, n=1 ---
+  wall:        218.213 s
+  ttft:        120.065 ms
+  tok/s:       604.237
+  energy_raw:  38606.199 J  (cpu+gpu+dram power)
+  energy_net:  30397.218 J  (idle subtracted)
+  J/tok (raw): 0.293
+  J/tok (net): 0.231
+  total:       131852 tokens out, 30397.2 J net, 0.2305 J/tok overall
