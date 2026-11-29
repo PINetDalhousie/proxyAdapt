@@ -1,0 +1,13 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Model & Machine & Sustained (req/s) & p90 TTFT (ms) & Median latency (s) & J/tok & Ceiling (req/s) \\
+\midrule
+Llama 3.2 1B & Jetson Orin Nano Super & 0.476 & 835 & 11.9 & 0.0829 & 0.928 $\pm$ 0.007 \\
+ & Apple M4 Pro & 1.449 & 464 & 4.0 & 0.0748 & 2.504 $\pm$ 0.025 \\
+ & Quadro RTX 8000 & 2.866 & 823 & 9.9 & 0.207 & 3.449 $\pm$ 0.075 \\
+\midrule
+Qwen2.5 3B & Jetson Orin Nano Super & 0.141 & 406 & 17.8 & 0.333 & 0.552 $\pm$ 0.009 \\
+ & Apple M4 Pro & 0.738 & 1011 & 6.3 & 0.146 & 1.295 $\pm$ 0.010 \\
+ & Quadro RTX 8000 & 2.200 & 970 & 10.7 & 0.341 & 2.735 $\pm$ 0.047 \\
+\bottomrule
+\end{tabular}

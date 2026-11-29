@@ -1,0 +1,51 @@
+machine,model,level,power_pct_of_top,net_jt_pct_of_top,tps_pct_of_top
+Jetson Orin Nano Super,Qwen2.5 0.5B,15 W,59.2,72.1,65.2
+Jetson Orin Nano Super,Qwen2.5 0.5B,25 W,91.2,95.9,93.4
+Jetson Orin Nano Super,Qwen2.5 0.5B,MAXN SUPER,100.0,100.0,100.0
+Jetson Orin Nano Super,Qwen2.5 1.5B,15 W,57.5,73.0,63.4
+Jetson Orin Nano Super,Qwen2.5 1.5B,25 W,90.4,95.6,92.8
+Jetson Orin Nano Super,Qwen2.5 1.5B,MAXN SUPER,100.0,100.0,100.0
+Jetson Orin Nano Super,Qwen2.5 3B,15 W,56.2,73.4,62.9
+Jetson Orin Nano Super,Qwen2.5 3B,25 W,89.8,95.3,92.6
+Jetson Orin Nano Super,Qwen2.5 3B,MAXN SUPER,100.0,100.0,100.0
+Jetson Orin Nano Super,Llama 3.2 1B,15 W,56.6,72.9,63.6
+Jetson Orin Nano Super,Llama 3.2 1B,25 W,89.7,95.3,92.5
+Jetson Orin Nano Super,Llama 3.2 1B,MAXN SUPER,100.0,100.0,100.0
+Jetson Orin Nano Super,Llama 3.2 3B,15 W,56.6,73.3,63.4
+Jetson Orin Nano Super,Llama 3.2 3B,25 W,90.1,95.0,93.2
+Jetson Orin Nano Super,Llama 3.2 3B,MAXN SUPER,100.0,100.0,100.0
+Apple M4 Pro,Qwen2.5 0.5B,Low Power,19.8,40.8,46.6
+Apple M4 Pro,Qwen2.5 0.5B,Automatic,90.2,89.7,100.5
+Apple M4 Pro,Qwen2.5 0.5B,High Power,100.0,100.0,100.0
+Apple M4 Pro,Qwen2.5 1.5B,Low Power,14.9,37.3,38.9
+Apple M4 Pro,Qwen2.5 1.5B,Automatic,70.8,72.2,96.3
+Apple M4 Pro,Qwen2.5 1.5B,High Power,100.0,100.0,100.0
+Apple M4 Pro,Qwen2.5 3B,Low Power,19.7,42.0,44.5
+Apple M4 Pro,Qwen2.5 3B,Automatic,82.5,83.2,97.8
+Apple M4 Pro,Qwen2.5 3B,High Power,100.0,100.0,100.0
+Apple M4 Pro,Llama 3.2 1B,Low Power,12.8,32.9,36.5
+Apple M4 Pro,Llama 3.2 1B,Automatic,55.2,55.4,96.6
+Apple M4 Pro,Llama 3.2 1B,High Power,100.0,100.0,100.0
+Apple M4 Pro,Llama 3.2 3B,Low Power,19.3,41.6,42.3
+Apple M4 Pro,Llama 3.2 3B,Automatic,79.0,80.4,97.5
+Apple M4 Pro,Llama 3.2 3B,High Power,100.0,100.0,100.0
+Quadro RTX 8000,Qwen2.5 0.5B,100 W,60.5,87.5,62.3
+Quadro RTX 8000,Qwen2.5 0.5B,150 W,86.0,85.2,97.7
+Quadro RTX 8000,Qwen2.5 0.5B,200 W,99.1,98.8,99.7
+Quadro RTX 8000,Qwen2.5 0.5B,260 W,100.0,100.0,100.0
+Quadro RTX 8000,Qwen2.5 1.5B,100 W,57.2,236.2,21.9
+Quadro RTX 8000,Qwen2.5 1.5B,150 W,80.0,84.7,90.8
+Quadro RTX 8000,Qwen2.5 1.5B,200 W,98.4,98.3,99.7
+Quadro RTX 8000,Qwen2.5 1.5B,260 W,100.0,100.0,100.0
+Quadro RTX 8000,Qwen2.5 3B,100 W,58.4,265.8,19.9
+Quadro RTX 8000,Qwen2.5 3B,150 W,78.5,88.1,85.2
+Quadro RTX 8000,Qwen2.5 3B,200 W,97.7,98.9,99.1
+Quadro RTX 8000,Qwen2.5 3B,260 W,100.0,100.0,100.0
+Quadro RTX 8000,Llama 3.2 1B,100 W,57.5,244.8,21.2
+Quadro RTX 8000,Llama 3.2 1B,150 W,77.9,83.3,87.7
+Quadro RTX 8000,Llama 3.2 1B,200 W,97.3,97.8,99.7
+Quadro RTX 8000,Llama 3.2 1B,260 W,100.0,100.0,100.0
+Quadro RTX 8000,Llama 3.2 3B,100 W,57.0,260.3,19.7
+Quadro RTX 8000,Llama 3.2 3B,150 W,76.5,87.7,82.5
+Quadro RTX 8000,Llama 3.2 3B,200 W,97.1,97.5,99.6
+Quadro RTX 8000,Llama 3.2 3B,260 W,100.0,100.0,100.0
