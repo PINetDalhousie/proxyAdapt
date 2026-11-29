@@ -103,7 +103,8 @@ def knob_fig(machine, fname, head):
 
 CAPTIONS = {
     "orin-nano": "Energy is the whole module (INA3221 VDD_IN), idle subtracted, divided by generated tokens. Power is the module's average draw while answering.\nLatency is per request, from sending it to its last token. n = 5 passes per bar.",
-    "apple-m4": "Energy is CPU + GPU + DRAM from the Apple counters (zeus-apple-silicon), idle subtracted. The modes are macOS Low Power, Automatic and High Power (pmset powermode 1, 0, 2).\nLatency is per request, from sending it to its last token. n = 5 passes per bar.",
+    "apple-m4": "Energy is CPU + GPU + DRAM from the Apple counters (zeus-apple-silicon), idle subtracted. The modes are macOS Low Power, Automatic and High Power (pmset powermode 1, 0, 2). Automatic draws as much as High\n"
+                "Power for about the first minute of load, then less; bars are averages over whole 7 to 27 minute passes. Latency is per request, to its last token. n = 5 passes per bar.",
     "rtx8000": "Energy is GPU (NVML) + CPU package + DRAM (RAPL), idle subtracted. Power limit set with nvidia-smi -pl; 260 W is the card's default. Clocks not pinned.\nLatency is per request, from sending it to its last token. n = 5 passes per bar.",
 }
 
@@ -188,9 +189,9 @@ def normalised_fig(knob_stats):
             my = np.mean(ally[m], axis=0)
             ax.plot(mx, my, color=MACHINE_COLOR[machine], lw=2.2, marker="o", ms=6)
             for (k, kl), a, b in zip(knobs[:-1], mx, my):
-                up = machine == "orin-nano"
-                ax.annotate(kl, (a, b), textcoords="offset points", xytext=(-7, 6) if up else (7, -3), ha="right" if up else "left",
-                            fontsize=8, color=INK)
+                up = machine == "orin-nano" and m == "net_jt"
+                off = (-7, 6) if up else (7, -11) if machine == "orin-nano" else (7, -3)
+                ax.annotate(kl, (a, b), textcoords="offset points", xytext=off, ha="right" if up else "left", fontsize=8, color=INK)
     write_rows("normalised.csv", ["machine", "model", "level", "power_pct_of_top", "net_jt_pct_of_top", "tps_pct_of_top"], rows)
     labs = [("net_jt", "Net energy per token (% of the top setting)", "Energy per token, lower is better"),
             ("tps", "Speed (% of the top setting)", "Speed, higher is better")]

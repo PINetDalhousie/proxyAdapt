@@ -17,7 +17,11 @@ about 3.5 W. The passes agree to within 0.19% (median CI), so every difference h
 On the Mac, Low Power holds the whole chip near 8 W (7.8 to 8.5 W for every model) and cuts energy per token by 58.0
 to 67.1% against High Power, at 53.4 to 63.5% lower speed. The surprise is Automatic: it keeps 96 to 100% of High
 Power's speed and uses 10.3 to 44.6% less energy per token. High Power draws up to 27 W more (Llama 3.2 1B: 60.9 W
-against 33.7 W) and buys almost nothing for it. Why is not known yet. The Mac's passes spread more than the other machines' (median CI 4.0% of the mean).
+against 33.7 W) and buys almost nothing for it. The saving in Automatic is not there from the start: for about the first minute
+of load Automatic draws as much as High Power, then macOS turns it down (Llama 3.2 1B: 56 W in the first minute,
+27 to 32 W after 2.5 minutes, at 2 to 4% lower speed). A short burst of requests in Automatic therefore costs what
+High Power costs; the bars are averages over whole passes of 7 to 27 minutes. In the first minute the CPU draws
+34 to 36 W and the GPU 19 to 21 W, so most of the power goes to the CPU while the GPU does the decoding. The Mac's passes spread more than the other machines' (median CI 4.0% of the mean).
 
 On the RTX the limit matters only where it bites. 200 W changes nothing measurable: at 260 W the GPU, CPU and DRAM together
 average 204 to 223 W, so a 200 W GPU limit rarely binds. 150 W uses 11.9 to 16.7% less net energy per token than the 260 W default at 2.3 to 17.5% lower
