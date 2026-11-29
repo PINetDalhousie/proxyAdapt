@@ -1,0 +1,22 @@
+backend: zeus-apple
+machine: apple-m4-pro
+  power_mode: high
+  os: macOS 27.2.1
+engine: llama.cpp
+model: Llama-3.2-1B-Instruct-Q4_K_M.gguf
+workload: ifeval541-rate2.608-np8  541 prompts arriving at 2.608 req/s (poisson, seed 0), 8 slots, max_tokens=500 ctx=1024
+trials: 1 warmup + 1 measured
+
+idle baseline: 0.851 W (sd 0.025 W, 5 x 1s)
+  trial 1/2 (warmup ) wall=7.33s J_raw=260.17 J_idle=6.23 J_net=253.93 in=707 tok=2263 ttft=250ms tok/s=308.7 ttft_p90=333ms lat_p50=5442ms lat_p90=7052ms req/s=1.091 J/tok_net=0.1122 [discarded]
+  trial 2/2 (measure) wall=222.70s J_raw=7845.47 J_idle=189.43 J_net=7656.04 in=43780 tok=165886 ttft=5468ms tok/s=744.9 ttft_p90=13228ms lat_p50=7411ms lat_p90=16816ms req/s=2.429 J/tok_net=0.0462
+
+  --- summary, n=1 ---
+  wall:        222.697 s
+  ttft:        5468.140 ms
+  tok/s:       744.895
+  energy_raw:  7845.469 J  (cpu+gpu+dram power)
+  energy_net:  7656.044 J  (idle subtracted)
+  J/tok (raw): 0.047
+  J/tok (net): 0.046
+  total:       165886 tokens out, 7656.0 J net, 0.0462 J/tok overall
