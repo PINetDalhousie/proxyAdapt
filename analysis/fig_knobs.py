@@ -58,7 +58,7 @@ def knob_fig(machine, fname, head):
     cols = shades(MACHINE_COLOR[machine], len(knobs))
     fig, axes = plt.subplots(3, 2, figsize=(12, 11.6))
     panels = [("net_jt", "Net energy per token (J / token)", "Energy per token, lower is better"),
-              ("tps", "Decode speed (tokens / s)", "Speed, higher is better"),
+              ("tps", "Speed per request (tokens / s)", "Speed, higher is better"),
               ("power_raw", "Average power drawn (W)", "Power drawn during inference"),
               ("ttft_p50", "Median time to first token (ms)", "Time to first token (median), lower is better"),
               ("lat_p50", "Median request latency (s)", "Request latency (median), lower is better"),
@@ -102,10 +102,10 @@ def knob_fig(machine, fname, head):
 
 
 CAPTIONS = {
-    "orin-nano": "Energy is the whole module (INA3221 VDD_IN), idle subtracted, divided by generated tokens. Power is the module's average draw while answering.\nLatency is per request, from sending it to its last token. n = 5 passes per bar.",
+    "orin-nano": "Energy is the whole module (INA3221 VDD_IN), idle subtracted, divided by generated tokens. Power is the module's average draw while answering.\nLatency is per request, from sending it to its last token. Speed is a request's tokens over its whole time (first token included), averaged over requests. n = 5 passes per bar.",
     "apple-m4": "Energy is CPU + GPU + DRAM from the Apple counters (zeus-apple-silicon), idle subtracted. The modes are macOS Low Power, Automatic and High Power (pmset powermode 1, 0, 2). Automatic draws as much as High\n"
-                "Power for about the first minute of load, then less; bars are averages over whole 7 to 27 minute passes. Latency is per request, to its last token. n = 5 passes per bar.",
-    "rtx8000": "Energy is GPU (NVML) + CPU package + DRAM (RAPL), idle subtracted. Power limit set with nvidia-smi -pl; 260 W is the card's default. Clocks not pinned.\nLatency is per request, from sending it to its last token. n = 5 passes per bar.",
+                "Power for about the first minute of load, then less; bars are averages over whole 7 to 27 minute passes. Latency is per request, to its last token. Speed is tokens over request time, first token included. n = 5 passes per bar.",
+    "rtx8000": "Energy is GPU (NVML) + CPU package + DRAM (RAPL), idle subtracted. Power limit set with nvidia-smi -pl; 260 W is the card's default. Clocks not pinned.\nLatency is per request, from sending it to its last token. Speed is a request's tokens over its whole time (first token included), averaged over requests. n = 5 passes per bar.",
 }
 
 
@@ -125,7 +125,7 @@ def clock_fig():
     fam = [("Qwen2.5", [k for k, _ in MODELS if not is_llama(k)]), ("Llama 3.2", [k for k, _ in MODELS if is_llama(k)])]
     fig, axes = plt.subplots(3, 2, figsize=(12, 11.2), sharey="row")
     for col, (fname, keys) in enumerate(fam):
-        for row, (m, ylab) in enumerate([("net_jt", "Net energy per token (J / token)"), ("tps", "Decode speed (tokens / s)"),
+        for row, (m, ylab) in enumerate([("net_jt", "Net energy per token (J / token)"), ("tps", "Speed per request (tokens / s)"),
                                          ("ttft_p50", "Median time to first token (ms)")]):
             ax = axes[row, col]
             best = []
@@ -165,6 +165,11 @@ def clock_fig():
     return st
 
 
+NUDGE = {("150 W", "net_jt"): (40, -45, "left"), ("200 W", "net_jt"): (-4, -15, "center"),
+         ("150 W", "tps"): (6, -14, "left"), ("200 W", "tps"): (14, -30, "left"), ("Automatic", "tps"): (0, 8, "center")}
+SHORT = {"orin-nano": "Orin", "apple-m4": "Mac", "rtx8000": "RTX"}
+
+
 def normalised_fig(knob_stats):
     rows = []
     fig, axes = plt.subplots(1, 2, figsize=(12, 6.2))
@@ -190,8 +195,10 @@ def normalised_fig(knob_stats):
             ax.plot(mx, my, color=MACHINE_COLOR[machine], lw=2.2, marker="o", ms=6)
             for (k, kl), a, b in zip(knobs[:-1], mx, my):
                 up = machine == "orin-nano" and m == "net_jt"
-                off = (-7, 6) if up else (7, -11) if machine == "orin-nano" else (7, -3)
-                ax.annotate(kl, (a, b), textcoords="offset points", xytext=off, ha="right" if up else "left", fontsize=8, color=INK)
+                off = (-7, 6, "right") if up else (7, -11, "left") if machine == "orin-nano" else (7, -3, "left")
+                dx, dy, ha = NUDGE.get((kl, m), off)
+                arrow = dict(arrowstyle="-", color=MUTED, lw=0.7) if abs(dy) > 20 else None
+                ax.annotate(kl, (a, b), textcoords="offset points", xytext=(dx, dy), ha=ha, fontsize=8, color=INK, arrowprops=arrow)
     write_rows("normalised.csv", ["machine", "model", "level", "power_pct_of_top", "net_jt_pct_of_top", "tps_pct_of_top"], rows)
     labs = [("net_jt", "Net energy per token (% of the top setting)", "Energy per token, lower is better"),
             ("tps", "Speed (% of the top setting)", "Speed, higher is better")]
@@ -207,8 +214,10 @@ def normalised_fig(knob_stats):
     leg = fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.06, 0.905), ncol=4, fontsize=9, columnspacing=1.6)
     title(fig, "The three power knobs on one scale: each machine relative to its own top setting",
           "Top settings (100%, 100%): MAXN SUPER (Orin), High Power (Mac), 260 W default limit (RTX). Bold points: mean of the 5 models; thin lines: single models.")
-    caption(fig, "Power is the measured average draw while answering (the meter's whole scope, idle included), so every machine's top setting sits at 100%. Lines are drawn in the order of the knob.")
-    fig.subplots_adjust(left=0.075, right=0.99, top=0.8, bottom=0.15, wspace=0.2)
+    caption(fig, "Power is the measured average draw while answering (the meter's whole scope, idle included), so every machine's top setting sits at 100%. Lines are drawn in the order of the knob.\n"
+            "n = 5 passes per setting and model. Error bars are left off: the 95% CIs across passes are in the per-machine figures (median "
+            + ", ".join(f"{np.median([100 * v['net_jt']['ci'] / v['net_jt']['mean'] for v in st.values()]):.1f}% of the mean on the {SHORT[m]}" for m, st in knob_stats.items()) + ").")
+    fig.subplots_adjust(left=0.075, right=0.99, top=0.8, bottom=0.17, wspace=0.2)
     legend_clear(fig, leg, axes)
     save(fig, "normalised.png")
 
@@ -217,7 +226,7 @@ def size_fig():
     sizes = {k: (Path.home() / "Honors" / "models" / f"{k}.gguf").stat().st_size / 1e9 for k, _ in MODELS}
     rows = []
     fig, axes = plt.subplots(2, 3, figsize=(13, 7.6))
-    order = ["rtx8000", "apple-m4", "orin-nano"]
+    order = ["orin-nano", "apple-m4", "rtx8000"]
     for col, machine in enumerate(order):
         k = DEFAULT_KNOB[machine]
         st = {key: {m: summ(runs(machine, key, k), m) for m in KEYS} for key, _ in MODELS}
@@ -226,7 +235,7 @@ def size_fig():
             rows.append([MACHINES[machine], label, f"{sizes[key]:.3f}", s["net_jt"]["n"],
                          f"{s['net_jt']['mean']:.5g}", f"{s['net_jt']['ci']:.3g}", f"{s['tps']['mean']:.5g}", f"{s['tps']['ci']:.3g}",
                          f"{s['tps']['mean'] * sizes[key]:.1f}"])
-        for row, (m, ylab) in enumerate([("net_jt", "Net energy per token (J / token)"), ("tps", "Decode speed (tokens / s)")]):
+        for row, (m, ylab) in enumerate([("net_jt", "Net energy per token (J / token)"), ("tps", "Speed per request (tokens / s)")]):
             ax = axes[row, col]
             tops = []
             for fam in (False, True):

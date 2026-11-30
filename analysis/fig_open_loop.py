@@ -137,7 +137,7 @@ for row, key in enumerate(MODELS):
     common.style(ax_c, "Achieved rate (req/s)", "Net energy per token (J / token)")
 
     name = common.LABEL[key]
-    for ax, letter, what in zip(axes[row], "abc", ["p90 TTFT", "achieved rate", "net energy per token"]):
+    for ax, letter, what in zip(axes[row], "abc" if row == 0 else "def", ["p90 TTFT", "achieved rate", "net energy per token"]):
         ax.set_title(f"({letter}) {name}: {what}", loc="left", fontsize=10.5)
 
 handles = [Line2D([], [], color=common.MACHINE_COLOR[m], marker="o", ms=5, lw=1.6, label=n)
@@ -152,11 +152,11 @@ leg = fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.935
                  fontsize=9.5, columnspacing=1.6, handletextpad=0.5)
 
 common.title(fig, "Open-loop load: p90 time to first token, achieved rate and energy per token",
-             "Poisson arrivals at 0.25 to 1.1 times each machine's closed-loop 8-client rate, llama.cpp Q4_K_M, "
-             "541 IFEval prompts per run")
+             "Poisson arrivals at 0.25 to 1.1 times each machine's closed-loop rate with all slots busy (8 users on the Orin and Mac, "
+             "32 on the RTX 8000), llama.cpp Q4_K_M, 541 IFEval prompts per run")
 cap = (f"n = 5 passes per point; markers are means and bars are 95% CI across passes. A rate is sustained when the "
        f"p90 time to first token is 2 s or less in all 5 passes.\n"
-       "Stars mark the highest sustained rate (panels a and c); diamonds mark the highest mean achieved rate. "
+       "Stars mark the highest sustained rate (panels a, c, d and f); diamonds mark the highest mean achieved rate. "
        "Slots: 8 on the Orin and Mac, 32 on the RTX 8000.")
 if partial:
     cap += "\nHollow star, only some passes under 2 s: " + "; ".join(partial) + "."

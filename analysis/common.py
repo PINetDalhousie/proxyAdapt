@@ -122,6 +122,7 @@ def pass_stats(path):
         "net_jt": net / tok,
         "raw_jt": raw / tok,
         "tps": statistics.mean(float(m[8]) for m in rows),
+        "agg_tps": tok / sum(wall),
         "power_raw": raw / sum(wall),
         "power_net": net / sum(wall),
         "idle_w": float(idle[1]) if idle else NAN,

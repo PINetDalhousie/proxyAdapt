@@ -1,0 +1,212 @@
+experiment,machine,model,level,passes,dropped,trials_without_energy
+knob,orin-nano,Qwen2.5 0.5B,15 W,5,0,0
+knob,orin-nano,Qwen2.5 0.5B,25 W,5,0,0
+knob,orin-nano,Qwen2.5 0.5B,MAXN SUPER,5,0,0
+knob,orin-nano,Qwen2.5 1.5B,15 W,5,0,0
+knob,orin-nano,Qwen2.5 1.5B,25 W,5,0,0
+knob,orin-nano,Qwen2.5 1.5B,MAXN SUPER,5,0,0
+knob,orin-nano,Qwen2.5 3B,15 W,5,0,0
+knob,orin-nano,Qwen2.5 3B,25 W,5,0,0
+knob,orin-nano,Qwen2.5 3B,MAXN SUPER,5,0,0
+knob,orin-nano,Llama 3.2 1B,15 W,5,0,0
+knob,orin-nano,Llama 3.2 1B,25 W,5,0,0
+knob,orin-nano,Llama 3.2 1B,MAXN SUPER,5,0,0
+knob,orin-nano,Llama 3.2 3B,15 W,5,0,0
+knob,orin-nano,Llama 3.2 3B,25 W,5,0,0
+knob,orin-nano,Llama 3.2 3B,MAXN SUPER,5,0,0
+knob,apple-m4,Qwen2.5 0.5B,Low Power,5,0,0
+knob,apple-m4,Qwen2.5 0.5B,Automatic,5,0,16
+knob,apple-m4,Qwen2.5 0.5B,High Power,5,0,13
+knob,apple-m4,Qwen2.5 1.5B,Low Power,5,0,0
+knob,apple-m4,Qwen2.5 1.5B,Automatic,5,0,0
+knob,apple-m4,Qwen2.5 1.5B,High Power,5,0,0
+knob,apple-m4,Qwen2.5 3B,Low Power,5,0,0
+knob,apple-m4,Qwen2.5 3B,Automatic,5,0,0
+knob,apple-m4,Qwen2.5 3B,High Power,5,0,0
+knob,apple-m4,Llama 3.2 1B,Low Power,5,0,1
+knob,apple-m4,Llama 3.2 1B,Automatic,5,0,0
+knob,apple-m4,Llama 3.2 1B,High Power,5,0,0
+knob,apple-m4,Llama 3.2 3B,Low Power,5,0,0
+knob,apple-m4,Llama 3.2 3B,Automatic,5,0,0
+knob,apple-m4,Llama 3.2 3B,High Power,5,0,0
+knob,rtx8000,Qwen2.5 0.5B,100 W,5,0,0
+knob,rtx8000,Qwen2.5 0.5B,150 W,5,0,0
+knob,rtx8000,Qwen2.5 0.5B,200 W,5,0,0
+knob,rtx8000,Qwen2.5 0.5B,260 W,5,0,0
+knob,rtx8000,Qwen2.5 1.5B,100 W,5,0,0
+knob,rtx8000,Qwen2.5 1.5B,150 W,5,0,0
+knob,rtx8000,Qwen2.5 1.5B,200 W,5,0,0
+knob,rtx8000,Qwen2.5 1.5B,260 W,5,0,0
+knob,rtx8000,Qwen2.5 3B,100 W,5,0,0
+knob,rtx8000,Qwen2.5 3B,150 W,5,0,0
+knob,rtx8000,Qwen2.5 3B,200 W,5,0,0
+knob,rtx8000,Qwen2.5 3B,260 W,5,0,0
+knob,rtx8000,Llama 3.2 1B,100 W,5,0,0
+knob,rtx8000,Llama 3.2 1B,150 W,5,0,0
+knob,rtx8000,Llama 3.2 1B,200 W,5,0,0
+knob,rtx8000,Llama 3.2 1B,260 W,5,0,0
+knob,rtx8000,Llama 3.2 3B,100 W,5,0,0
+knob,rtx8000,Llama 3.2 3B,150 W,5,0,0
+knob,rtx8000,Llama 3.2 3B,200 W,5,0,0
+knob,rtx8000,Llama 3.2 3B,260 W,5,0,0
+clock,rtx8000,Qwen2.5 0.5B,300 MHz,5,0,0
+clock,rtx8000,Qwen2.5 0.5B,450 MHz,5,0,0
+clock,rtx8000,Qwen2.5 0.5B,600 MHz,5,0,0
+clock,rtx8000,Qwen2.5 0.5B,750 MHz,5,0,0
+clock,rtx8000,Qwen2.5 0.5B,900 MHz,5,0,0
+clock,rtx8000,Qwen2.5 0.5B,1050 MHz,5,0,0
+clock,rtx8000,Qwen2.5 0.5B,1200 MHz,5,0,0
+clock,rtx8000,Qwen2.5 0.5B,1350 MHz,5,0,0
+clock,rtx8000,Qwen2.5 0.5B,1500 MHz,5,0,0
+clock,rtx8000,Qwen2.5 0.5B,1800 MHz,5,0,0
+clock,rtx8000,Qwen2.5 0.5B,2100 MHz,5,0,0
+clock,rtx8000,Qwen2.5 1.5B,300 MHz,5,0,0
+clock,rtx8000,Qwen2.5 1.5B,450 MHz,5,0,0
+clock,rtx8000,Qwen2.5 1.5B,600 MHz,5,0,0
+clock,rtx8000,Qwen2.5 1.5B,750 MHz,5,0,0
+clock,rtx8000,Qwen2.5 1.5B,900 MHz,5,0,0
+clock,rtx8000,Qwen2.5 1.5B,1050 MHz,5,0,0
+clock,rtx8000,Qwen2.5 1.5B,1200 MHz,5,0,0
+clock,rtx8000,Qwen2.5 1.5B,1350 MHz,5,0,0
+clock,rtx8000,Qwen2.5 1.5B,1500 MHz,5,0,0
+clock,rtx8000,Qwen2.5 1.5B,1800 MHz,5,0,0
+clock,rtx8000,Qwen2.5 1.5B,2100 MHz,5,0,0
+clock,rtx8000,Qwen2.5 3B,300 MHz,5,0,0
+clock,rtx8000,Qwen2.5 3B,450 MHz,5,0,0
+clock,rtx8000,Qwen2.5 3B,600 MHz,5,0,0
+clock,rtx8000,Qwen2.5 3B,750 MHz,5,0,0
+clock,rtx8000,Qwen2.5 3B,900 MHz,5,0,0
+clock,rtx8000,Qwen2.5 3B,1050 MHz,5,0,0
+clock,rtx8000,Qwen2.5 3B,1200 MHz,5,0,0
+clock,rtx8000,Qwen2.5 3B,1350 MHz,5,0,0
+clock,rtx8000,Qwen2.5 3B,1500 MHz,5,0,0
+clock,rtx8000,Qwen2.5 3B,1800 MHz,5,0,0
+clock,rtx8000,Qwen2.5 3B,2100 MHz,5,0,0
+clock,rtx8000,Llama 3.2 1B,300 MHz,5,0,0
+clock,rtx8000,Llama 3.2 1B,450 MHz,5,0,0
+clock,rtx8000,Llama 3.2 1B,600 MHz,5,0,0
+clock,rtx8000,Llama 3.2 1B,750 MHz,5,0,0
+clock,rtx8000,Llama 3.2 1B,900 MHz,5,0,0
+clock,rtx8000,Llama 3.2 1B,1050 MHz,4,1,0
+clock,rtx8000,Llama 3.2 1B,1200 MHz,5,0,0
+clock,rtx8000,Llama 3.2 1B,1350 MHz,5,0,0
+clock,rtx8000,Llama 3.2 1B,1500 MHz,5,0,0
+clock,rtx8000,Llama 3.2 1B,1800 MHz,5,0,0
+clock,rtx8000,Llama 3.2 1B,2100 MHz,5,0,0
+clock,rtx8000,Llama 3.2 3B,300 MHz,5,0,0
+clock,rtx8000,Llama 3.2 3B,450 MHz,5,0,0
+clock,rtx8000,Llama 3.2 3B,600 MHz,5,0,0
+clock,rtx8000,Llama 3.2 3B,750 MHz,5,0,0
+clock,rtx8000,Llama 3.2 3B,900 MHz,5,0,0
+clock,rtx8000,Llama 3.2 3B,1050 MHz,5,0,0
+clock,rtx8000,Llama 3.2 3B,1200 MHz,5,0,0
+clock,rtx8000,Llama 3.2 3B,1350 MHz,5,0,0
+clock,rtx8000,Llama 3.2 3B,1500 MHz,5,0,0
+clock,rtx8000,Llama 3.2 3B,1800 MHz,5,0,0
+clock,rtx8000,Llama 3.2 3B,2100 MHz,5,0,0
+users,rtx8000,Qwen2.5 0.5B,2 users,5,0,0
+users,rtx8000,Qwen2.5 0.5B,4 users,5,0,0
+users,rtx8000,Qwen2.5 0.5B,8 users,5,0,0
+users,rtx8000,Qwen2.5 0.5B,16 users,5,0,0
+users,rtx8000,Qwen2.5 0.5B,32 users,5,0,0
+users,rtx8000,Qwen2.5 0.5B,64 users,5,0,0
+users,rtx8000,Qwen2.5 0.5B,128 users,5,0,0
+users,rtx8000,Qwen2.5 1.5B,2 users,5,0,0
+users,rtx8000,Qwen2.5 1.5B,4 users,5,0,0
+users,rtx8000,Qwen2.5 1.5B,8 users,5,0,0
+users,rtx8000,Qwen2.5 1.5B,16 users,5,0,0
+users,rtx8000,Qwen2.5 1.5B,32 users,5,0,0
+users,rtx8000,Qwen2.5 1.5B,64 users,5,0,0
+users,rtx8000,Qwen2.5 1.5B,128 users,5,0,0
+users,rtx8000,Qwen2.5 3B,2 users,5,0,0
+users,rtx8000,Qwen2.5 3B,4 users,5,0,0
+users,rtx8000,Qwen2.5 3B,8 users,5,0,0
+users,rtx8000,Qwen2.5 3B,16 users,5,0,0
+users,rtx8000,Qwen2.5 3B,32 users,5,0,0
+users,rtx8000,Qwen2.5 3B,64 users,5,0,0
+users,rtx8000,Qwen2.5 3B,128 users,5,0,0
+users,rtx8000,Llama 3.2 1B,2 users,4,1,0
+users,rtx8000,Llama 3.2 1B,4 users,5,0,0
+users,rtx8000,Llama 3.2 1B,8 users,5,0,0
+users,rtx8000,Llama 3.2 1B,16 users,4,1,0
+users,rtx8000,Llama 3.2 1B,32 users,5,0,0
+users,rtx8000,Llama 3.2 1B,64 users,4,1,0
+users,rtx8000,Llama 3.2 1B,128 users,5,0,0
+users,rtx8000,Llama 3.2 3B,2 users,5,0,0
+users,rtx8000,Llama 3.2 3B,4 users,5,0,0
+users,rtx8000,Llama 3.2 3B,8 users,5,0,0
+users,rtx8000,Llama 3.2 3B,16 users,5,0,0
+users,rtx8000,Llama 3.2 3B,32 users,5,0,0
+users,rtx8000,Llama 3.2 3B,64 users,5,0,0
+users,rtx8000,Llama 3.2 3B,128 users,5,0,0
+users,orin-nano,Qwen2.5 0.5B,2 users,5,0,0
+users,orin-nano,Qwen2.5 0.5B,4 users,5,0,0
+users,orin-nano,Qwen2.5 0.5B,8 users,5,0,0
+users,orin-nano,Qwen2.5 0.5B,16 users,5,0,0
+users,orin-nano,Qwen2.5 1.5B,2 users,5,0,0
+users,orin-nano,Qwen2.5 1.5B,4 users,5,0,0
+users,orin-nano,Qwen2.5 1.5B,8 users,5,0,0
+users,orin-nano,Qwen2.5 1.5B,16 users,5,0,0
+users,orin-nano,Qwen2.5 3B,2 users,5,0,0
+users,orin-nano,Qwen2.5 3B,4 users,5,0,0
+users,orin-nano,Qwen2.5 3B,8 users,5,0,0
+users,orin-nano,Qwen2.5 3B,16 users,5,0,0
+users,orin-nano,Llama 3.2 1B,2 users,5,0,0
+users,orin-nano,Llama 3.2 1B,4 users,5,0,0
+users,orin-nano,Llama 3.2 1B,8 users,5,0,0
+users,orin-nano,Llama 3.2 1B,16 users,5,0,0
+users,orin-nano,Llama 3.2 3B,2 users,5,0,0
+users,orin-nano,Llama 3.2 3B,4 users,5,0,0
+users,orin-nano,Llama 3.2 3B,8 users,5,0,0
+users,orin-nano,Llama 3.2 3B,16 users,5,0,0
+users,apple-m4,Qwen2.5 0.5B,2 users,5,0,0
+users,apple-m4,Qwen2.5 0.5B,4 users,5,0,0
+users,apple-m4,Qwen2.5 0.5B,8 users,5,0,0
+users,apple-m4,Qwen2.5 1.5B,2 users,5,0,0
+users,apple-m4,Qwen2.5 1.5B,4 users,5,0,0
+users,apple-m4,Qwen2.5 1.5B,8 users,5,0,0
+users,apple-m4,Qwen2.5 3B,2 users,5,0,0
+users,apple-m4,Qwen2.5 3B,4 users,5,0,0
+users,apple-m4,Qwen2.5 3B,8 users,5,0,0
+users,apple-m4,Llama 3.2 1B,2 users,5,0,0
+users,apple-m4,Llama 3.2 1B,4 users,5,0,0
+users,apple-m4,Llama 3.2 1B,8 users,5,0,0
+users,apple-m4,Llama 3.2 3B,2 users,5,0,0
+users,apple-m4,Llama 3.2 3B,4 users,5,0,0
+users,apple-m4,Llama 3.2 3B,8 users,5,0,0
+open loop,orin-nano,Llama 3.2 1B,0.238 req/s,5,0,0
+open loop,orin-nano,Llama 3.2 1B,0.476 req/s,5,0,0
+open loop,orin-nano,Llama 3.2 1B,0.715 req/s,5,0,0
+open loop,orin-nano,Llama 3.2 1B,0.858 req/s,5,0,0
+open loop,orin-nano,Llama 3.2 1B,0.953 req/s,5,0,0
+open loop,orin-nano,Llama 3.2 1B,1.048 req/s,5,0,0
+open loop,orin-nano,Qwen2.5 3B,0.141 req/s,5,0,0
+open loop,orin-nano,Qwen2.5 3B,0.281 req/s,5,0,0
+open loop,orin-nano,Qwen2.5 3B,0.422 req/s,5,0,0
+open loop,orin-nano,Qwen2.5 3B,0.506 req/s,5,0,0
+open loop,orin-nano,Qwen2.5 3B,0.562 req/s,5,0,0
+open loop,orin-nano,Qwen2.5 3B,0.618 req/s,5,0,0
+open loop,rtx8000,Llama 3.2 1B,0.955 req/s,5,0,0
+open loop,rtx8000,Llama 3.2 1B,1.911 req/s,5,0,0
+open loop,rtx8000,Llama 3.2 1B,2.866 req/s,5,0,0
+open loop,rtx8000,Llama 3.2 1B,3.439 req/s,5,0,0
+open loop,rtx8000,Llama 3.2 1B,3.821 req/s,5,0,0
+open loop,rtx8000,Llama 3.2 1B,4.203 req/s,5,0,0
+open loop,rtx8000,Qwen2.5 3B,0.733 req/s,5,0,0
+open loop,rtx8000,Qwen2.5 3B,1.466 req/s,5,0,0
+open loop,rtx8000,Qwen2.5 3B,2.2 req/s,5,0,0
+open loop,rtx8000,Qwen2.5 3B,2.64 req/s,5,0,0
+open loop,rtx8000,Qwen2.5 3B,2.933 req/s,5,0,0
+open loop,rtx8000,Qwen2.5 3B,3.226 req/s,5,0,0
+open loop,apple-m4,Llama 3.2 1B,0.725 req/s,5,0,0
+open loop,apple-m4,Llama 3.2 1B,1.449 req/s,5,0,0
+open loop,apple-m4,Llama 3.2 1B,2.174 req/s,5,0,0
+open loop,apple-m4,Llama 3.2 1B,2.608 req/s,5,0,0
+open loop,apple-m4,Llama 3.2 1B,2.898 req/s,5,0,0
+open loop,apple-m4,Llama 3.2 1B,3.188 req/s,5,0,0
+open loop,apple-m4,Qwen2.5 3B,0.369 req/s,5,0,0
+open loop,apple-m4,Qwen2.5 3B,0.738 req/s,5,0,0
+open loop,apple-m4,Qwen2.5 3B,1.107 req/s,5,0,0
+open loop,apple-m4,Qwen2.5 3B,1.328 req/s,5,0,0
+open loop,apple-m4,Qwen2.5 3B,1.476 req/s,5,0,0
+open loop,apple-m4,Qwen2.5 3B,1.624 req/s,5,0,0

@@ -57,7 +57,7 @@
   150 W: average power 170.2 to 175.5 W, idle baseline 36.60 to 38.40 W
   200 W: average power 202.2 to 216.6 W, idle baseline 35.44 to 38.56 W
   260 W: average power 204.1 to 223.0 W, idle baseline 36.58 to 38.92 W
-  95% CI as % of the mean, net J/tok: median 1.31%, max 6.65%
+  95% CI as % of the mean, net J/tok: median 1.19%, max 6.65%
 
 == RTX 8000 pinned clock (rtx_clock_sweep.csv); default = unpinned at the 260 W limit (knob_rtx_cap.csv)
   Qwen2.5 0.5B  lowest net at 1200 MHz 0.338 J/tok (-20.7% vs 2100, -67.7% vs 300); tok/s 270.1 vs 319.0 at 2100 (-15.3%); lowest raw at 1200 MHz; 300 MHz is 3.09x the lowest
@@ -78,35 +78,35 @@
   idle baseline by pinned clock (mean over models): 300: 36.3 W, 450: 37.0 W, 600: 37.3 W, 750: 40.5 W, 900: 41.0 W, 1050: 40.8 W, 1200: 41.2 W, 1350: 42.3 W, 1500: 44.0 W, 1800: 50.1 W, 2100: 55.0 W
 
 == Concurrency (concurrency.csv), default knob per machine
-  Quadro RTX 8000         Qwen2.5 0.5B  1->8: J/tok 0.481 -> 0.198 (2.43x lower), tok/s x2.86, median latency x3.12, p90 x3.04, TTFT 24 -> 43 ms; lowest J/tok at 32 clients (0.0992); at 128: 0.140 J/tok, 871 tok/s
-  Quadro RTX 8000         Qwen2.5 1.5B  1->8: J/tok 0.807 -> 0.321 (2.52x lower), tok/s x2.94, median latency x2.79, p90 x2.96, TTFT 32 -> 55 ms; lowest J/tok at 64 clients (0.175); at 128: 0.207 J/tok, 722 tok/s
-  Quadro RTX 8000         Qwen2.5 3B    1->8: J/tok 1.237 -> 0.479 (2.58x lower), tok/s x2.92, median latency x3.05, p90 x2.97, TTFT 46 -> 84 ms; lowest J/tok at 64 clients (0.240); at 128: 0.289 J/tok, 567 tok/s
-  Quadro RTX 8000         Llama 3.2 1B  1->8: J/tok 0.584 -> 0.240 (2.43x lower), tok/s x2.67, median latency x3.11, p90 x3.21, TTFT 32 -> 51 ms; lowest J/tok at 64 clients (0.114); at 128: 0.143 J/tok, 930 tok/s
-  Quadro RTX 8000         Llama 3.2 3B  1->8: J/tok 1.225 -> 0.463 (2.64x lower), tok/s x2.79, median latency x2.98, p90 x3.03, TTFT 64 -> 101 ms; lowest J/tok at 64 clients (0.240); at 128: 0.284 J/tok, 604 tok/s
-  Apple M4 Pro            Qwen2.5 0.5B  1->8: J/tok 0.154 -> 0.0346 (4.45x lower), tok/s x5.10, median latency x1.70, p90 x1.64, TTFT 21 -> 38 ms; lowest J/tok at 8 clients (0.0346); at 8: 0.0346 J/tok, 1302 tok/s
-  Apple M4 Pro            Qwen2.5 1.5B  1->8: J/tok 0.324 -> 0.0602 (5.37x lower), tok/s x4.25, median latency x1.99, p90 x2.01, TTFT 51 -> 89 ms; lowest J/tok at 8 clients (0.0602); at 8: 0.0602 J/tok, 629 tok/s
-  Apple M4 Pro            Qwen2.5 3B    1->8: J/tok 0.425 -> 0.0880 (4.83x lower), tok/s x4.29, median latency x2.04, p90 x1.98, TTFT 99 -> 165 ms; lowest J/tok at 8 clients (0.0880); at 8: 0.0880 J/tok, 362 tok/s
-  Apple M4 Pro            Llama 3.2 1B  1->8: J/tok 0.279 -> 0.0430 (6.48x lower), tok/s x4.29, median latency x1.89, p90 x1.94, TTFT 40 -> 65 ms; lowest J/tok at 8 clients (0.0430); at 8: 0.0430 J/tok, 885 tok/s
-  Apple M4 Pro            Llama 3.2 3B  1->8: J/tok 0.435 -> 0.0937 (4.65x lower), tok/s x4.22, median latency x2.00, p90 x1.97, TTFT 129 -> 179 ms; lowest J/tok at 8 clients (0.0937); at 8: 0.0937 J/tok, 367 tok/s
-  Jetson Orin Nano Super  Qwen2.5 0.5B  1->8: J/tok 0.124 -> 0.0289 (4.30x lower), tok/s x3.32, median latency x2.63, p90 x2.50, TTFT 49 -> 128 ms; lowest J/tok at 16 clients (0.0136); at 16: 0.0136 J/tok, 398 tok/s
-  Jetson Orin Nano Super  Qwen2.5 1.5B  1->8: J/tok 0.332 -> 0.0500 (6.64x lower), tok/s x6.39, median latency x1.22, p90 x1.25, TTFT 94 -> 206 ms; lowest J/tok at 16 clients (0.0361); at 16: 0.0361 J/tok, 278 tok/s
-  Jetson Orin Nano Super  Qwen2.5 3B    1->8: J/tok 0.641 -> 0.0894 (7.17x lower), tok/s x6.84, median latency x1.14, p90 x1.16, TTFT 154 -> 341 ms; lowest J/tok at 16 clients (0.0625); at 16: 0.0625 J/tok, 186 tok/s
-  Jetson Orin Nano Super  Llama 3.2 1B  1->8: J/tok 0.270 -> 0.0397 (6.81x lower), tok/s x6.15, median latency x1.29, p90 x1.29, TTFT 75 -> 149 ms; lowest J/tok at 16 clients (0.0280); at 16: 0.0280 J/tok, 375 tok/s
-  Jetson Orin Nano Super  Llama 3.2 3B  1->8: J/tok 0.658 -> 0.0973 (6.77x lower), tok/s x6.73, median latency x1.18, p90 x1.17, TTFT 169 -> 356 ms; lowest J/tok at 16 clients (0.0692); at 16: 0.0692 J/tok, 177 tok/s
+  Quadro RTX 8000         Qwen2.5 0.5B  1->8: J/tok 0.481 -> 0.198 (2.43x lower), tok/s x2.65, median latency x3.12, p90 x3.04, TTFT 24 -> 43 ms; lowest J/tok at 32 clients (0.0992); at 128: 0.140 J/tok, 871 tok/s
+  Quadro RTX 8000         Qwen2.5 1.5B  1->8: J/tok 0.807 -> 0.321 (2.52x lower), tok/s x2.73, median latency x2.79, p90 x2.96, TTFT 32 -> 55 ms; lowest J/tok at 64 clients (0.175); at 128: 0.207 J/tok, 722 tok/s
+  Quadro RTX 8000         Qwen2.5 3B    1->8: J/tok 1.237 -> 0.479 (2.58x lower), tok/s x2.74, median latency x3.05, p90 x2.97, TTFT 46 -> 84 ms; lowest J/tok at 64 clients (0.240); at 128: 0.289 J/tok, 567 tok/s
+  Quadro RTX 8000         Llama 3.2 1B  1->8: J/tok 0.584 -> 0.240 (2.43x lower), tok/s x2.55, median latency x3.11, p90 x3.21, TTFT 32 -> 51 ms; lowest J/tok at 64 clients (0.114); at 128: 0.143 J/tok, 930 tok/s
+  Quadro RTX 8000         Llama 3.2 3B  1->8: J/tok 1.225 -> 0.463 (2.64x lower), tok/s x2.67, median latency x2.98, p90 x3.03, TTFT 64 -> 101 ms; lowest J/tok at 64 clients (0.240); at 128: 0.284 J/tok, 604 tok/s
+  Apple M4 Pro            Qwen2.5 0.5B  1->8: J/tok 0.154 -> 0.0346 (4.45x lower), tok/s x4.82, median latency x1.70, p90 x1.64, TTFT 21 -> 38 ms; lowest J/tok at 8 clients (0.0346); at 8: 0.0346 J/tok, 1302 tok/s
+  Apple M4 Pro            Qwen2.5 1.5B  1->8: J/tok 0.324 -> 0.0602 (5.37x lower), tok/s x3.94, median latency x1.99, p90 x2.01, TTFT 51 -> 89 ms; lowest J/tok at 8 clients (0.0602); at 8: 0.0602 J/tok, 629 tok/s
+  Apple M4 Pro            Qwen2.5 3B    1->8: J/tok 0.425 -> 0.0880 (4.83x lower), tok/s x3.98, median latency x2.04, p90 x1.98, TTFT 99 -> 165 ms; lowest J/tok at 8 clients (0.0880); at 8: 0.0880 J/tok, 362 tok/s
+  Apple M4 Pro            Llama 3.2 1B  1->8: J/tok 0.279 -> 0.0430 (6.48x lower), tok/s x4.12, median latency x1.89, p90 x1.94, TTFT 40 -> 65 ms; lowest J/tok at 8 clients (0.0430); at 8: 0.0430 J/tok, 885 tok/s
+  Apple M4 Pro            Llama 3.2 3B  1->8: J/tok 0.435 -> 0.0937 (4.65x lower), tok/s x4.03, median latency x2.00, p90 x1.97, TTFT 129 -> 179 ms; lowest J/tok at 8 clients (0.0937); at 8: 0.0937 J/tok, 367 tok/s
+  Jetson Orin Nano Super  Qwen2.5 0.5B  1->8: J/tok 0.124 -> 0.0289 (4.30x lower), tok/s x3.20, median latency x2.63, p90 x2.50, TTFT 49 -> 128 ms; lowest J/tok at 16 clients (0.0136); at 16: 0.0136 J/tok, 398 tok/s
+  Jetson Orin Nano Super  Qwen2.5 1.5B  1->8: J/tok 0.332 -> 0.0500 (6.64x lower), tok/s x6.20, median latency x1.22, p90 x1.25, TTFT 94 -> 206 ms; lowest J/tok at 16 clients (0.0361); at 16: 0.0361 J/tok, 278 tok/s
+  Jetson Orin Nano Super  Qwen2.5 3B    1->8: J/tok 0.641 -> 0.0894 (7.17x lower), tok/s x6.65, median latency x1.14, p90 x1.16, TTFT 154 -> 341 ms; lowest J/tok at 16 clients (0.0625); at 16: 0.0625 J/tok, 186 tok/s
+  Jetson Orin Nano Super  Llama 3.2 1B  1->8: J/tok 0.270 -> 0.0397 (6.81x lower), tok/s x6.06, median latency x1.29, p90 x1.29, TTFT 75 -> 149 ms; lowest J/tok at 16 clients (0.0280); at 16: 0.0280 J/tok, 375 tok/s
+  Jetson Orin Nano Super  Llama 3.2 3B  1->8: J/tok 0.658 -> 0.0973 (6.77x lower), tok/s x6.63, median latency x1.18, p90 x1.17, TTFT 169 -> 356 ms; lowest J/tok at 16 clients (0.0692); at 16: 0.0692 J/tok, 177 tok/s
 
 == Cross machine at the default knob (ratio to the Orin)
-  1 client(s) Quadro RTX 8000  / Orin: J/tok 1.86x to 3.87x, tok/s 4.09x to 7.32x
-      Qwen2.5 0.5B  J/tok 3.87x  tok/s 4.09x
-      Qwen2.5 1.5B  J/tok 2.43x  tok/s 6.05x
-      Qwen2.5 3B    J/tok 1.93x  tok/s 6.75x
-      Llama 3.2 1B  J/tok 2.16x  tok/s 6.38x
-      Llama 3.2 3B  J/tok 1.86x  tok/s 7.32x
-  1 client(s) Apple M4 Pro     / Orin: J/tok 0.66x to 1.24x, tok/s 3.26x to 4.43x
-      Qwen2.5 0.5B  J/tok 1.24x  tok/s 3.26x
-      Qwen2.5 1.5B  J/tok 0.98x  tok/s 4.42x
-      Qwen2.5 3B    J/tok 0.66x  tok/s 4.21x
-      Llama 3.2 1B  J/tok 1.03x  tok/s 4.43x
-      Llama 3.2 3B  J/tok 0.66x  tok/s 4.37x
+  1 client(s) Quadro RTX 8000  / Orin: J/tok 1.86x to 3.87x, tok/s 4.26x to 7.53x
+      Qwen2.5 0.5B  J/tok 3.87x  tok/s 4.26x
+      Qwen2.5 1.5B  J/tok 2.43x  tok/s 6.32x
+      Qwen2.5 3B    J/tok 1.93x  tok/s 6.98x
+      Llama 3.2 1B  J/tok 2.16x  tok/s 6.58x
+      Llama 3.2 3B  J/tok 1.86x  tok/s 7.53x
+  1 client(s) Apple M4 Pro     / Orin: J/tok 0.66x to 1.24x, tok/s 3.34x to 4.63x
+      Qwen2.5 0.5B  J/tok 1.24x  tok/s 3.34x
+      Qwen2.5 1.5B  J/tok 0.98x  tok/s 4.63x
+      Qwen2.5 3B    J/tok 0.66x  tok/s 4.41x
+      Llama 3.2 1B  J/tok 1.03x  tok/s 4.53x
+      Llama 3.2 3B  J/tok 0.66x  tok/s 4.51x
   8 client(s) Quadro RTX 8000  / Orin: J/tok 4.76x to 6.85x, tok/s 2.77x to 3.53x
       Qwen2.5 0.5B  J/tok 6.85x  tok/s 3.53x
       Qwen2.5 1.5B  J/tok 6.41x  tok/s 2.78x
@@ -147,4 +147,160 @@
   Quadro RTX 8000         150 W       power  79.8%  net J/tok  85.8%  tok/s  88.8%  (J/tok range 83.3 to 88.1%)
   Quadro RTX 8000         200 W       power  97.9%  net J/tok  98.3%  tok/s  99.6%  (J/tok range 97.5 to 98.9%)
   Quadro RTX 8000         260 W       power 100.0%  net J/tok 100.0%  tok/s 100.0%  (J/tok range 100.0 to 100.0%)
+
+== Decode and memory traffic, one request at a time (decode.csv, decode_fit.csv, model_bytes.csv)
+  bytes read per token (GB): Qwen2.5 0.5B 0.392, Qwen2.5 1.5B 0.980, Qwen2.5 3B 1.924, Llama 3.2 1B 0.800, Llama 3.2 3B 2.012
+  KV cache share of bytes read: 0.5 to 1.5%
+  Jetson Orin Nano Super at 25 W, peak 102 GB/s:
+      Qwen2.5 0.5B  decode   81.8 tok/s (12.22 ms/token), traffic  32.4 GB/s = 31.7 +- 0.0% of peak; speed over request time   81.0 tok/s
+      Qwen2.5 1.5B  decode   34.8 tok/s (28.73 ms/token), traffic  34.4 GB/s = 33.7 +- 0.0% of peak; speed over request time   34.5 tok/s
+      Qwen2.5 3B    decode   20.8 tok/s (48.15 ms/token), traffic  40.2 GB/s = 39.4 +- 0.0% of peak; speed over request time   20.6 tok/s
+      Llama 3.2 1B  decode   47.8 tok/s (20.92 ms/token), traffic  38.7 GB/s = 37.9 +- 0.0% of peak; speed over request time   47.4 tok/s
+      Llama 3.2 3B  decode   20.4 tok/s (49.07 ms/token), traffic  41.6 GB/s = 40.8 +- 0.0% of peak; speed over request time   20.2 tok/s
+      fit over the 5 models: 3.88 ms per token fixed + bytes at 44 GB/s (43% of peak), r2 0.992, rms error 1.312 ms
+      with a per-layer term (3 numbers from 5 models, weak): 0.80 ms + bytes at 46 GB/s (45% of peak) + 171 us per layer, rms error 1.025 ms
+  Apple M4 Pro at High Power, peak 273 GB/s:
+      Qwen2.5 0.5B  decode  274.8 tok/s ( 3.64 ms/token), traffic 108.7 GB/s = 39.8 +- 1.5% of peak; speed over request time  270.2 tok/s
+      Qwen2.5 1.5B  decode  164.8 tok/s ( 6.08 ms/token), traffic 162.7 GB/s = 59.6 +- 3.1% of peak; speed over request time  159.5 tok/s
+      Qwen2.5 3B    decode   93.9 tok/s (10.66 ms/token), traffic 181.7 GB/s = 66.5 +- 3.4% of peak; speed over request time   90.8 tok/s
+      Llama 3.2 1B  decode  220.2 tok/s ( 4.55 ms/token), traffic 178.2 GB/s = 65.3 +- 3.2% of peak; speed over request time  214.7 tok/s
+      Llama 3.2 3B  decode   94.7 tok/s (10.57 ms/token), traffic 193.5 GB/s = 70.9 +- 3.7% of peak; speed over request time   91.1 tok/s
+      fit over the 5 models: 1.46 ms per token fixed + bytes at 216 GB/s (79% of peak), r2 0.985, rms error 0.359 ms
+      with a per-layer term (3 numbers from 5 models, weak): 0.17 ms + bytes at 242 GB/s (89% of peak) + 72 us per layer, rms error 0.104 ms
+  Quadro RTX 8000 at 260 W, peak 672 GB/s:
+      Qwen2.5 0.5B  decode  354.6 tok/s ( 2.82 ms/token), traffic 140.2 GB/s = 20.9 +- 0.1% of peak; speed over request time  345.4 tok/s
+      Qwen2.5 1.5B  decode  223.9 tok/s ( 4.47 ms/token), traffic 221.1 GB/s = 32.9 +- 0.1% of peak; speed over request time  217.8 tok/s
+      Qwen2.5 3B    decode  147.2 tok/s ( 6.79 ms/token), traffic 284.6 GB/s = 42.4 +- 0.3% of peak; speed over request time  143.7 tok/s
+      Llama 3.2 1B  decode  321.3 tok/s ( 3.11 ms/token), traffic 259.9 GB/s = 38.7 +- 0.3% of peak; speed over request time  311.6 tok/s
+      Llama 3.2 3B  decode  157.1 tok/s ( 6.37 ms/token), traffic 320.9 GB/s = 47.7 +- 0.3% of peak; speed over request time  152.2 tok/s
+      fit over the 5 models: 1.68 ms per token fixed + bytes at 402 GB/s (60% of peak), r2 0.950, rms error 0.365 ms
+      with a per-layer term (3 numbers from 5 models, weak): 0.33 ms + bytes at 507 GB/s (76% of peak) + 75 us per layer, rms error 0.062 ms
+  fit by level, Jetson Orin Nano Super: 15 W 5.27 ms + 30 GB/s; 25 W 3.88 ms + 44 GB/s; MAXN SUPER 3.58 ms + 47 GB/s
+  fit by level, Apple M4 Pro: Low Power 4.94 ms + 95 GB/s; Automatic 1.42 ms + 207 GB/s; High Power 1.46 ms + 216 GB/s
+  fit by level, Quadro RTX 8000: 100 W 0.84 ms + 56 GB/s; 150 W 1.43 ms + 302 GB/s; 200 W 1.67 ms + 399 GB/s; 260 W 1.68 ms + 402 GB/s; 300 MHz 7.07 ms + 70 GB/s; 450 MHz 3.66 ms + 185 GB/s; 600 MHz 3.14 ms + 236 GB/s; 750 MHz 2.85 ms + 283 GB/s; 900 MHz 2.62 ms + 325 GB/s; 1050 MHz 2.36 ms + 374 GB/s; 1200 MHz 2.19 ms + 414 GB/s; 1350 MHz 1.96 ms + 425 GB/s; 1500 MHz 1.78 ms + 411 GB/s; 1800 MHz 1.68 ms + 402 GB/s; 2100 MHz 1.68 ms + 402 GB/s
+  Llama 3.2 3B / Qwen2.5 3B: bytes per token 1.046x; decode speed Jetson Orin Nano Super 0.981x, Apple M4 Pro 1.008x, Quadro RTX 8000 1.067x
+  Llama 3.2 1B / Qwen2.5 1.5B: bytes per token 0.816x; decode speed Jetson Orin Nano Super 1.373x, Apple M4 Pro 1.336x, Quadro RTX 8000 1.435x
+  decode speed ratio between machines at the default setting, against the ratio of peak bandwidth:
+      Apple M4 Pro / Jetson Orin Nano Super: speed 3.36x to 4.73x, peak bandwidth 2.68x
+      Quadro RTX 8000 / Jetson Orin Nano Super: speed 4.33x to 7.71x, peak bandwidth 6.59x
+      Quadro RTX 8000 / Apple M4 Pro: speed 1.29x to 1.66x, peak bandwidth 2.46x
+  Orin: decode speed and GPU clock limit relative to MAXN SUPER
+      15 W: GPU clock limit 60.0%, decode speed 62.8 to 64.7%
+      25 W: GPU clock limit 90.0%, decode speed 92.5 to 93.3%
+  RTX pinned clock: decode speed relative to 2100 MHz, and traffic as % of peak
+      300 MHz   clock  14.3%, speed  18.4 to  20.7%, traffic  4.3 to  8.8% of peak
+      600 MHz   clock  28.6%, speed  55.0 to  57.4%, traffic 11.4 to 27.4% of peak
+      900 MHz   clock  42.9%, speed  68.8 to  76.2%, traffic 14.3 to 36.4% of peak
+      1050 MHz  clock  50.0%, speed  77.7 to  86.8%, traffic 16.2 to 41.5% of peak
+      1200 MHz  clock  57.1%, speed  84.3 to  95.1%, traffic 17.5 to 45.4% of peak
+      1350 MHz  clock  64.3%, speed  90.2 to  99.7%, traffic 18.8 to 47.6% of peak
+      1500 MHz  clock  71.4%, speed  95.6 to 100.1%, traffic 19.9 to 47.7% of peak
+      1800 MHz  clock  85.7%, speed  99.9 to 100.2%, traffic 20.8 to 47.7% of peak
+
+== Energy per token = power / speed (decode.csv). Speed is tokens over request time; net J/tok = net W / speed
+  Jetson Orin Nano Super
+      15 W       raw   8.8 to  10.5 W, idle   3.5 to   3.6 W, idle share of raw J/tok 33.7 to 40.0%
+      25 W       raw  13.5 to  16.8 W, idle   3.4 to   3.5 W, idle share of raw J/tok 20.6 to 25.4%
+      MAXN SUPER raw  14.8 to  18.6 W, idle   3.5 to   3.6 W, idle share of raw J/tok 19.2 to 24.0%
+      15 W against MAXN SUPER: net power -53.9% to -53.3%, speed -37.2% to -35.2%
+      25 W against MAXN SUPER: net power -11.8% to -10.5%, speed -7.5% to -6.7%
+  Apple M4 Pro
+      Low Power  raw   7.8 to   8.5 W, idle   0.7 to   1.0 W, idle share of raw J/tok  8.7 to 13.1%
+      Automatic  raw  32.0 to  38.7 W, idle   1.1 to   1.7 W, idle share of raw J/tok  3.0 to  5.0%
+      High Power raw  39.6 to  60.9 W, idle   0.8 to   1.3 W, idle share of raw J/tok  1.5 to  3.1%
+      Low Power against High Power: net power -88.5% to -81.8%, speed -65.1% to -55.1%
+      Automatic against High Power: net power -46.5% to -9.7%, speed -3.8% to +0.6%
+  Quadro RTX 8000
+      100 W      raw 122.2 to 127.2 W, idle  35.1 to  38.1 W, idle share of raw J/tok 27.6 to 31.2%
+      150 W      raw 170.2 to 175.5 W, idle  36.6 to  38.4 W, idle share of raw J/tok 21.3 to 22.5%
+      200 W      raw 202.2 to 216.6 W, idle  35.4 to  38.6 W, idle share of raw J/tok 16.4 to 19.1%
+      260 W      raw 204.1 to 223.0 W, idle  36.6 to  38.9 W, idle share of raw J/tok 16.4 to 18.6%
+      100 W against 260 W: net power -52.1% to -48.2%, speed -81.0% to -40.6%
+      150 W against 260 W: net power -28.2% to -16.8%, speed -18.1% to -2.4%
+      200 W against 260 W: net power -2.8% to -1.5%, speed -0.8% to -0.1%
+  RTX pinned clock, per model: net power and speed at 300 MHz and at the lowest-net clock; share of net J/tok at the lowest-net clock that the 300 MHz net power accounts for
+      Qwen2.5 0.5B  300 MHz:  75.6 W net at  72.3 tok/s; 1200 MHz:  98.3 W at 290.9 tok/s; 2100 MHz: 146.8 W at 344.6 tok/s; floor share 77%
+                    raw power 1350/1500/1800/2100 MHz: 149.8, 165.7, 201.0, 203.0 W; speed 311.2, 329.6, 345.1, 344.6 tok/s; raw J/tok min at 1200 MHz
+                    1500 -> 2100 MHz: raw power +37.3 W, speed +4.5%, idle 43.8 -> 56.3 W, raw J/tok +17.2%, net J/tok +15.2%
+      Qwen2.5 1.5B  300 MHz:  85.0 W net at  43.2 tok/s; 1050 MHz: 117.5 W at 178.1 tok/s; 2100 MHz: 156.6 W at 217.2 tok/s; floor share 72%
+                    raw power 1350/1500/1800/2100 MHz: 190.2, 206.1, 212.3, 212.8 W; speed 210.0, 216.9, 217.6, 217.2 tok/s; raw J/tok min at 1200 MHz
+                    1500 -> 2100 MHz: raw power +6.7 W, speed +0.1%, idle 43.1 -> 56.2 W, raw J/tok +3.1%, net J/tok -4.1%
+      Qwen2.5 3B    300 MHz:  90.3 W net at  27.0 tok/s; 1050 MHz: 133.4 W at 123.2 tok/s; 2100 MHz: 159.0 W at 143.1 tok/s; floor share 68%
+                    raw power 1350/1500/1800/2100 MHz: 210.4, 213.8, 216.1, 215.9 W; speed 142.3, 143.3, 143.3, 143.1 tok/s; raw J/tok min at 1050 MHz
+                    1500 -> 2100 MHz: raw power +2.1 W, speed -0.1%, idle 44.8 -> 56.9 W, raw J/tok +1.1%, net J/tok -5.8%
+      Llama 3.2 1B  300 MHz:  89.0 W net at  62.2 tok/s; 1050 MHz: 125.9 W at 261.5 tok/s; 2100 MHz: 166.1 W at 311.1 tok/s; floor share 71%
+                    raw power 1350/1500/1800/2100 MHz: 202.6, 211.7, 217.8, 218.9 W; speed 305.6, 310.2, 311.4, 311.1 tok/s; raw J/tok min at 1200 MHz
+                    1500 -> 2100 MHz: raw power +7.2 W, speed +0.3%, idle 44.2 -> 52.9 W, raw J/tok +3.1%, net J/tok -1.1%
+      Llama 3.2 3B  300 MHz:  91.4 W net at  28.5 tok/s; 1050 MHz: 138.7 W at 132.2 tok/s; 2100 MHz: 169.9 W at 152.2 tok/s; floor share 66%
+                    raw power 1350/1500/1800/2100 MHz: 217.8, 219.8, 222.8, 223.0 W; speed 151.4, 151.8, 152.1, 152.2 tok/s; raw J/tok min at 1050 MHz
+                    1500 -> 2100 MHz: raw power +3.2 W, speed +0.2%, idle 43.9 -> 53.1 W, raw J/tok +1.2%, net J/tok -3.6%
+  RTX at 300 MHz, raw power against memory traffic: Qwen2.5 0.5B 29 GB/s 111.4 W, Qwen2.5 1.5B 43 GB/s 122.0 W, Qwen2.5 3B 53 GB/s 126.1 W, Llama 3.2 1B 51 GB/s 125.5 W, Llama 3.2 3B 59 GB/s 127.8 W; slope 0.56 W per GB/s, r2 0.962
+  RTX power limit against the pinned clock with the nearest speed
+      Qwen2.5 0.5B  100 W: 205.0 tok/s, raw 123.5 W; nearest pin 750 MHz: 216.1 tok/s, raw 123.9 W
+      Qwen2.5 0.5B  150 W: 337.2 tok/s, raw 175.5 W; nearest pin 2100 MHz: 344.6 tok/s, raw 203.0 W
+      Qwen2.5 1.5B  100 W:  44.1 tok/s, raw 122.2 W; nearest pin 300 MHz:  43.2 tok/s, raw 122.0 W
+      Qwen2.5 1.5B  150 W: 196.4 tok/s, raw 171.1 W; nearest pin 1200 MHz: 194.3 tok/s, raw 170.0 W
+      Qwen2.5 3B    100 W:  27.4 tok/s, raw 126.5 W; nearest pin 300 MHz:  27.0 tok/s, raw 126.1 W
+      Qwen2.5 3B    150 W: 121.2 tok/s, raw 170.2 W; nearest pin 1050 MHz: 123.2 tok/s, raw 173.8 W
+      Llama 3.2 1B  100 W:  63.3 tok/s, raw 125.9 W; nearest pin 300 MHz:  62.2 tok/s, raw 125.5 W
+      Llama 3.2 1B  150 W: 271.4 tok/s, raw 170.4 W; nearest pin 1050 MHz: 261.5 tok/s, raw 166.5 W
+      Llama 3.2 3B  100 W:  28.9 tok/s, raw 127.2 W; nearest pin 300 MHz:  28.5 tok/s, raw 127.8 W
+      Llama 3.2 3B  150 W: 124.6 tok/s, raw 170.5 W; nearest pin 1050 MHz: 132.2 tok/s, raw 180.5 W
+
+== More users (concurrency.csv): speed per user (pool tok/s / users) and average power, relative to 1 user
+  Jetson Orin Nano Super  Qwen2.5 0.5B  per-user speed c1 1.00, c2 0.88, c4 0.52, c8 0.40, c16 0.31; power c1 13, c2 14, c4 11, c8 11, c16 9 W
+  Jetson Orin Nano Super  Qwen2.5 1.5B  per-user speed c1 1.00, c2 1.15, c4 0.96, c8 0.78, c16 0.50; power c1 15, c2 16, c4 15, c8 14, c16 13 W
+  Jetson Orin Nano Super  Qwen2.5 3B    per-user speed c1 1.00, c2 1.14, c4 0.99, c8 0.83, c16 0.56; power c1 17, c2 17, c4 16, c8 16, c16 15 W
+  Jetson Orin Nano Super  Llama 3.2 1B  per-user speed c1 1.00, c2 1.13, c4 0.96, c8 0.76, c16 0.49; power c1 16, c2 17, c4 16, c8 15, c16 14 W
+  Jetson Orin Nano Super  Llama 3.2 3B  per-user speed c1 1.00, c2 1.17, c4 1.01, c8 0.83, c16 0.55; power c1 17, c2 18, c4 17, c8 16, c16 16 W
+  Apple M4 Pro            Qwen2.5 0.5B  per-user speed c1 1.00, c2 0.88, c4 0.77, c8 0.60; power c1 43, c2 59, c4 57, c8 46 W
+  Apple M4 Pro            Qwen2.5 1.5B  per-user speed c1 1.00, c2 0.69, c4 0.60, c8 0.49; power c1 52, c2 47, c4 42, c8 39 W
+  Apple M4 Pro            Qwen2.5 3B    per-user speed c1 1.00, c2 0.71, c4 0.60, c8 0.50; power c1 40, c2 38, c4 34, c8 33 W
+  Apple M4 Pro            Llama 3.2 1B  per-user speed c1 1.00, c2 0.73, c4 0.62, c8 0.52; power c1 61, c2 54, c4 51, c8 39 W
+  Apple M4 Pro            Llama 3.2 3B  per-user speed c1 1.00, c2 0.72, c4 0.61, c8 0.50; power c1 41, c2 40, c4 37, c8 35 W
+  Quadro RTX 8000         Qwen2.5 0.5B  per-user speed c1 1.00, c2 0.74, c4 0.52, c8 0.33, c16 0.19, c32 0.10, c64 0.05, c128 0.02; power c1 204, c2 210, c4 215, c8 218, c16 201, c32 143, c64 145, c128 160 W
+  Quadro RTX 8000         Qwen2.5 1.5B  per-user speed c1 1.00, c2 0.78, c4 0.54, c8 0.34, c16 0.25, c32 0.13, c64 0.06, c128 0.03; power c1 214, c2 221, c4 225, c8 228, c16 219, c32 215, c64 192, c128 188 W
+  Quadro RTX 8000         Qwen2.5 3B    per-user speed c1 1.00, c2 0.80, c4 0.55, c8 0.34, c16 0.27, c32 0.16, c64 0.07, c128 0.03; power c1 217, c2 223, c4 225, c8 226, c16 218, c32 216, c64 203, c128 201 W
+  Quadro RTX 8000         Llama 3.2 1B  per-user speed c1 1.00, c2 0.79, c4 0.53, c8 0.32, c16 0.22, c32 0.12, c64 0.06, c128 0.02; power c1 219, c2 224, c4 228, c8 229, c16 218, c32 193, c64 164, c128 171 W
+  Quadro RTX 8000         Llama 3.2 3B  per-user speed c1 1.00, c2 0.82, c4 0.55, c8 0.33, c16 0.27, c32 0.15, c64 0.07, c128 0.03; power c1 223, c2 226, c4 226, c8 226, c16 221, c32 219, c64 212, c128 209 W
+
+== Open loop against the closed-loop rate (open_loop.csv); closed-loop rate = top offered / 1.1; in flight = achieved req/s x median latency (median, not mean, so approximate)
+  Llama 3.2 1B  Jetson Orin Nano Super  closed 0.953 req/s; sustained 0.476 (50%), next 0.715 (75%, 0/5, p90 TTFT 3760 ms); ceiling 97% of closed
+      in flight by offered rate (of 8 slots): 0.238: 2.7, 0.476: 5.6, 0.715: 7.9, 0.858: 11.0, 0.953: 18.1, 1.048: 34.3
+  Llama 3.2 1B  Apple M4 Pro            closed 2.898 req/s; sustained 1.449 (50%), next 2.174 (75%, 0/5, p90 TTFT 3048 ms); ceiling 86% of closed
+      in flight by offered rate (of 8 slots): 0.725: 2.3, 1.449: 5.7, 2.174: 10.3, 2.608: 17.3, 2.898: 34.9, 3.188: 55.7
+  Llama 3.2 1B  Quadro RTX 8000         closed 3.821 req/s; sustained 2.866 (75%), next 3.439 (90%, 0/5, p90 TTFT 2515 ms); ceiling 90% of closed
+      in flight by offered rate (of 32 slots): 0.955: 2.6, 1.911: 19.4, 2.866: 27.3, 3.439: 31.5, 3.821: 42.7, 4.203: 60.3
+  Qwen2.5 3B    Jetson Orin Nano Super  closed 0.562 req/s; sustained 0.141 (25%), next 0.281 (50%, 3/5, p90 TTFT 1989 ms); ceiling 98% of closed
+      in flight by offered rate (of 8 slots): 0.141: 2.5, 0.281: 4.6, 0.422: 6.7, 0.506: 10.6, 0.562: 15.9, 0.618: 34.8
+  Qwen2.5 3B    Apple M4 Pro            closed 1.476 req/s; sustained 0.738 (50%), next 1.107 (75%, 0/5, p90 TTFT 5081 ms); ceiling 88% of closed
+      in flight by offered rate (of 8 slots): 0.369: 1.8, 0.738: 4.6, 1.107: 8.0, 1.328: 19.5, 1.476: 40.7, 1.624: 61.9
+  Qwen2.5 3B    Quadro RTX 8000         closed 2.933 req/s; sustained 2.200 (75%), next 2.640 (90%, 0/5, p90 TTFT 2809 ms); ceiling 93% of closed
+      in flight by offered rate (of 32 slots): 0.733: 6.4, 1.466: 18.2, 2.2: 21.9, 2.64: 24.9, 2.933: 27.0, 3.226: 39.6
+
+== Machines compared at the default setting: net energy per GB of weights read (net J/tok / GB per token)
+  1 user(s) Jetson Orin Nano Super  Qwen2.5 0.5B 0.317, Qwen2.5 1.5B 0.339, Qwen2.5 3B 0.333, Llama 3.2 1B 0.338, Llama 3.2 3B 0.327 J/GB
+  1 user(s) Apple M4 Pro            Qwen2.5 0.5B 0.393, Qwen2.5 1.5B 0.330, Qwen2.5 3B 0.221, Llama 3.2 1B 0.348, Llama 3.2 3B 0.216 J/GB
+  1 user(s) Quadro RTX 8000         Qwen2.5 0.5B 1.227, Qwen2.5 1.5B 0.824, Qwen2.5 3B 0.643, Llama 3.2 1B 0.730, Llama 3.2 3B 0.609 J/GB
+  8 user(s) Jetson Orin Nano Super  Qwen2.5 0.5B 0.074, Qwen2.5 1.5B 0.051, Qwen2.5 3B 0.046, Llama 3.2 1B 0.050, Llama 3.2 3B 0.048 J/GB
+  8 user(s) Apple M4 Pro            Qwen2.5 0.5B 0.088, Qwen2.5 1.5B 0.061, Qwen2.5 3B 0.046, Llama 3.2 1B 0.054, Llama 3.2 3B 0.047 J/GB
+  8 user(s) Quadro RTX 8000         Qwen2.5 0.5B 0.505, Qwen2.5 1.5B 0.327, Qwen2.5 3B 0.249, Llama 3.2 1B 0.300, Llama 3.2 3B 0.230 J/GB
+  1 user Jetson Orin Nano Super  net power 10.1 to 13.3 W
+  1 user Apple M4 Pro            net power 38.5 to 59.8 W
+  1 user Quadro RTX 8000         net power 166.1 to 186.4 W
+  1 user, each machine at its own lowest-energy power setting (knob levels only, no pinned clocks):
+      Qwen2.5 0.5B  Jetson Orin Nano Super 15 W 0.0933, Apple M4 Pro Low Power 0.0628, Quadro RTX 8000 150 W 0.410
+      Qwen2.5 1.5B  Jetson Orin Nano Super 15 W 0.253, Apple M4 Pro Low Power 0.121, Quadro RTX 8000 150 W 0.684
+      Qwen2.5 3B    Jetson Orin Nano Super 15 W 0.494, Apple M4 Pro Low Power 0.178, Quadro RTX 8000 150 W 1.091
+      Llama 3.2 1B  Jetson Orin Nano Super 15 W 0.207, Apple M4 Pro Low Power 0.0918, Quadro RTX 8000 150 W 0.486
+      Llama 3.2 3B  Jetson Orin Nano Super 15 W 0.508, Apple M4 Pro Low Power 0.181, Quadro RTX 8000 150 W 1.075
+  1 user, Mac Automatic against Orin 25 W, net J/tok ratio: Qwen2.5 0.5B 1.11x, Qwen2.5 1.5B 0.70x, Qwen2.5 3B 0.55x, Llama 3.2 1B 0.57x, Llama 3.2 3B 0.53x
+
+== Model size: log-log slope of net J/tok and of decode time per token against bytes read per token, default setting
+  Jetson Orin Nano Super  net_jt     slope 1.02 (1 = proportional), r2 0.999
+  Jetson Orin Nano Super  ms_per_tok slope 0.86 (1 = proportional), r2 0.993
+  Apple M4 Pro            net_jt     slope 0.61 (1 = proportional), r2 0.964
+  Apple M4 Pro            ms_per_tok slope 0.70 (1 = proportional), r2 0.951
+  Quadro RTX 8000         net_jt     slope 0.61 (1 = proportional), r2 0.949
+  Quadro RTX 8000         ms_per_tok slope 0.56 (1 = proportional), r2 0.907
 

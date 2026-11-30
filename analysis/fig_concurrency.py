@@ -8,16 +8,16 @@ from matplotlib.lines import Line2D
 import common as cm
 
 MACHINES = [
-    ("rtx8000", [1, 2, 4, 8, 16, 32, 64, 128]),
     ("orin-nano", [1, 2, 4, 8, 16]),
     ("apple-m4", [1, 2, 4, 8]),
+    ("rtx8000", [1, 2, 4, 8, 16, 32, 64, 128]),
 ]
 SHORT = {"rtx8000": "the RTX 8000", "orin-nano": "the Orin Nano", "apple-m4": "the M4 Pro"}
-METRICS = ["net_jt", "raw_jt", "tps", "lat_p50", "lat_p90", "ttft_mean", "power_raw"]
+METRICS = ["net_jt", "raw_jt", "agg_tps", "lat_p50", "lat_p90", "ttft_mean", "power_raw"]
 FOCUS = ("qwen2.5-3b-instruct-q4_k_m", 8)
 
 ENERGY = ("net_jt", "Net energy (J / token)")
-TPS = ("tps", "Throughput (tokens / s)")
+TPS = ("agg_tps", "Throughput (tokens / s)")
 P50 = ("lat_p50", "Median latency (s)")
 P90 = ("lat_p90", "p90 latency (s)")
 TTFT = ("ttft_mean", "Mean TTFT (ms)")
@@ -118,7 +118,7 @@ def build(cols, name, size, ttl, sub, cap, focus_pos=None):
                 axes[r, k].set_title(ylabel.split(" (")[0], fontsize=10.5, pad=8)
         if focus_pos:
             mark_focus(axes[r, 0], machine, clients, focus_pos[machine])
-    fig.subplots_adjust(left=0.16, right=0.985, top=0.84, bottom=0.12, wspace=0.3, hspace=0.3)
+    fig.subplots_adjust(left=0.16, right=0.985, top=0.865, bottom=0.12, wspace=0.3, hspace=0.3)
     for r, (machine, _) in enumerate(MACHINES):
         box = axes[r, 0].get_position()
         fig.text(0.04, (box.y0 + box.y1) / 2, row_label(machine), rotation=90, ha="center",
@@ -134,15 +134,15 @@ write_csv()
 n4 = n4_text()
 base_cap = (
     f"n = 5 passes per point, except {n4} (one pass excluded: its idle calibration ran straight after the smoke test).\n"
-    "Error bars are 95% CI across passes (t distribution). 1 client is the one-at-a-time run; "
-    "its throughput is the mean per-request speed, for 2 or more clients it is the whole pool.\n"
+    "Error bars are 95% CI across passes (t distribution). 1 client is the one-at-a-time run.\n"
 )
 
 build(
     [ENERGY, TPS], "concurrency.png", (9.5, 10.5),
     "Energy and throughput against concurrent clients (llama.cpp, full IFEval)",
     "Energy per token: lower is better. Throughput: higher is better. Each panel has its own scale from zero.",
-    base_cap + "Clients are on a log2 axis. Ring: Qwen2.5 3B at 8 clients.",
+    base_cap + "Throughput is all tokens generated divided by the run's wall time. Clients are on a log2 axis. "
+    "Ring: Qwen2.5 3B at 8 clients.",
     focus_pos={"rtx8000": (0.62, 0.7), "orin-nano": (0.62, 0.7), "apple-m4": (0.6, 0.66)},
 )
 build(

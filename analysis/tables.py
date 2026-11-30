@@ -2,6 +2,8 @@
 usage: python3 analysis/tables.py   (writes figures/thesis/tables/*.tex and figures/thesis/numbers.txt)
 """
 import csv
+import math
+import statistics
 from collections import defaultdict
 from pathlib import Path
 
@@ -80,7 +82,7 @@ def knob_tables():
             idle = [f(d[(x, l)]["idle_w"]) for x in ORDER]
             say(f"  {l}: average power {min(pw):.1f} to {max(pw):.1f} W, idle baseline {min(idle):.2f} to {max(idle):.2f} W")
         rel = [100 * f(d[(x, l)]["net_jt_ci95"]) / f(d[(x, l)]["net_jt"]) for x in ORDER for l in lv]
-        say(f"  95% CI as % of the mean, net J/tok: median {sorted(rel)[len(rel) // 2]:.2f}%, max {max(rel):.2f}%")
+        say(f"  95% CI as % of the mean, net J/tok: median {statistics.median(rel):.2f}%, max {max(rel):.2f}%")
         say()
 
 
@@ -125,12 +127,12 @@ def conc_table():
             a, e, t = d[(m, mod, 1)], d[(m, mod, 8)], d[(m, mod, top)]
             best = min((c for mm, x, c in d if mm == m and x == mod), key=lambda c: f(d[(m, mod, c)]["net_jt"]))
             body.append(f"{MACH[m] if mod == ORDER[0] else ''} & {mod} & {j(a['net_jt'])} & {j(e['net_jt'])} & "
-                        f"{f(a['net_jt']) / f(e['net_jt']):.1f}$\\times$ & {f(e['tps']) / f(a['tps']):.1f}$\\times$ & "
+                        f"{f(a['net_jt']) / f(e['net_jt']):.1f}$\\times$ & {f(e['agg_tps']) / f(a['agg_tps']):.1f}$\\times$ & "
                         f"{f(e['lat_p50']) / f(a['lat_p50']):.2f}$\\times$ & {best} \\\\")
             say(f"  {MACH[m]:23} {mod:13} 1->8: J/tok {j(a['net_jt'])} -> {j(e['net_jt'])} ({f(a['net_jt']) / f(e['net_jt']):.2f}x lower), "
-                f"tok/s x{f(e['tps']) / f(a['tps']):.2f}, median latency x{f(e['lat_p50']) / f(a['lat_p50']):.2f}, "
+                f"tok/s x{f(e['agg_tps']) / f(a['agg_tps']):.2f}, median latency x{f(e['lat_p50']) / f(a['lat_p50']):.2f}, "
                 f"p90 x{f(e['lat_p90']) / f(a['lat_p90']):.2f}, TTFT {f(a['ttft_mean']):.0f} -> {f(e['ttft_mean']):.0f} ms; "
-                f"lowest J/tok at {best} clients ({j(d[(m, mod, best)]['net_jt'])}); at {top}: {j(t['net_jt'])} J/tok, {f(t['tps']):.0f} tok/s")
+                f"lowest J/tok at {best} clients ({j(d[(m, mod, best)]['net_jt'])}); at {top}: {j(t['net_jt'])} J/tok, {f(t['agg_tps']):.0f} tok/s")
         if mod == ORDER[-1] and m != "orin-nano":
             body.append("\\midrule")
     write_tab("concurrency.tex", "llrrrrrr",
@@ -140,7 +142,7 @@ def conc_table():
     for c in (1, 8):
         for m in ["rtx8000", "apple-m4"]:
             e = [f(d[(m, x, c)]["net_jt"]) / f(d[("orin-nano", x, c)]["net_jt"]) for x in ORDER]
-            s = [f(d[(m, x, c)]["tps"]) / f(d[("orin-nano", x, c)]["tps"]) for x in ORDER]
+            s = [f(d[(m, x, c)]["agg_tps"]) / f(d[("orin-nano", x, c)]["agg_tps"]) for x in ORDER]
             say(f"  {c} client(s) {MACH[m]:16} / Orin: J/tok {min(e):.2f}x to {max(e):.2f}x, tok/s {min(s):.2f}x to {max(s):.2f}x")
             for x, a, b in zip(ORDER, e, s):
                 say(f"      {x:13} J/tok {a:.2f}x  tok/s {b:.2f}x")
@@ -201,6 +203,171 @@ def normalised():
             f"tok/s {sum(x[2] for x in v) / n:5.1f}%  (J/tok range {min(x[1] for x in v):.1f} to {max(x[1] for x in v):.1f}%)")
     say()
 
+PEAK = {"orin-nano": 102, "apple-m4": 273, "rtx8000": 672}
+TOP = {"orin-nano": "MAXN SUPER", "apple-m4": "High Power", "rtx8000": "260 W"}
+DEF = {"orin-nano": "25 W", "apple-m4": "High Power", "rtx8000": "260 W"}
+
+
+def decode_block():
+    d = {(r["machine"], r["model"], r["level"]): r for r in rows("decode.csv")}
+    fit = {(r["machine"], r["level"]): r for r in rows("decode_fit.csv")}
+    gb = {r["model"]: int(r["read_bytes"]) / 1e9 for r in rows("model_bytes.csv")}
+    say("== Decode and memory traffic, one request at a time (decode.csv, decode_fit.csv, model_bytes.csv)")
+    say("  bytes read per token (GB): " + ", ".join(f"{x} {gb[k]:.3f}" for x, k in zip(ORDER, gb)))
+    kv = [f(r["kv_pct"]) for r in d.values()]
+    say(f"  KV cache share of bytes read: {min(kv):.1f} to {max(kv):.1f}%")
+    for m in MACH:
+        lv = DEF[m]
+        say(f"  {MACH[m]} at {lv}, peak {PEAK[m]} GB/s:")
+        for x in ORDER:
+            r = d[(m, x, lv)]
+            say(f"      {x:13} decode {f(r['dec_tps']):6.1f} tok/s ({f(r['ms_per_tok']):5.2f} ms/token), traffic {f(r['total_gbs']):5.1f} GB/s "
+                f"= {f(r['peak_pct']):4.1f} +- {f(r['peak_pct_ci95']):.1f}% of peak; speed over request time {f(r['agg_tps']):6.1f} tok/s")
+        ft = fit[(m, lv)]
+        say(f"      fit over the 5 models: {f(ft['fixed_ms_per_token']):.2f} ms per token fixed + bytes at {f(ft['fit_bandwidth_gbs']):.0f} GB/s "
+            f"({100 * f(ft['fit_bandwidth_gbs']) / PEAK[m]:.0f}% of peak), r2 {f(ft['r2']):.3f}, rms error {f(ft['rms_ms']):.3f} ms")
+        say(f"      with a per-layer term (3 numbers from 5 models, weak): {f(ft['fixed2_ms']):.2f} ms + bytes at {f(ft['bandwidth2_gbs']):.0f} GB/s "
+            f"({100 * f(ft['bandwidth2_gbs']) / PEAK[m]:.0f}% of peak) + {1000 * f(ft['ms_per_layer']):.0f} us per layer, rms error {f(ft['rms2_ms']):.3f} ms")
+    for m in ["orin-nano", "apple-m4", "rtx8000"]:
+        say(f"  fit by level, {MACH[m]}: " + "; ".join(f"{r['level']} {f(r['fixed_ms_per_token']):.2f} ms + {f(r['fit_bandwidth_gbs']):.0f} GB/s"
+                                                     for r in rows("decode_fit.csv") if r["machine"] == m))
+    for a, b in [("Llama 3.2 3B", "Qwen2.5 3B"), ("Llama 3.2 1B", "Qwen2.5 1.5B")]:
+        ka, kb = dict(zip(ORDER, gb))[a], dict(zip(ORDER, gb))[b]
+        say(f"  {a} / {b}: bytes per token {gb[ka] / gb[kb]:.3f}x; decode speed " + ", ".join(
+            f"{MACH[m]} {f(d[(m, a, DEF[m])]['dec_tps']) / f(d[(m, b, DEF[m])]['dec_tps']):.3f}x" for m in MACH))
+    say("  decode speed ratio between machines at the default setting, against the ratio of peak bandwidth:")
+    for a, b in [("apple-m4", "orin-nano"), ("rtx8000", "orin-nano"), ("rtx8000", "apple-m4")]:
+        rs = [f(d[(a, x, DEF[a])]["dec_tps"]) / f(d[(b, x, DEF[b])]["dec_tps"]) for x in ORDER]
+        say(f"      {MACH[a]} / {MACH[b]}: speed {min(rs):.2f}x to {max(rs):.2f}x, peak bandwidth {PEAK[a] / PEAK[b]:.2f}x")
+    say("  Orin: decode speed and GPU clock limit relative to MAXN SUPER")
+    for lv in ["15 W", "25 W"]:
+        cap = f(d[("orin-nano", ORDER[0], lv)]["gpu_clock_limit_mhz"]) / f(d[("orin-nano", ORDER[0], "MAXN SUPER")]["gpu_clock_limit_mhz"])
+        sp = [f(d[("orin-nano", x, lv)]["dec_tps"]) / f(d[("orin-nano", x, "MAXN SUPER")]["dec_tps"]) for x in ORDER]
+        say(f"      {lv}: GPU clock limit {100 * cap:.1f}%, decode speed {100 * min(sp):.1f} to {100 * max(sp):.1f}%")
+    say("  RTX pinned clock: decode speed relative to 2100 MHz, and traffic as % of peak")
+    for c in ["300 MHz", "600 MHz", "900 MHz", "1050 MHz", "1200 MHz", "1350 MHz", "1500 MHz", "1800 MHz"]:
+        sp = [f(d[("rtx8000", x, c)]["dec_tps"]) / f(d[("rtx8000", x, "2100 MHz")]["dec_tps"]) for x in ORDER]
+        pk = [f(d[("rtx8000", x, c)]["peak_pct"]) for x in ORDER]
+        say(f"      {c:9} clock {100 * int(c.split()[0]) / 2100:5.1f}%, speed {100 * min(sp):5.1f} to {100 * max(sp):5.1f}%, traffic {min(pk):4.1f} to {max(pk):4.1f}% of peak")
+    say()
+
+
+def split_block():
+    d = {(r["machine"], r["model"], r["level"]): r for r in rows("decode.csv")}
+    say("== Energy per token = power / speed (decode.csv). Speed is tokens over request time; net J/tok = net W / speed")
+    for m in MACH:
+        say(f"  {MACH[m]}")
+        for lv in LEVELS[m]:
+            pr = [f(d[(m, x, lv)]["power_raw"]) for x in ORDER]
+            pi = [f(d[(m, x, lv)]["idle_w"]) for x in ORDER]
+            sh = [100 * f(d[(m, x, lv)]["idle_jt"]) / f(d[(m, x, lv)]["raw_jt"]) for x in ORDER]
+            say(f"      {lv:10} raw {min(pr):5.1f} to {max(pr):5.1f} W, idle {min(pi):5.1f} to {max(pi):5.1f} W, "
+                f"idle share of raw J/tok {min(sh):4.1f} to {max(sh):4.1f}%")
+        for lv in LEVELS[m][:-1]:
+            np_ = [pct(d[(m, x, lv)]["power_net"], d[(m, x, TOP[m])]["power_net"]) for x in ORDER]
+            sp = [pct(d[(m, x, lv)]["agg_tps"], d[(m, x, TOP[m])]["agg_tps"]) for x in ORDER]
+            say(f"      {lv} against {TOP[m]}: net power {span(np_)}, speed {span(sp)}")
+    say("  RTX pinned clock, per model: net power and speed at 300 MHz and at the lowest-net clock; share of net J/tok "
+        "at the lowest-net clock that the 300 MHz net power accounts for")
+    clocks = [f"{c} MHz" for c in (300, 450, 600, 750, 900, 1050, 1200, 1350, 1500, 1800, 2100)]
+    for x in ORDER:
+        best = min(clocks, key=lambda c: f(d[("rtx8000", x, c)]["net_jt"]))
+        lo, b, hi = d[("rtx8000", x, "300 MHz")], d[("rtx8000", x, best)], d[("rtx8000", x, "2100 MHz")]
+        share = 100 * f(lo["power_net"]) / f(b["agg_tps"]) / f(b["net_jt"])
+        say(f"      {x:13} 300 MHz: {f(lo['power_net']):5.1f} W net at {f(lo['agg_tps']):5.1f} tok/s; {best}: {f(b['power_net']):5.1f} W at "
+            f"{f(b['agg_tps']):5.1f} tok/s; 2100 MHz: {f(hi['power_net']):5.1f} W at {f(hi['agg_tps']):5.1f} tok/s; floor share {share:.0f}%")
+        say(f"      {'':13} raw power 1350/1500/1800/2100 MHz: " + ", ".join(f"{f(d[('rtx8000', x, c)]['power_raw']):.1f}" for c in clocks[-4:])
+            + " W; speed " + ", ".join(f"{f(d[('rtx8000', x, c)]['agg_tps']):.1f}" for c in clocks[-4:]) + " tok/s; raw J/tok min at "
+            + min(clocks, key=lambda c: f(d[("rtx8000", x, c)]["raw_jt"])))
+        a, z = d[("rtx8000", x, "1500 MHz")], d[("rtx8000", x, "2100 MHz")]
+        say(f"      {'':13} 1500 -> 2100 MHz: raw power {f(z['power_raw']) - f(a['power_raw']):+.1f} W, speed {pct(z['agg_tps'], a['agg_tps']):+.1f}%, "
+            f"idle {f(a['idle_w']):.1f} -> {f(z['idle_w']):.1f} W, raw J/tok {pct(z['raw_jt'], a['raw_jt']):+.1f}%, net J/tok {pct(z['net_jt'], a['net_jt']):+.1f}%")
+    tr = [f(d[("rtx8000", x, "300 MHz")]["total_gbs"]) for x in ORDER]
+    pw = [f(d[("rtx8000", x, "300 MHz")]["power_raw"]) for x in ORDER]
+    mt, mp = sum(tr) / 5, sum(pw) / 5
+    b = sum((a - mt) * (c - mp) for a, c in zip(tr, pw)) / sum((a - mt) ** 2 for a in tr)
+    r2 = 1 - sum((c - (mp + b * (a - mt))) ** 2 for a, c in zip(tr, pw)) / sum((c - mp) ** 2 for c in pw)
+    say("  RTX at 300 MHz, raw power against memory traffic: " + ", ".join(f"{x} {a:.0f} GB/s {c:.1f} W" for x, a, c in zip(ORDER, tr, pw))
+        + f"; slope {b:.2f} W per GB/s, r2 {r2:.3f}")
+    say("  RTX power limit against the pinned clock with the nearest speed")
+    for x in ORDER:
+        for lv in ["100 W", "150 W"]:
+            r = d[("rtx8000", x, lv)]
+            near = min(clocks, key=lambda c: abs(f(d[("rtx8000", x, c)]["agg_tps"]) - f(r["agg_tps"])))
+            q = d[("rtx8000", x, near)]
+            say(f"      {x:13} {lv}: {f(r['agg_tps']):5.1f} tok/s, raw {f(r['power_raw']):5.1f} W; nearest pin {near}: {f(q['agg_tps']):5.1f} tok/s, "
+                f"raw {f(q['power_raw']):5.1f} W")
+    say()
+
+
+def users_block():
+    d = {(r["machine"], r["model"], int(r["clients"])): r for r in rows("concurrency.csv")}
+    say("== More users (concurrency.csv): speed per user (pool tok/s / users) and average power, relative to 1 user")
+    for m in ["orin-nano", "apple-m4", "rtx8000"]:
+        cs = sorted({c for mm, _, c in d if mm == m})
+        for x in ORDER:
+            one = d[(m, x, 1)]
+            say(f"  {MACH[m]:23} {x:13} per-user speed " + ", ".join(f"c{c} {f(d[(m, x, c)]['agg_tps']) / c / f(one['agg_tps']):.2f}" for c in cs)
+                + "; power " + ", ".join(f"c{c} {f(d[(m, x, c)]['power_raw']):.0f}" for c in cs) + " W")
+    say()
+
+
+def open_block():
+    d = rows("open_loop.csv")
+    say("== Open loop against the closed-loop rate (open_loop.csv); closed-loop rate = top offered / 1.1; "
+        "in flight = achieved req/s x median latency (median, not mean, so approximate)")
+    slots = {"orin-nano": 8, "apple-m4": 8, "rtx8000": 32}
+    for mod in ["Llama 3.2 1B", "Qwen2.5 3B"]:
+        for m in ["orin-nano", "apple-m4", "rtx8000"]:
+            rs = sorted((r for r in d if r["machine"] == m and r["model"] == mod), key=lambda r: f(r["offered"]))
+            closed = f(rs[-1]["offered"]) / 1.1
+            ok = [i for i, r in enumerate(rs) if r["passes_under_2s"] == r["passes"]]
+            i = ok[-1]
+            nxt = rs[i + 1]
+            ceil = max(rs, key=lambda r: f(r["reqs_mean"]))
+            infl = [f(r["reqs_mean"]) * f(r["lat_p50_s_mean"]) for r in rs]
+            say(f"  {mod:13} {MACH[m]:23} closed {closed:.3f} req/s; sustained {f(rs[i]['offered']):.3f} ({100 * f(rs[i]['offered']) / closed:.0f}%), "
+                f"next {f(nxt['offered']):.3f} ({100 * f(nxt['offered']) / closed:.0f}%, {nxt['passes_under_2s']}/5, p90 TTFT {f(nxt['ttft_p90_ms_mean']):.0f} ms); "
+                f"ceiling {100 * f(ceil['reqs_mean']) / closed:.0f}% of closed")
+            say(f"      in flight by offered rate (of {slots[m]} slots): " + ", ".join(f"{r['offered']}: {v:.1f}" for r, v in zip(rs, infl)))
+    say()
+
+
+def machines_block():
+    dd = {(r["machine"], r["model"], r["level"]): r for r in rows("decode.csv")}
+    cc = {(r["machine"], r["model"], int(r["clients"])): r for r in rows("concurrency.csv")}
+    gb = dict(zip(ORDER, (int(r["read_bytes"]) / 1e9 for r in rows("model_bytes.csv"))))
+    say("== Machines compared at the default setting: net energy per GB of weights read (net J/tok / GB per token)")
+    for c in (1, 8):
+        for m in ["orin-nano", "apple-m4", "rtx8000"]:
+            v = [f(cc[(m, x, c)]["net_jt"]) / gb[x] for x in ORDER]
+            say(f"  {c} user(s) {MACH[m]:23} " + ", ".join(f"{x} {a:.3f}" for x, a in zip(ORDER, v)) + " J/GB")
+    for m in ["orin-nano", "apple-m4", "rtx8000"]:
+        pn = [f(dd[(m, x, DEF[m])]["power_net"]) for x in ORDER]
+        say(f"  1 user {MACH[m]:23} net power {min(pn):.1f} to {max(pn):.1f} W")
+    say("  1 user, each machine at its own lowest-energy power setting (knob levels only, no pinned clocks):")
+    for x in ORDER:
+        best = {m: min(LEVELS[m], key=lambda lv: f(dd[(m, x, lv)]["net_jt"])) for m in MACH}
+        say(f"      {x:13} " + ", ".join(f"{MACH[m]} {best[m]} {j(dd[(m, x, best[m])]['net_jt'])}" for m in ["orin-nano", "apple-m4", "rtx8000"]))
+    say("  1 user, Mac Automatic against Orin 25 W, net J/tok ratio: " + ", ".join(
+        f"{x} {f(dd[('apple-m4', x, 'Automatic')]['net_jt']) / f(dd[('orin-nano', x, '25 W')]['net_jt']):.2f}x" for x in ORDER))
+    say()
+
+
+def size_block():
+    dd = {(r["machine"], r["model"], r["level"]): r for r in rows("decode.csv")}
+    gb = dict(zip(ORDER, (int(r["read_bytes"]) / 1e9 for r in rows("model_bytes.csv"))))
+    say("== Model size: log-log slope of net J/tok and of decode time per token against bytes read per token, default setting")
+    for m in ["orin-nano", "apple-m4", "rtx8000"]:
+        x = [math.log(gb[k]) for k in ORDER]
+        for key in ("net_jt", "ms_per_tok"):
+            y = [math.log(f(dd[(m, k, DEF[m])][key])) for k in ORDER]
+            mx, my = sum(x) / 5, sum(y) / 5
+            b = sum((a - mx) * (c - my) for a, c in zip(x, y)) / sum((a - mx) ** 2 for a in x)
+            r2 = 1 - sum((c - (my + b * (a - mx))) ** 2 for a, c in zip(x, y)) / sum((c - my) ** 2 for c in y)
+            say(f"  {MACH[m]:23} {key:10} slope {b:.2f} (1 = proportional), r2 {r2:.3f}")
+    say()
+
 
 knob_tables()
 clock_table()
@@ -208,5 +375,11 @@ conc_table()
 open_table()
 model_table()
 normalised()
+decode_block()
+split_block()
+users_block()
+open_block()
+machines_block()
+size_block()
 (OUT / "numbers.txt").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))
