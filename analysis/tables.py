@@ -186,7 +186,7 @@ def model_table():
             f"Llama 1B / Qwen 1.5B: J/tok {f(l1['net_jt']) / f(q1['net_jt']):.3f}, tok/s {f(l1['tps']) / f(q1['tps']):.3f}")
         say("      tok/s x file GB: " + ", ".join(f"{x} {f(d[(m, x)]['tps_x_gb']):.0f}" for x in ORDER))
     write_tab("models.tex", "lrrrrrr",
-              ["Machine & \\multicolumn{3}{c}{Net J/tok} & \\multicolumn{3}{c}{tok/s} \\\\",
+              ["Machine & \\multicolumn{3}{c}{Energy per token, net of idle (J/token)} & \\multicolumn{3}{c}{tok/s} \\\\",
                "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}",
                " & Qwen 3B & Llama 3B & Ratio & Qwen 3B & Llama 3B & Ratio \\\\"], body)
     say()

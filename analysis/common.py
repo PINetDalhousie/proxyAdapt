@@ -1,8 +1,4 @@
-"""Log reading and plot style shared by the thesis figure scripts.
-
-One pass = one log. pass_stats() turns a log into per-pass numbers, runs() finds the passes of a
-configuration, summ() gives mean, 95% CI (t, across passes), sd and n.
-"""
+"""Log reading and plot style shared by the thesis figure scripts."""
 import re
 import statistics
 from pathlib import Path

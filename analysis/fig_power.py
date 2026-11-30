@@ -63,14 +63,14 @@ for ax, machine in zip(axes, cm.MACHINES):
 
 idle = {m: [f(r, "idle_w") for r in rows if r["machine"] == m] for m in cm.MACHINES}
 handles = [Line2D([], [], label=label, **cm.line_style(key)) for key, label in cm.MODELS]
-handles.append(Line2D([], [], marker="*", ms=12, color=cm.INK, ls="none", label="lowest net energy per token"))
+handles.append(Line2D([], [], marker="*", ms=12, color=cm.INK, ls="none", label="lowest energy per token (net of idle)"))
 leg = fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.05, 0.895), ncol=6, fontsize=9, columnspacing=1.4)
 cm.title(fig, "Power against speed: energy per token is the slope of the line from the origin",
          "One request at a time, 541 IFEval prompts, mean of 5 passes; error bars are 95% CI across passes (both axes).")
 cm.caption(fig, "Net power = average power while answering minus the idle baseline ("
            + ", ".join(f"{cm.MACHINES[m]} {min(v):.1f} to {max(v):.1f} W" for m, v in idle.items())
-           + "). Speed = all tokens / all request time, so net J/token = net power / speed exactly.\n"
-           "Dotted grey lines are constant net energy per token. Points along each line follow the knob from its lowest to its highest setting. "
+           + "). Speed = all tokens / all request time, so energy per token (net of idle) = net power / speed exactly.\n"
+           "Dotted grey lines are constant energy per token (net of idle). Points along each line follow the knob from its lowest to its highest setting. "
            "n = 5 passes per point (4 for Llama 3.2 1B at 1050 MHz).")
 fig.subplots_adjust(left=0.05, right=0.99, top=0.74, bottom=0.17, wspace=0.22)
 cm.legend_clear(fig, leg, axes)

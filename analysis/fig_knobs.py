@@ -57,7 +57,7 @@ def knob_fig(machine, fname, head):
     write_rows(fname.replace(".png", ".csv"), ["machine", "model", "level", "passes"] + HEAD, stat_rows(machine, st, knobs))
     cols = shades(MACHINE_COLOR[machine], len(knobs))
     fig, axes = plt.subplots(3, 2, figsize=(12, 11.6))
-    panels = [("net_jt", "Net energy per token (J / token)", "Energy per token, lower is better"),
+    panels = [("net_jt", "Energy per token,\nnet of idle (J / token)", "Energy per token (net of idle), lower is better"),
               ("tps", "Speed per request (tokens / s)", "Speed, higher is better"),
               ("power_raw", "Average power drawn (W)", "Power drawn during inference"),
               ("ttft_p50", "Median time to first token (ms)", "Time to first token (median), lower is better"),
@@ -90,7 +90,7 @@ def knob_fig(machine, fname, head):
         ax.set_title(ttl, fontsize=10.5, color=INK, pad=6, loc="left")
     handles = [Patch(facecolor=c, label=kl) for (_, kl), c in zip(knobs, cols)]
     handles += [Patch(facecolor="none", edgecolor=INK, lw=1.4, label="lowest energy per token"),
-                Patch(facecolor="#BBBBBB", edgecolor="white", hatch="////", label="idle baseline (subtracted from net)")]
+                Patch(facecolor="#BBBBBB", edgecolor="white", hatch="////", label="idle baseline (subtracted)")]
     leg = fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.06, 0.952), ncol=len(handles),
                      fontsize=9, handlelength=1.6, columnspacing=1.4)
     title(fig, head, f"Bars are the mean of 5 passes over the 541 IFEval prompts, one request at a time; whiskers are 95% CI across passes.")
@@ -125,7 +125,7 @@ def clock_fig():
     fam = [("Qwen2.5", [k for k, _ in MODELS if not is_llama(k)]), ("Llama 3.2", [k for k, _ in MODELS if is_llama(k)])]
     fig, axes = plt.subplots(3, 2, figsize=(12, 11.2), sharey="row")
     for col, (fname, keys) in enumerate(fam):
-        for row, (m, ylab) in enumerate([("net_jt", "Net energy per token (J / token)"), ("tps", "Speed per request (tokens / s)"),
+        for row, (m, ylab) in enumerate([("net_jt", "Energy per token,\nnet of idle (J / token)"), ("tps", "Speed per request (tokens / s)"),
                                          ("ttft_p50", "Median time to first token (ms)")]):
             ax = axes[row, col]
             best = []
@@ -138,7 +138,7 @@ def clock_fig():
                     ax.plot([CLOCKS[i]], [y[i]], marker="*", ms=15, color=INK, ls="none", zorder=5)
                     best.append(f"{LABEL[key]}: {CLOCKS[i]} MHz, {y[i]:.3f} J / token")
             if m == "net_jt":
-                ax.text(0.97, 0.95, "Lowest net energy\n" + "\n".join(best), transform=ax.transAxes, ha="right", va="top",
+                ax.text(0.97, 0.95, "Lowest energy per token (net of idle)\n" + "\n".join(best), transform=ax.transAxes, ha="right", va="top",
                         fontsize=8.5, color=INK, linespacing=1.4)
             ax.set_xticks([300, 600, 900, 1200, 1500, 1800, 2100])
             ax.set_xlim(200, 2200)
@@ -153,11 +153,11 @@ def clock_fig():
     tops = [st[(k, c)]["ttft_p50"]["mean"] + nz(st[(k, c)]["ttft_p50"]["ci"]) for k, _ in MODELS for c in CLOCKS]
     headroom(axes[2, 0], tops, 1.12)
     handles = [Line2D([], [], label=LABEL[k], **line_style(k)) for k, _ in MODELS]
-    handles.append(Line2D([], [], marker="*", ms=12, color=INK, ls="none", label="lowest net energy"))
+    handles.append(Line2D([], [], marker="*", ms=12, color=INK, ls="none", label="lowest energy per token (net of idle)"))
     leg = fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.06, 0.952), ncol=6, fontsize=9, columnspacing=1.6)
     title(fig, "Quadro RTX 8000: energy per token, speed and time to first token against the pinned GPU clock",
           "Mean of 5 passes over the 541 IFEval prompts, one request at a time; error bars are 95% CI across passes.")
-    caption(fig, "Net energy is GPU + CPU package + DRAM minus an idle baseline measured at the same pinned clock (about 36 W at 300 MHz, 55 W at 2100 MHz).\n"
+    caption(fig, "Energy per token, net of idle: GPU + CPU package + DRAM energy minus an idle baseline measured at the same pinned clock (about 36 W at 300 MHz, 55 W at 2100 MHz).\n"
             "n = 5 passes per point, except 4 for Llama 3.2 1B at 1050 MHz (one pass dropped: its idle baseline read 50 W against 40 W, raw energy unchanged).")
     fig.subplots_adjust(left=0.075, right=0.99, top=0.895, bottom=0.08, wspace=0.08, hspace=0.3)
     legend_clear(fig, leg, axes.flat)
@@ -200,7 +200,7 @@ def normalised_fig(knob_stats):
                 arrow = dict(arrowstyle="-", color=MUTED, lw=0.7) if abs(dy) > 20 else None
                 ax.annotate(kl, (a, b), textcoords="offset points", xytext=(dx, dy), ha=ha, fontsize=8, color=INK, arrowprops=arrow)
     write_rows("normalised.csv", ["machine", "model", "level", "power_pct_of_top", "net_jt_pct_of_top", "tps_pct_of_top"], rows)
-    labs = [("net_jt", "Net energy per token (% of the top setting)", "Energy per token, lower is better"),
+    labs = [("net_jt", "Energy per token, net of idle\n(% of the top setting)", "Energy per token (net of idle), lower is better"),
             ("tps", "Speed (% of the top setting)", "Speed, higher is better")]
     for ax, (m, ylab, ttl) in zip(axes, labs):
         ax.axhline(100, color="#BBBBBB", lw=0.8, ls=":")
@@ -235,7 +235,7 @@ def size_fig():
             rows.append([MACHINES[machine], label, f"{sizes[key]:.3f}", s["net_jt"]["n"],
                          f"{s['net_jt']['mean']:.5g}", f"{s['net_jt']['ci']:.3g}", f"{s['tps']['mean']:.5g}", f"{s['tps']['ci']:.3g}",
                          f"{s['tps']['mean'] * sizes[key]:.1f}"])
-        for row, (m, ylab) in enumerate([("net_jt", "Net energy per token (J / token)"), ("tps", "Speed per request (tokens / s)")]):
+        for row, (m, ylab) in enumerate([("net_jt", "Energy per token,\nnet of idle (J / token)"), ("tps", "Speed per request (tokens / s)")]):
             ax = axes[row, col]
             tops = []
             for fam in (False, True):

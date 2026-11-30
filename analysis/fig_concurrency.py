@@ -1,4 +1,4 @@
-"""Energy, throughput and latency against the number of clients, for every model on every machine."""
+"""Energy, throughput and latency against the number of users, for every model on every machine."""
 import csv
 import textwrap
 
@@ -16,7 +16,7 @@ SHORT = {"rtx8000": "the RTX 8000", "orin-nano": "the Orin Nano", "apple-m4": "t
 METRICS = ["net_jt", "raw_jt", "agg_tps", "lat_p50", "lat_p90", "ttft_mean", "power_raw"]
 FOCUS = ("qwen2.5-3b-instruct-q4_k_m", 8)
 
-ENERGY = ("net_jt", "Net energy (J / token)")
+ENERGY = ("net_jt", "Energy per token,\nnet of idle (J / token)")
 TPS = ("agg_tps", "Throughput (tokens / s)")
 P50 = ("lat_p50", "Median latency (s)")
 P90 = ("lat_p90", "p90 latency (s)")
@@ -64,7 +64,7 @@ def n4_text():
             bad.setdefault((machine, key, n), []).append(c)
     parts = []
     for (machine, key, n), cs in bad.items():
-        parts.append(f"n = {n} for {cm.LABEL[key]} on {SHORT[machine]} at {short_list(cs)} clients")
+        parts.append(f"n = {n} for {cm.LABEL[key]} on {SHORT[machine]} at {short_list(cs)} users")
     return "; ".join(parts)
 
 
@@ -87,7 +87,7 @@ def draw(ax, machine, clients, metric, ylabel, last_row):
     ax.set_xlim(0.85, max(clients) * 1.18)
     cm.headroom(ax, tops)
     ax.grid(axis="x", color="#F0F0F0", linewidth=0.5)
-    cm.style(ax, "Concurrent clients" if last_row else None, ylabel)
+    cm.style(ax, "Concurrent users" if last_row else None, ylabel)
 
 
 def mark_focus(ax, machine, clients, pos):
@@ -96,7 +96,7 @@ def mark_focus(ax, machine, clients, pos):
     at = stats[(machine, key, c)]["net_jt"]["mean"]
     ax.plot([c], [at], "o", ms=13, mfc="none", mec=cm.INK, mew=1.3, zorder=5)
     ax.annotate(
-        f"{cm.LABEL[key]}, {c} clients:\n{at:.2f} J / token, {one / at:.1f}x lower than 1 client",
+        f"{cm.LABEL[key]}, {c} users:\n{at:.2f} J / token, {one / at:.1f}x lower than 1 user",
         xy=(c, at), xytext=pos, textcoords="axes fraction", fontsize=8.5, color=cm.INK,
         ha="center", va="center",
         arrowprops=dict(arrowstyle="-", color=cm.INK, lw=0.8, shrinkA=2, shrinkB=7),
@@ -115,7 +115,7 @@ def build(cols, name, size, ttl, sub, cap, focus_pos=None):
         for k, (metric, ylabel) in enumerate(cols):
             draw(axes[r, k], machine, clients, metric, ylabel, r == 2)
             if r == 0:
-                axes[r, k].set_title(ylabel.split(" (")[0], fontsize=10.5, pad=8)
+                axes[r, k].set_title(ylabel.split(" (")[0].replace("\n", " "), fontsize=10.5, pad=8)
         if focus_pos:
             mark_focus(axes[r, 0], machine, clients, focus_pos[machine])
     fig.subplots_adjust(left=0.16, right=0.985, top=0.865, bottom=0.12, wspace=0.3, hspace=0.3)
@@ -134,21 +134,21 @@ write_csv()
 n4 = n4_text()
 base_cap = (
     f"n = 5 passes per point, except {n4} (one pass excluded: its idle calibration ran straight after the smoke test).\n"
-    "Error bars are 95% CI across passes (t distribution). 1 client is the one-at-a-time run.\n"
+    "Error bars are 95% CI across passes (t distribution). 1 user is the one-at-a-time run.\n"
 )
 
 build(
     [ENERGY, TPS], "concurrency.png", (9.5, 10.5),
-    "Energy and throughput against concurrent clients (llama.cpp, full IFEval)",
+    "Energy and throughput against concurrent users (llama.cpp, full IFEval)",
     "Energy per token: lower is better. Throughput: higher is better. Each panel has its own scale from zero.",
-    base_cap + "Throughput is all tokens generated divided by the run's wall time. Clients are on a log2 axis. "
-    "Ring: Qwen2.5 3B at 8 clients.",
+    base_cap + "Throughput is all tokens generated divided by the run's wall time. Users are on a log2 axis. "
+    "Ring: Qwen2.5 3B at 8 users.",
     focus_pos={"rtx8000": (0.62, 0.7), "orin-nano": (0.62, 0.7), "apple-m4": (0.6, 0.66)},
 )
 build(
     [P50, P90, TTFT], "concurrency_latency.png", (13, 10.5),
-    "Latency against concurrent clients (llama.cpp, full IFEval)",
+    "Latency against concurrent users (llama.cpp, full IFEval)",
     "Lower is better in every panel. Latency is per request. Each panel has its own scale from zero.",
-    base_cap + "The Orin Llama 3.2 1B TTFT at 4 clients has one outlier pass (200 ms against 126 to 128 ms) "
+    base_cap + "The Orin Llama 3.2 1B TTFT at 4 users has one outlier pass (200 ms against 126 to 128 ms) "
     "that did not reproduce in two reruns.",
 )

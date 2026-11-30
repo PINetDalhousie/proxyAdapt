@@ -1,4 +1,4 @@
-"""Open-loop rate sweep: p90 TTFT, achieved rate and net J/token against offered rate.
+"""Open-loop rate sweep: p90 TTFT, achieved rate and energy per token against offered rate.
 
 usage: uv run --with matplotlib python analysis/fig_open_loop.py
 """
@@ -134,10 +134,10 @@ for row, key in enumerate(MODELS):
     ax_c.set_xlim(0, top_ach * 1.18)
     ax_c.xaxis.set_major_locator(MaxNLocator(nbins=5))
     common.headroom(ax_c, [top_net])
-    common.style(ax_c, "Achieved rate (req/s)", "Net energy per token (J / token)")
+    common.style(ax_c, "Achieved rate (req/s)", "Energy per token,\nnet of idle (J / token)")
 
     name = common.LABEL[key]
-    for ax, letter, what in zip(axes[row], "abc" if row == 0 else "def", ["p90 TTFT", "achieved rate", "net energy per token"]):
+    for ax, letter, what in zip(axes[row], "abc" if row == 0 else "def", ["p90 TTFT", "achieved rate", "energy per token (net of idle)"]):
         ax.set_title(f"({letter}) {name}: {what}", loc="left", fontsize=10.5)
 
 handles = [Line2D([], [], color=common.MACHINE_COLOR[m], marker="o", ms=5, lw=1.6, label=n)
