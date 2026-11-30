@@ -7,6 +7,8 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 from matplotlib.ticker import MaxNLocator
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,11 +34,11 @@ MODELS = [
 ]
 LABEL = dict(MODELS)
 COLOR = {
-    "qwen2.5-0.5b-instruct-q4_k_m": "#56B4E9",
-    "qwen2.5-1.5b-instruct-q4_k_m": "#0072B2",
-    "qwen2.5-3b-instruct-q4_k_m": "#009E73",
-    "Llama-3.2-1B-Instruct-Q4_K_M": "#E69F00",
-    "Llama-3.2-3B-Instruct-Q4_K_M": "#D55E00",
+    "qwen2.5-0.5b-instruct-q4_k_m": "#6BAED6",
+    "qwen2.5-1.5b-instruct-q4_k_m": "#2171B5",
+    "qwen2.5-3b-instruct-q4_k_m": "#08306B",
+    "Llama-3.2-1B-Instruct-Q4_K_M": "#F16913",
+    "Llama-3.2-3B-Instruct-Q4_K_M": "#8C2D04",
 }
 
 
@@ -46,8 +48,8 @@ def is_llama(key):
 
 def line_style(key):
     if is_llama(key):
-        return dict(color=COLOR[key], marker="s", ls="--", ms=5, lw=1.7)
-    return dict(color=COLOR[key], marker="o", ls="-", ms=5, lw=1.8)
+        return dict(color=COLOR[key], marker="s", ls="--", ms=3.8, lw=1.2)
+    return dict(color=COLOR[key], marker="o", ls="-", ms=4.5, lw=1.2)
 
 
 MACHINES = {
@@ -80,8 +82,13 @@ MUTED = "#8A8A8A"
 plt.rcParams.update({
     "font.family": "sans-serif",
     "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
-    "font.size": 10,
-    "axes.labelweight": "bold",
+    "font.size": 9,
+    "axes.labelsize": 9,
+    "axes.titlesize": 9,
+    "legend.fontsize": 8.5,
+    "xtick.labelsize": 9,
+    "ytick.labelsize": 9,
+    "axes.labelweight": "normal",
     "axes.titleweight": "bold",
     "axes.spines.top": False,
     "axes.spines.right": False,
@@ -179,23 +186,12 @@ def style(ax, xlabel=None, ylabel=None, nbins=5):
     if ylabel:
         ax.set_ylabel(ylabel)
     ax.yaxis.set_major_locator(MaxNLocator(nbins=nbins, min_n_ticks=4))
-    ax.tick_params(length=3, labelsize=9)
+    ax.tick_params(length=2.5, labelsize=9)
 
 
 def headroom(ax, tops, frac=1.18):
     top = max([t for t in tops if t == t] or [1])
     ax.set_ylim(0, top * frac)
-
-
-def title(fig, text, sub=None):
-    h = fig.get_figheight()
-    fig.suptitle(text, x=0.01, ha="left", fontsize=12.5, fontweight="bold", y=1 - 0.08 / h)
-    if sub:
-        fig.text(0.01, 1 - 0.36 / h, sub, fontsize=9.5, color="#555555")
-
-
-def caption(fig, text):
-    fig.text(0.01, 0.01, text, ha="left", va="bottom", fontsize=8.5, color="#555555")
 
 
 def legend_clear(fig, leg, axes):
@@ -207,5 +203,64 @@ def legend_clear(fig, leg, axes):
 
 
 def save(fig, name):
-    fig.savefig(OUT / name, dpi=200)
+    fig.savefig(OUT / name, dpi=300)
     plt.close(fig)
+
+
+FIG_W = 6.0
+RING_MS = 8
+
+
+def model_handles(extra=()):
+    qwen = [Line2D([], [], label=LABEL[k], **line_style(k)) for k, _ in MODELS if not is_llama(k)]
+    llama = [Line2D([], [], label=LABEL[k], **line_style(k)) for k, _ in MODELS if is_llama(k)]
+    gap = Line2D([], [], color="none", label=" ")
+    return qwen + [gap] + llama + list(extra)
+
+
+def bar_handles():
+    qwen = [Patch(facecolor=COLOR[k], label=LABEL[k]) for k, _ in MODELS if not is_llama(k)]
+    llama = [Patch(facecolor=COLOR[k], label=LABEL[k]) for k, _ in MODELS if is_llama(k)]
+    return qwen + [Patch(facecolor="none", label=" ")] + llama
+
+
+def shared_legend(fig, handles, ncol, y=0.995):
+    return fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, y), ncol=ncol,
+                      handlelength=1.3, columnspacing=0.9, handletextpad=0.4, borderaxespad=0)
+
+
+def panel_title(ax, letter, text):
+    ax.set_title(f"({letter}) {text}", loc="left", fontsize=9, fontweight="bold", pad=4)
+
+
+def ci_band(ax, x, y, e, color):
+    lo = [a - b for a, b in zip(y, e)]
+    hi = [a + b for a, b in zip(y, e)]
+    ax.fill_between(x, lo, hi, color=color, alpha=0.18, lw=0, zorder=1)
+
+
+def ring(ax, x, y):
+    ax.plot([x], [y], marker="o", ms=RING_MS, mfc="none", mec="black", mew=1.1, ls="none", zorder=6, clip_on=False)
+
+
+def callout(ax, xy, text, at, ha="left", va="top", below=False, relpos=None):
+    anchor = relpos or (0.0 if ha == "left" else 1.0 if ha == "right" else 0.5, 1.0 if below else 0.0)
+    ax.annotate(text, xy=xy, xytext=at, textcoords="axes fraction", fontsize=8.5, color=INK, ha=ha, va=va, linespacing=1.15,
+                arrowprops=dict(arrowstyle="-", color=INK, lw=0.7, shrinkA=1, shrinkB=5, relpos=anchor), zorder=7)
+
+
+def finish(fig, axes, leg, name, **margins):
+    fig.subplots_adjust(**margins)
+    legend_clear(fig, leg, list(axes))
+    save(fig, name)
+
+
+SIZE_LABELS = ["0.5", "1.5", "3", "1", "3"]
+
+
+def family_labels(ax, xs):
+    ax.set_xticks(xs)
+    ax.set_xticklabels(SIZE_LABELS)
+    tr = ax.get_xaxis_transform()
+    for part, name in ((xs[:3], "Qwen2.5"), (xs[3:], "Llama 3.2")):
+        ax.text(sum(part) / len(part), -0.15, name, transform=tr, ha="center", va="top", fontsize=9)

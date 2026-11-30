@@ -37,6 +37,10 @@ def j(x):
     return f"{x:.3f}" if x >= 0.1 else f"{x:.4f}"
 
 
+def g3(x):
+    return f"{x:.0f}" if x >= 100 else f"{x:.3g}"
+
+
 def pct(a, b):
     return 100 * (f(a) / f(b) - 1)
 
@@ -96,8 +100,10 @@ def clock_table():
         best = min(cl, key=lambda c: f(d[(mod, c)]["net_jt"]))
         braw = min(cl, key=lambda c: f(d[(mod, c)]["raw_jt"]))
         b, top, low = d[(mod, best)], d[(mod, 2100)], d[(mod, 300)]
+        mid = d[(mod, 900)]
         body.append(f"{mod} & {best} & {j(b['net_jt'])} & {j(top['net_jt'])} & {j(low['net_jt'])} & "
-                    f"{pct(b['net_jt'], top['net_jt']):+.1f}\\% & {pct(b['tps'], top['tps']):+.1f}\\% & {braw} \\\\")
+                    f"{pct(b['net_jt'], top['net_jt']):+.1f}\\% & {pct(b['tps'], top['tps']):+.1f}\\% & {braw} & "
+                    f"{g3(f(low['ttft_p50']))} & {g3(f(mid['ttft_p50']))} & {g3(f(b['ttft_p50']))} & {g3(f(top['ttft_p50']))} \\\\")
         say(f"  {mod:13} lowest net at {best} MHz {j(b['net_jt'])} J/tok ({pct(b['net_jt'], top['net_jt']):+.1f}% vs 2100, "
             f"{pct(b['net_jt'], low['net_jt']):+.1f}% vs 300); tok/s {f(b['tps']):.1f} vs {f(top['tps']):.1f} at 2100 "
             f"({pct(b['tps'], top['tps']):+.1f}%); lowest raw at {braw} MHz; 300 MHz is {f(low['net_jt']) / f(b['net_jt']):.2f}x the lowest")
@@ -108,8 +114,10 @@ def clock_table():
         c150 = cap[(mod, "150 W")]
         near = min(cl, key=lambda c: abs(f(d[(mod, c)]["tps"]) - f(c150["tps"])))
         say(f"      150 W cap: {f(c150['tps']):.1f} tok/s, nearest pinned clock by speed {near} MHz ({f(d[(mod, near)]['tps']):.1f} tok/s)")
-    write_tab("rtx_clock.tex", "lrrrrrrr",
-              ["Model & Lowest (MHz) & J/tok there & J/tok 2100 & J/tok 300 & Energy vs 2100 & Speed vs 2100 & Lowest raw (MHz) \\\\"], body)
+    write_tab("rtx_clock.tex", "lrrrrrrrrrrr",
+              [" & & & & & & & & \\multicolumn{4}{c}{Median TTFT (ms) at} \\\\", "\\cmidrule(lr){9-12}",
+               "Model & Lowest (MHz) & J/tok there & J/tok 2100 & J/tok 300 & Energy vs 2100 & Speed vs 2100 & Lowest raw (MHz) "
+               "& 300 MHz & 900 MHz & Lowest & 2100 MHz \\\\"], body)
     idle = defaultdict(list)
     for (mod, c), r in d.items():
         idle[c].append(f(r["idle_w"]))
@@ -126,17 +134,19 @@ def conc_table():
         for mod in ORDER:
             a, e, t = d[(m, mod, 1)], d[(m, mod, 8)], d[(m, mod, top)]
             best = min((c for mm, x, c in d if mm == m and x == mod), key=lambda c: f(d[(m, mod, c)]["net_jt"]))
+            trio = lambda k: " / ".join(g3(f(r[k])) for r in (a, e, t))
             body.append(f"{MACH[m] if mod == ORDER[0] else ''} & {mod} & {j(a['net_jt'])} & {j(e['net_jt'])} & "
                         f"{f(a['net_jt']) / f(e['net_jt']):.1f}$\\times$ & {f(e['agg_tps']) / f(a['agg_tps']):.1f}$\\times$ & "
-                        f"{f(e['lat_p50']) / f(a['lat_p50']):.2f}$\\times$ & {best} \\\\")
+                        f"{f(e['lat_p50']) / f(a['lat_p50']):.2f}$\\times$ & {best} & {top} & {trio('lat_p90')} & {trio('ttft_mean')} \\\\")
             say(f"  {MACH[m]:23} {mod:13} 1->8: J/tok {j(a['net_jt'])} -> {j(e['net_jt'])} ({f(a['net_jt']) / f(e['net_jt']):.2f}x lower), "
                 f"tok/s x{f(e['agg_tps']) / f(a['agg_tps']):.2f}, median latency x{f(e['lat_p50']) / f(a['lat_p50']):.2f}, "
                 f"p90 x{f(e['lat_p90']) / f(a['lat_p90']):.2f}, TTFT {f(a['ttft_mean']):.0f} -> {f(e['ttft_mean']):.0f} ms; "
                 f"lowest J/tok at {best} clients ({j(d[(m, mod, best)]['net_jt'])}); at {top}: {j(t['net_jt'])} J/tok, {f(t['agg_tps']):.0f} tok/s")
         if mod == ORDER[-1] and m != "orin-nano":
             body.append("\\midrule")
-    write_tab("concurrency.tex", "llrrrrrr",
-              ["Machine & Model & J/tok, 1 & J/tok, 8 & Energy drop & Throughput gain & Median latency & Lowest J/tok at \\\\"], body)
+    write_tab("concurrency.tex", "llrrrrrrrrr",
+              ["Machine & Model & J/tok, 1 & J/tok, 8 & Energy drop & Throughput gain & Median latency & Lowest J/tok at & Top users "
+               "& p90 latency (s), 1 / 8 / top & Mean TTFT (ms), 1 / 8 / top \\\\"], body)
     say()
     say("== Cross machine at the default knob (ratio to the Orin)")
     for c in (1, 8):
@@ -161,15 +171,15 @@ def open_table():
             ceil = max(rs, key=lambda r: f(r["reqs_mean"]))
             part = [r for r in rs if 0 < int(r["passes_under_2s"]) < int(r["passes"])]
             note = f" ({part[0]['offered']} req/s passes {part[0]['passes_under_2s']}/{part[0]['passes']})" if part else ""
-            body.append(f"{mod if m == 'orin-nano' else ''} & {MACH[m]} & {f(s['offered']):.3f} & {f(s['ttft_p90_ms_mean']):.0f} & "
+            body.append(f"{mod if m == 'orin-nano' else ''} & {MACH[m]} & {f(s['offered']):.3f} & {f(s['reqs_mean']):.3f} & {f(s['ttft_p90_ms_mean']):.0f} & "
                         f"{f(s['lat_p50_s_mean']):.1f} & {j(s['net_jt_mean'])} & {f(ceil['reqs_mean']):.3f} $\\pm$ {f(ceil['reqs_ci95']):.3f} \\\\")
             say(f"  {mod:13} {MACH[m]:23} sustained {f(s['offered']):.3f} req/s (achieved {f(s['reqs_mean']):.3f}, p90 TTFT "
                 f"{f(s['ttft_p90_ms_mean']):.0f} +- {f(s['ttft_p90_ms_ci95']):.0f} ms, p50 latency {f(s['lat_p50_s_mean']):.1f} s, "
                 f"net J/tok {j(s['net_jt_mean'])}); ceiling {f(ceil['reqs_mean']):.3f} +- {f(ceil['reqs_ci95']):.3f} at offered {ceil['offered']}{note}")
         if mod == "Llama 3.2 1B":
             body.append("\\midrule")
-    write_tab("open_loop.tex", "llrrrrr",
-              ["Model & Machine & Sustained (req/s) & p90 TTFT (ms) & Median latency (s) & J/tok & Ceiling (req/s) \\\\"], body)
+    write_tab("open_loop.tex", "llrrrrrr",
+              ["Model & Machine & Sustained (req/s) & Achieved (req/s) & p90 TTFT (ms) & Median latency (s) & J/tok & Ceiling (req/s) \\\\"], body)
     say()
 
 
@@ -393,6 +403,53 @@ def cap16_block():
     say()
 
 
+def knob_latency_table():
+    cols = [("ttft_p50", "Median time to first token (ms)"), ("lat_p50", "Median request latency (s)"), ("lat_p90", "p90 request latency (s)")]
+    body = []
+    for q, (key, title) in enumerate(cols):
+        if q:
+            body.append("\\midrule")
+        body.append(f"\\multicolumn{{7}}{{l}}{{\\textit{{{title}}}}} \\\\")
+        for m, fname in [("orin-nano", "knob_orin.csv"), ("apple-m4", "knob_mac.csv"), ("rtx8000", "knob_rtx_cap.csv")]:
+            d = {(r["model"], r["level"]): r for r in rows(fname)}
+            for i, l in enumerate(LEVELS[m]):
+                body.append(f"{MACH[m] if i == 0 else ''} & {l} & " + " & ".join(g3(f(d[(x, l)][key])) for x in ORDER) + " \\\\")
+    write_tab("knob_latency.tex", "llrrrrr", ["Machine & Setting & " + " & ".join(ORDER) + " \\\\"], body)
+
+
+def cap_pin_table():
+    d = {(r["machine"], r["model"], r["level"]): r for r in rows("decode.csv")}
+    clocks = [f"{c} MHz" for c in (300, 450, 600, 750, 900, 1050, 1200, 1350, 1500, 1800, 2100)]
+    body = []
+    for x in ORDER:
+        r = d[("rtx8000", x, "100 W")]
+        near = min(clocks, key=lambda c: abs(f(d[("rtx8000", x, c)]["agg_tps"]) - f(r["agg_tps"])))
+        q = d[("rtx8000", x, near)]
+        body.append(f"{x} & {f(r['agg_tps']):.1f} & {f(r['power_raw']):.1f} & {near.split()[0]} & {f(q['agg_tps']):.1f} & {f(q['power_raw']):.1f} \\\\")
+    write_tab("rtx_cap_pin.tex", "lrrrrr",
+              [" & \\multicolumn{2}{c}{100 W limit} & \\multicolumn{3}{c}{Pinned clock with the nearest speed} \\\\",
+               "\\cmidrule(lr){2-3}\\cmidrule(lr){4-6}",
+               "Model & Speed (tok/s) & Power (W) & Clock (MHz) & Speed (tok/s) & Power (W) \\\\"], body)
+
+
+def mac_block():
+    d = rows("mac_auto_time.csv")
+    say("== Mac power over time into a pass (mac_auto_time.csv): mean of the 5 models in windows of 0-1, 1-2.5, 2.5-5, 5-10 min")
+    for mode in ("High Power", "Automatic"):
+        r = [x for x in d if x["mode"] == mode]
+        say(f"  {mode:10} power " + ", ".join(f"{f(x['power_w']):.1f} +- {f(x['power_w_ci95']):.1f}" for x in r)
+            + " W; speed " + ", ".join(f"{f(x['tps']):.1f} +- {f(x['tps_ci95']):.1f}" for x in r) + " tok/s")
+    say()
+
+
+def idle_block():
+    d = rows("idle_power.csv")
+    say("== Idle baseline over the calibrations (idle_power.csv): mean, lowest and highest")
+    for r in d:
+        say(f"  {r['group']:16} {r['level']:30} {f(r['mean_w']):6.2f} W  (min {f(r['min_w']):.2f}, max {f(r['max_w']):.2f}, n {r['calibrations']})")
+    say()
+
+
 knob_tables()
 clock_table()
 conc_table()
@@ -406,5 +463,9 @@ open_block()
 machines_block()
 size_block()
 cap16_block()
+mac_block()
+idle_block()
+knob_latency_table()
+cap_pin_table()
 (OUT / "numbers.txt").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))

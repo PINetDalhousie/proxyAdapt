@@ -9,7 +9,6 @@ import csv
 import re
 
 import numpy as np
-from matplotlib.lines import Line2D
 
 import common as cm
 
@@ -80,77 +79,31 @@ def fit(st, machine, kl):
     return a, 1000 / b, r2, a2, 1000 / b2, c2, rms[0], rms[1]
 
 
+SLOTS = [0, 1, 2, 3.4, 4.4]
+
+
 def figure(st):
-    fig, axes = cm.plt.subplots(1, 3, figsize=(14, 5.6))
-    a, b, c = axes
-    for machine in cm.MACHINES:
+    fig, axes = cm.plt.subplots(1, 3, figsize=(cm.FIG_W, 2.8))
+    for ax, machine, letter in zip(axes, cm.MACHINES, "abc"):
         kl = dict(cm.KNOBS[machine])[cm.DEFAULT_KNOB[machine]]
-        col = cm.MACHINE_COLOR[machine]
-        for fam in (False, True):
-            keys = sorted((k for k, _ in cm.MODELS if cm.is_llama(k) == fam), key=GB.get)
-            y = [st[(machine, k, kl)]["peak_pct"]["mean"] for k in keys]
-            e = [cm.nz(st[(machine, k, kl)]["peak_pct"]["ci"]) for k in keys]
-            a.errorbar([GB[k] for k in keys], y, yerr=e, color=col, ls="--" if fam else "-",
-                       marker="s" if fam else "o", ms=5, lw=1.7, capsize=2)
-    a.axhline(100, color=cm.INK, ls=":", lw=1)
-    a.set_ylim(0, 110)
-    a.set_xlim(0, 2.2)
-    cm.style(a, "Weights read per token (GB)", "Memory traffic (% of peak bandwidth)")
-    a.set_title("(a) Traffic against peak, default setting", loc="left", fontsize=10.5)
-
-    nudge = {"Qwen2.5 3B": 10, "Llama 3.2 1B": -8}
-    for key, _ in cm.MODELS:
-        y = [st[("rtx8000", key, f"{cl} MHz")]["total_gbs"]["mean"] for cl in cm.CLOCKS]
-        e = [cm.nz(st[("rtx8000", key, f"{cl} MHz")]["total_gbs"]["ci"]) for cl in cm.CLOCKS]
-        llama = cm.is_llama(key)
-        b.errorbar(cm.CLOCKS, y, yerr=e, capsize=2, color=cm.MACHINE_COLOR["rtx8000"], ls="--" if llama else "-",
-                   marker="s" if llama else "o", ms=4, lw=1.5)
-        b.text(2160, y[-1] + nudge.get(cm.LABEL[key], 0), cm.LABEL[key], va="center", fontsize=8.5, color=cm.INK)
-    b.axhline(PEAK["rtx8000"], color=cm.INK, ls=":", lw=1)
-    b.text(2100, PEAK["rtx8000"] * 0.97, "peak 672 GB/s", ha="right", va="top", fontsize=8.5, color=cm.INK)
-    b.set_ylim(0, PEAK["rtx8000"] * 1.1)
-    b.set_xlim(200, 2750)
-    b.set_xticks([300, 600, 900, 1200, 1500, 1800, 2100])
-    cm.style(b, "Pinned GPU clock (MHz)", "Memory traffic (GB / s)")
-    b.set_title("(b) Quadro RTX 8000: traffic against clock", loc="left", fontsize=10.5)
-
-    c.plot([0, 105], [0, 105], color="#BBBBBB", lw=1.2, zorder=1)
-    for machine in ("orin-nano", "rtx8000"):
-        lv = [(k, kl) for k, kl in levels(machine) if machine == "orin-nano" or pinned(k)]
-        caps = [gpu_cap(machine, k) for k, _ in lv]
-        x = [100 * v / max(caps) for v in caps]
-        col = cm.MACHINE_COLOR[machine]
-        ys = []
-        for key, _ in cm.MODELS:
-            top = st[(machine, key, lv[int(np.argmax(caps))][1])]["dec_tps"]["mean"]
-            y = [100 * st[(machine, key, kl)]["dec_tps"]["mean"] / top for _, kl in lv]
-            ys.append(y)
-            c.plot(x, y, color=col, lw=0.9, alpha=0.35, ls="--" if cm.is_llama(key) else "-")
-        c.plot(x, np.mean(ys, axis=0), color=col, lw=2.2, marker="o", ms=5)
-    c.set_xlim(0, 105)
-    c.set_ylim(0, 110)
-    cm.style(c, "GPU clock limit (% of the highest setting)", "Decode speed (% of the highest setting)")
-    c.set_title("(c) Decode speed against GPU clock", loc="left", fontsize=10.5)
-    for ax in axes:
-        ax.grid(axis="x", color="#F0F0F0", linewidth=0.5)
-
-    handles = [Line2D([], [], color=cm.MACHINE_COLOR[m], lw=2, label=n) for m, n in cm.MACHINES.items()]
-    handles += [Line2D([], [], color=cm.MUTED, marker="o", ls="-", label="Qwen2.5"),
-                Line2D([], [], color=cm.MUTED, marker="s", ls="--", label="Llama 3.2"),
-                Line2D([], [], color=cm.INK, ls=":", lw=1, label="peak bandwidth"),
-                Line2D([], [], color="#BBBBBB", lw=1.2, label="speed in proportion to clock")]
-    leg = fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.05, 0.9), ncol=7, fontsize=9, columnspacing=1.4)
-    cm.title(fig, "Single-user decode does not reach memory bandwidth on any machine",
-             "One request at a time, 541 IFEval prompts, mean of 5 passes; error bars are 95% CI across passes.")
-    kv = max(v["kv_pct"]["mean"] for v in st.values())
-    caps = ", ".join(f"{gpu_cap('orin-nano', k):.0f}" for k, _ in cm.KNOBS["orin-nano"])
-    cm.caption(fig, "Traffic = decode speed (tokens after the first, over wall time minus TTFT) x bytes read per token (GGUF weights, plus the f16 KV cache, "
-               f"at most {kv:.1f}% of the bytes).\nPeak: " + ", ".join(f"{v:.0f}" for v in PEAK.values()) + " GB/s (vendor specs). "
-               f"(c) Orin points are the 15 W, 25 W and MAXN SUPER modes (GPU limit {caps} MHz); RTX points are the pinned clocks;\n"
-               "bold lines are the mean of the 5 models, thin lines single models. n = 5 passes per point (4 for Llama 3.2 1B at 1050 MHz).")
-    fig.subplots_adjust(left=0.06, right=0.99, top=0.78, bottom=0.22, wspace=0.27)
-    cm.legend_clear(fig, leg, axes)
-    cm.save(fig, "bandwidth.png")
+        for x, (key, _) in zip(SLOTS, cm.MODELS):
+            s = st[(machine, key, kl)]["peak_pct"]
+            e = cm.nz(s["ci"])
+            ax.bar([x], [s["mean"]], 0.8, yerr=[e], color=cm.COLOR[key], capsize=1.5,
+                   error_kw={"elinewidth": 0.6, "ecolor": cm.INK, "capthick": 0.6})
+            ax.text(x, s["mean"] + e + 2, f"{s['mean']:.0f}", ha="center", va="bottom", fontsize=8.5, color=cm.INK)
+        ax.axhline(100, color=cm.INK, ls="--", lw=0.9)
+        ax.text(5.1, 102, f"peak {PEAK[machine]:.0f} GB/s", ha="right", va="bottom", fontsize=8.5, color=cm.INK)
+        ax.set_ylim(0, 118)
+        ax.set_yticks([0, 25, 50, 75, 100])
+        ax.set_xlim(-0.7, 5.1)
+        ax.grid(axis="x", visible=False)
+        cm.style(ax, None, "Memory traffic (% of peak)" if letter == "a" else None)
+        ax.set_yticks([0, 25, 50, 75, 100])
+        cm.family_labels(ax, SLOTS)
+        cm.panel_title(ax, letter, cm.MACHINES[machine])
+    leg = cm.shared_legend(fig, cm.bar_handles(), 6)
+    cm.finish(fig, axes, leg, "bandwidth.png", left=0.115, right=0.99, top=0.83, bottom=0.2, wspace=0.28)
 
 
 st = {}

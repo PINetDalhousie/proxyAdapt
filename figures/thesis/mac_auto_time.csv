@@ -1,0 +1,9 @@
+mode,window_start_min,window_end_min,passes,power_w,power_w_ci95,tps,tps_ci95
+High Power,0,1,5,47.27,0.92,165.2,4.1
+High Power,1,2.5,5,48.23,0.82,165.5,4
+High Power,2.5,5,5,47.08,1.8,165.8,4.4
+High Power,5,10,5,47.19,1.4,165.4,4.8
+Automatic,0,1,5,46.49,0.053,167.4,9.1
+Automatic,1,2.5,5,41.99,1.4,165.4,9.7
+Automatic,2.5,5,5,29.79,3.6,156,15
+Automatic,5,10,5,33.84,2,162.1,10

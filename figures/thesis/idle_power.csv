@@ -1,0 +1,15 @@
+group,level,calibrations,mean_w,min_w,max_w
+default setting,Jetson Orin Nano Super 25 W,25,3.43,3.36,3.485
+default setting,Apple M4 Pro High Power,25,1.037,0.195,1.841
+default setting,Quadro RTX 8000 260 W,25,37.69,33.66,40.29
+rtx pinned clock,300 MHz,25,36.31,35.32,38.14
+rtx pinned clock,450 MHz,25,36.96,35.45,44.07
+rtx pinned clock,600 MHz,25,37.28,35.39,40.38
+rtx pinned clock,750 MHz,25,40.49,38.75,43.3
+rtx pinned clock,900 MHz,25,40.96,39.18,48.24
+rtx pinned clock,1050 MHz,24,40.82,39.44,45.24
+rtx pinned clock,1200 MHz,25,41.2,39.53,43.44
+rtx pinned clock,1350 MHz,25,42.26,41.01,46.65
+rtx pinned clock,1500 MHz,25,43.96,41.79,47.1
+rtx pinned clock,1800 MHz,25,50.06,47.37,56.17
+rtx pinned clock,2100 MHz,25,55.05,50.84,58.98

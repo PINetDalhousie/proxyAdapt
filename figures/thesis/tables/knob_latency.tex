@@ -1,0 +1,41 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Machine & Setting & Qwen2.5 0.5B & Qwen2.5 1.5B & Qwen2.5 3B & Llama 3.2 1B & Llama 3.2 3B \\
+\midrule
+\multicolumn{7}{l}{\textit{Median time to first token (ms)}} \\
+Jetson Orin Nano Super & 15 W & 62.8 & 126 & 211 & 97.8 & 228 \\
+ & 25 W & 48.4 & 91.6 & 150 & 73.2 & 163 \\
+ & MAXN SUPER & 46.6 & 85.2 & 139 & 68.4 & 151 \\
+Apple M4 Pro & Low Power & 42.6 & 96.2 & 178 & 81.8 & 208 \\
+ & Automatic & 21.4 & 54.2 & 104 & 40.8 & 114 \\
+ & High Power & 21.6 & 52.6 & 101 & 38.8 & 114 \\
+Quadro RTX 8000 & 100 W & 28.6 & 48.4 & 92 & 45 & 78.6 \\
+ & 150 W & 24.2 & 32 & 45.2 & 32.2 & 63.6 \\
+ & 200 W & 24 & 32 & 45.4 & 32 & 64 \\
+ & 260 W & 24.2 & 32 & 45.2 & 32 & 64.2 \\
+\midrule
+\multicolumn{7}{l}{\textit{Median request latency (s)}} \\
+Jetson Orin Nano Super & 15 W & 5.72 & 8.6 & 15 & 9.62 & 20.8 \\
+ & 25 W & 3.97 & 5.86 & 10.2 & 6.6 & 14.1 \\
+ & MAXN SUPER & 3.71 & 5.44 & 9.43 & 6.11 & 13.1 \\
+Apple M4 Pro & Low Power & 2.77 & 3.17 & 5.12 & 4.33 & 7.36 \\
+ & Automatic & 1.25 & 1.23 & 2.28 & 1.56 & 3.15 \\
+ & High Power & 1.25 & 1.18 & 2.23 & 1.48 & 3.06 \\
+Quadro RTX 8000 & 100 W & 1.56 & 4.38 & 6.94 & 4.93 & 9.82 \\
+ & 150 W & 0.932 & 0.98 & 1.58 & 1.15 & 2.21 \\
+ & 200 W & 0.91 & 0.882 & 1.34 & 1 & 1.84 \\
+ & 260 W & 0.904 & 0.884 & 1.34 & 1.01 & 1.81 \\
+\midrule
+\multicolumn{7}{l}{\textit{p90 request latency (s)}} \\
+Jetson Orin Nano Super & 15 W & 8.85 & 21.2 & 35.6 & 15.4 & 36.3 \\
+ & 25 W & 6.15 & 14.4 & 24.2 & 10.5 & 24.7 \\
+ & MAXN SUPER & 5.74 & 13.4 & 22.4 & 9.74 & 23 \\
+Apple M4 Pro & Low Power & 4.26 & 8.41 & 12.6 & 6.86 & 13.2 \\
+ & Automatic & 1.84 & 3.21 & 5.54 & 2.39 & 5.61 \\
+ & High Power & 1.85 & 3.07 & 5.42 & 2.31 & 5.39 \\
+Quadro RTX 8000 & 100 W & 2.59 & 11.4 & 18.2 & 7.91 & 17.3 \\
+ & 150 W & 1.47 & 2.53 & 4.11 & 1.85 & 4 \\
+ & 200 W & 1.45 & 2.28 & 3.47 & 1.6 & 3.27 \\
+ & 260 W & 1.44 & 2.28 & 3.44 & 1.59 & 3.26 \\
+\bottomrule
+\end{tabular}

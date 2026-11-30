@@ -1,4 +1,4 @@
-"""Open-loop rate sweep: p90 TTFT, achieved rate and energy per token against offered rate.
+"""Open-loop rate sweep: p90 time to first token against offered rate, for two models on each machine.
 
 usage: uv run --with matplotlib python analysis/fig_open_loop.py
 """
@@ -67,103 +67,52 @@ with open(common.OUT / "open_loop.csv", "w", newline="") as f:
                 line += [f"{v[k]['mean']:.6g}", f"{v[k]['ci']:.3g}"]
             w.writerow(line)
 
-fig, axes = plt.subplots(2, 3, figsize=(13, 8.6))
-fig.subplots_adjust(left=0.065, right=0.99, top=0.84, bottom=0.15, wspace=0.27, hspace=0.45)
-partial = []
+fig, axes = plt.subplots(1, 3, figsize=(common.FIG_W, 2.8))
+ORDER = sorted(MODELS, key=lambda k: common.is_llama(k))
 
-for row, key in enumerate(MODELS):
-    top_rate = max(r for m in common.MACHINES for r in data[(m, key)])
-    lim = top_rate * 1.1
-    ax_a, ax_b, ax_c = axes[row]
-    top_net = 0
-    top_ach = 0
-    for mach in common.MACHINES:
+for ax, mach, letter in zip(axes, common.MACHINES, "abc"):
+    top_rate = 0
+    for key in ORDER:
         rows = data[(mach, key)]
-        col = common.MACHINE_COLOR[mach]
         x = list(rows)
+        top_rate = max(top_rate, max(x))
         best = sustained(rows)
-        top = ceiling(rows)
-
         t = [rows[r]["ttft_p90"]["mean"] / 1000 for r in x]
         err = [rows[r]["ttft_p90"]["ci"] / 1000 for r in x]
-        low = [min(e, v * 0.9) for e, v in zip(err, t)]
-        ax_a.errorbar(x, t, yerr=[low, err], color=col, marker="o", ms=4.5, lw=1.6, capsize=2.5, elinewidth=1)
-
-        ach = [rows[r]["reqs"]["mean"] for r in x]
-        ach_ci = [rows[r]["reqs"]["ci"] for r in x]
-        ax_b.errorbar(x, ach, yerr=ach_ci, color=col, marker="o", ms=4.5, lw=1.6, capsize=2.5, elinewidth=1)
-        ax_b.plot(top, rows[top]["reqs"]["mean"], marker="D", ms=9, mfc=col, mec="black", mew=1.2, ls="none", zorder=5)
-
-        net = [rows[r]["net_jt"]["mean"] for r in x]
-        net_ci = [rows[r]["net_jt"]["ci"] for r in x]
-        ax_c.errorbar(ach, net, yerr=net_ci, color=col, marker="o", ms=4.5, lw=1.6, capsize=2.5, elinewidth=1)
-        top_net = max([top_net] + [a + b for a, b in zip(net, net_ci)])
-        top_ach = max([top_ach] + ach)
-
+        ax.plot(x, t, **common.line_style(key), zorder=3)
+        ax.fill_between(x, [max(a - b, 0.02) for a, b in zip(t, err)], [a + b for a, b in zip(t, err)],
+                        color=common.COLOR[key], alpha=0.18, lw=0, zorder=1)
         for r in x:
             ok = rows[r]["ok"]
             if ok == PASSES and r == best:
-                star = dict(mfc=col, mec="black")
+                star = dict(mfc=common.COLOR[key], mec="black")
             elif 0 < ok < PASSES:
-                star = dict(mfc="white", mec=col)
-                partial.append(f"{common.LABEL[key]} on the {common.MACHINES[mach]} at {r} req/s: {ok} of {PASSES}")
+                star = dict(mfc="white", mec=common.COLOR[key])
             else:
                 continue
-            kw = dict(marker="*", ms=15, mew=1.3, ls="none", zorder=6) | star
-            ax_a.plot(r, rows[r]["ttft_p90"]["mean"] / 1000, **kw)
-            ax_c.plot(rows[r]["reqs"]["mean"], rows[r]["net_jt"]["mean"], **kw)
+            ax.plot(r, rows[r]["ttft_p90"]["mean"] / 1000, marker="*", ms=12, mew=1.1, ls="none", zorder=6, **star)
 
-    ax_a.axhline(LIMIT_MS / 1000, color=common.INK, ls="--", lw=1.1)
-    ax_a.text(0.98, LIMIT_MS / 1000 * 1.15, "2 s target", transform=ax_a.get_yaxis_transform(),
-              ha="right", va="bottom", fontsize=8.5, color=common.INK)
-    common.style(ax_a, "Offered rate (req/s)", "p90 time to first token (s, log axis)")
-    ax_a.set_yscale("log")
-    ax_a.set_ylim(0.05, 150)
-    ax_a.yaxis.set_major_locator(FixedLocator([0.1, 1, 10, 100]))
-    ax_a.yaxis.set_minor_locator(NullLocator())
-    ax_a.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
-    ax_a.set_xlim(0, lim)
-    ax_a.xaxis.set_major_locator(MaxNLocator(nbins=5))
+    ax.axhline(LIMIT_MS / 1000, color=common.INK, ls="--", lw=0.9, zorder=2)
+    ax.text(0.03, LIMIT_MS / 1000 * 1.2, "2 s target", transform=ax.get_yaxis_transform(), ha="left", va="bottom",
+            fontsize=8.5, color=common.INK)
+    common.style(ax, "Offered rate (req/s)", "p90 time to first\ntoken (s)" if letter == "a" else None)
+    ax.set_yscale("log")
+    ax.set_ylim(0.05, 150)
+    ax.yaxis.set_major_locator(FixedLocator([0.1, 1, 10, 100]))
+    ax.yaxis.set_minor_locator(NullLocator())
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.set_xlim(0, top_rate * 1.08)
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
+    ax.grid(axis="x", color="#F0F0F0", linewidth=0.5)
+    common.panel_title(ax, letter, common.MACHINES[mach])
 
-    ax_b.plot([0, lim], [0, lim], color="#BBBBBB", lw=1.2, zorder=1)
-    ax_b.set_xlim(0, lim)
-    ax_b.set_ylim(0, lim)
-    ax_b.xaxis.set_major_locator(MaxNLocator(nbins=5))
-    common.style(ax_b, "Offered rate (req/s)", "Achieved rate (req/s)")
-
-    ax_c.set_xlim(0, top_ach * 1.18)
-    ax_c.xaxis.set_major_locator(MaxNLocator(nbins=5))
-    common.headroom(ax_c, [top_net])
-    common.style(ax_c, "Achieved rate (req/s)", "Energy per token,\nnet of idle (J / token)")
-
-    name = common.LABEL[key]
-    for ax, letter, what in zip(axes[row], "abc" if row == 0 else "def", ["p90 TTFT", "achieved rate", "energy per token (net of idle)"]):
-        ax.set_title(f"({letter}) {name}: {what}", loc="left", fontsize=10.5)
-
-handles = [Line2D([], [], color=common.MACHINE_COLOR[m], marker="o", ms=5, lw=1.6, label=n)
-           for m, n in common.MACHINES.items()]
+handles = [Line2D([], [], label=common.LABEL[k], **common.line_style(k)) for k in ORDER]
 handles += [
-    Line2D([], [], marker="*", ms=13, ls="none", mfc="#BBBBBB", mec="black", label="highest sustained rate"),
-    Line2D([], [], marker="*", ms=13, ls="none", mfc="white", mec="#555555", label="only some passes under 2 s"),
-    Line2D([], [], marker="D", ms=8, ls="none", mfc="#BBBBBB", mec="black", label="highest achieved rate"),
-    Line2D([], [], color="#BBBBBB", lw=1.2, label="achieved = offered"),
+    Line2D([], [], marker="*", ms=11, ls="none", mfc="#BBBBBB", mec="black", label="highest sustained rate"),
+    Line2D([], [], marker="*", ms=11, ls="none", mfc="white", mec="#555555", label="only some passes met 2 s"),
 ]
-leg = fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.935), ncol=7,
-                 fontsize=9.5, columnspacing=1.6, handletextpad=0.5)
-
-common.title(fig, "Open-loop load: p90 time to first token, achieved rate and energy per token",
-             "Poisson arrivals at 0.25 to 1.1 times each machine's closed-loop rate with all slots busy (8 users on the Orin and Mac, "
-             "32 on the RTX 8000), llama.cpp Q4_K_M, 541 IFEval prompts per run")
-cap = (f"n = 5 passes per point; markers are means and bars are 95% CI across passes. A rate is sustained when the "
-       f"p90 time to first token is 2 s or less in all 5 passes.\n"
-       "Stars mark the highest sustained rate (panels a, c, d and f); diamonds mark the highest mean achieved rate. "
-       "Slots: 8 on the Orin and Mac, 32 on the RTX 8000.")
-if partial:
-    cap += "\nHollow star, only some passes under 2 s: " + "; ".join(partial) + "."
-common.caption(fig, cap)
-
-common.legend_clear(fig, leg, axes.flat)
-common.save(fig, "open_loop.png")
+leg = common.shared_legend(fig, handles, 4)
+common.finish(fig, axes, leg, "open_loop.png", left=0.105, right=0.985, top=0.83, bottom=0.17, wspace=0.28)
 
 print(f"{'model':<14}{'machine':<24}{'sustained':>10}{'ceiling':>9}{'net J/tok':>11}")
 for (mach, key), rows in data.items():

@@ -341,3 +341,23 @@
   260 W  Llama 3.2 1B  net power 180.5 W (+0.0%), throughput kept 100%, 16 users / 1 user 3.52x
   260 W  Llama 3.2 3B  net power 184.2 W (+0.0%), throughput kept 100%, 16 users / 1 user 4.35x
 
+== Mac power over time into a pass (mac_auto_time.csv): mean of the 5 models in windows of 0-1, 1-2.5, 2.5-5, 5-10 min
+  High Power power 47.3 +- 0.9, 48.2 +- 0.8, 47.1 +- 1.8, 47.2 +- 1.4 W; speed 165.2 +- 4.1, 165.5 +- 4.0, 165.8 +- 4.4, 165.4 +- 4.8 tok/s
+  Automatic  power 46.5 +- 0.1, 42.0 +- 1.4, 29.8 +- 3.6, 33.8 +- 2.0 W; speed 167.4 +- 9.1, 165.4 +- 9.7, 156.0 +- 15.0, 162.1 +- 10.0 tok/s
+
+== Idle baseline over the calibrations (idle_power.csv): mean, lowest and highest
+  default setting  Jetson Orin Nano Super 25 W      3.43 W  (min 3.36, max 3.48, n 25)
+  default setting  Apple M4 Pro High Power          1.04 W  (min 0.20, max 1.84, n 25)
+  default setting  Quadro RTX 8000 260 W           37.69 W  (min 33.66, max 40.29, n 25)
+  rtx pinned clock 300 MHz                         36.31 W  (min 35.32, max 38.14, n 25)
+  rtx pinned clock 450 MHz                         36.96 W  (min 35.45, max 44.07, n 25)
+  rtx pinned clock 600 MHz                         37.28 W  (min 35.39, max 40.38, n 25)
+  rtx pinned clock 750 MHz                         40.49 W  (min 38.75, max 43.30, n 25)
+  rtx pinned clock 900 MHz                         40.96 W  (min 39.18, max 48.24, n 25)
+  rtx pinned clock 1050 MHz                        40.82 W  (min 39.44, max 45.24, n 24)
+  rtx pinned clock 1200 MHz                        41.20 W  (min 39.53, max 43.44, n 25)
+  rtx pinned clock 1350 MHz                        42.26 W  (min 41.01, max 46.65, n 25)
+  rtx pinned clock 1500 MHz                        43.96 W  (min 41.79, max 47.10, n 25)
+  rtx pinned clock 1800 MHz                        50.06 W  (min 47.37, max 56.17, n 25)
+  rtx pinned clock 2100 MHz                        55.05 W  (min 50.84, max 58.98, n 25)
+
