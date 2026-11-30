@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 from matplotlib.colors import TwoSlopeNorm
+from matplotlib.patches import FancyBboxPatch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import *  # noqa: E402
@@ -53,14 +54,15 @@ KNOB_PANELS = [("net_jt", "Energy per token", "Energy per token,\nnet of idle (J
 TICK = {"MAXN SUPER": "MAXN\nSUPER", "Low Power": "Low", "Automatic": "Auto", "High Power": "High", "100 W": "100", "150 W": "150", "200 W": "200", "260 W": "260"}
 
 
-def knob_fig(machine, fname, xlabel):
+def knob_fig(machine, fname, xlabel, boxed, claim):
     knobs = KNOBS[machine]
     st = gather(machine, [k for k, _ in knobs])
     write_rows(fname.replace(".png", ".csv"), ["machine", "model", "level", "passes"] + HEAD, stat_rows(machine, st, knobs))
     fig, axes = plt.subplots(1, 3, figsize=(FIG_W, 2.8))
+    g_box = [k for k, _ in knobs].index(boxed)
+    box = None
     for ax, (m, ttl, ylab), letter in zip(axes, KNOB_PANELS, "abc"):
-        tops = []
-        best = None
+        tops, group_top = [], 0
         for g, (k, _) in enumerate(knobs):
             for slot, (key, _) in zip(SLOTS, MODELS):
                 x = g + (slot - 2.2) * BAR_W
@@ -68,22 +70,31 @@ def knob_fig(machine, fname, xlabel):
                 ax.bar([x], [mean], BAR_W * 0.94, yerr=[ci], color=COLOR[key], capsize=1.2,
                        error_kw={"elinewidth": 0.6, "ecolor": INK, "capthick": 0.6})
                 tops.append(mean + ci)
-                if m == "net_jt" and (best is None or mean < best[0]):
-                    best = (mean, x, key, k)
+                if g == g_box:
+                    group_top = max(group_top, mean + ci)
         ax.set_xlim(-0.55, len(knobs) - 0.45)
         ax.set_xticks(range(len(knobs)))
         ax.set_xticklabels([TICK.get(l, l) for _, l in knobs])
         ax.grid(axis="x", visible=False)
-        headroom(ax, tops, 1.6 if m == "net_jt" else 1.1)
+        top = max(tops)
+        if m == "net_jt":
+            ax.set_ylim(0, max(1.18 * top, 1.06 * group_top / 0.7))
+            box = (ax, group_top)
+        else:
+            headroom(ax, tops, 1.1)
         style(ax, xlabel, ylab)
         panel_title(ax, letter, ttl)
-        if best:
-            mean, x, key, k = best
-            ring(ax, x, mean)
-            frac = (x - ax.get_xlim()[0]) / (ax.get_xlim()[1] - ax.get_xlim()[0])
-            callout(ax, (x, mean), f"{LABEL[key]},\n{dict(knobs)[k]},\n{mean:.3g} J/token", (max(frac, 0.31) if 0.2 <= frac <= 0.8 else frac, 0.97),
-                    ha="left" if frac < 0.2 else "right" if frac > 0.8 else "center")
     leg = shared_legend(fig, bar_handles(), 6)
+    fig.subplots_adjust(left=0.115, right=0.995, top=0.83, bottom=0.18, wspace=0.62)
+    ax, group_top = box
+    (x0, x1), (y0, y1) = ax.get_xlim(), ax.get_ylim()
+    pos = ax.get_position()
+    sx, sy = pos.width * FIG_W / (x1 - x0), pos.height * fig.get_figheight() / (y1 - y0)
+    left, right = g_box + (SLOTS[0] - 2.2) * BAR_W - BAR_W / 2, g_box + (SLOTS[-1] - 2.2) * BAR_W + BAR_W / 2
+    bottom, top = -0.025 * y1, 1.06 * group_top
+    ax.add_patch(FancyBboxPatch((left, bottom), right - left, top - bottom, boxstyle="round,pad=0,rounding_size=0.08",
+                                mutation_aspect=sx / sy, fill=False, ec="black", lw=0.9, zorder=6, clip_on=False))
+    ax.text(left, top + 0.02 * y1, claim, ha="left", va="bottom", fontsize=8.5, color=INK, linespacing=1.1)
     finish(fig, axes, leg, fname, left=0.115, right=0.995, top=0.83, bottom=0.18, wspace=0.62)
     return st
 
@@ -250,9 +261,9 @@ SHORT = {"orin-nano": "Orin", "apple-m4": "Mac", "rtx8000": "RTX"}
 
 if __name__ == "__main__":
     ks = {
-        "orin-nano": knob_fig("orin-nano", "knob_orin.png", "Power mode"),
-        "apple-m4": knob_fig("apple-m4", "knob_mac.png", "macOS power mode"),
-        "rtx8000": knob_fig("rtx8000", "knob_rtx_cap.png", "Power limit (W)"),
+        "orin-nano": knob_fig("orin-nano", "knob_orin.png", "Power mode", "pm-15w", "lowest for\nall five\nmodels"),
+        "apple-m4": knob_fig("apple-m4", "knob_mac.png", "macOS power mode", "pm-low", "lowest for\nall five\nmodels"),
+        "rtx8000": knob_fig("rtx8000", "knob_rtx_cap.png", "Power limit (W)", "pl-100", "highest for\nfour of five\nmodels"),
     }
     clock_fig()
     normalised_fig(ks)
