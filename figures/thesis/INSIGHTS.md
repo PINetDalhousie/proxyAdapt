@@ -60,7 +60,7 @@ The Mac's passes spread more than the other machines' (median CI 4.0% of the mea
 higher idle baseline (median 1.5 W against 0.6 W), which points to other work on the shared Mac at the time
 (`research/analysis/mac_pass_groups.py`, cause not proven).
 
-On the RTX the limit matters only where it bites. 200 W changes nothing measurable: at 260 W the GPU, CPU and DRAM
+On the RTX the limit matters only where it bites. 200 W changes little (1.1 to 2.5% less energy per token, 0.3 to 0.9% lower speed): at 260 W the GPU, CPU and DRAM
 together average 204 to 223 W, so a 200 W GPU limit rarely binds. 150 W uses 11.9 to 16.7% less net energy per token
 than the 260 W default at 2.3 to 17.5% lower speed, and lands at the speed and power of the 1050 to 1200 MHz pins.
 100 W is a trap: for every model except Qwen2.5 0.5B the card sits at its 300 MHz floor (speed and power match the
