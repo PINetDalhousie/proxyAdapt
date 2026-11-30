@@ -304,3 +304,23 @@
   Quadro RTX 8000         net_jt     slope 0.61 (1 = proportional), r2 0.949
   Quadro RTX 8000         ms_per_tok slope 0.56 (1 = proportional), r2 0.907
 
+== RTX power limit with 16 users (cap16.csv); change against 260 W at 16 users
+  100 W: net J/tok -37.6% to +59.1%, throughput -72.2% to -8.8%
+      Qwen2.5 0.5B  J/tok  -37.6%  throughput   -8.8%  (0.0976 J/tok, 955 tok/s, 129.5 W, n=5)
+      Qwen2.5 1.5B  J/tok  -24.8%  throughput  -34.9%  (0.158 J/tok, 556 tok/s, 125.2 W, n=5)
+      Qwen2.5 3B    J/tok  +25.6%  throughput  -62.6%  (0.360 J/tok, 236 tok/s, 121.0 W, n=5)
+      Llama 3.2 1B  J/tok  -23.8%  throughput  -35.4%  (0.125 J/tok, 708 tok/s, 124.8 W, n=5)
+      Llama 3.2 3B  J/tok  +59.1%  throughput  -72.2%  (0.443 J/tok, 184 tok/s, 117.5 W, n=5)
+  150 W: net J/tok -20.3% to -10.9%, throughput -5.5% to -0.3%
+      Qwen2.5 0.5B  J/tok  -10.9%  throughput   -0.3%  (0.139 J/tok, 1044 tok/s, 182.9 W, n=5)
+      Qwen2.5 1.5B  J/tok  -18.8%  throughput   -2.8%  (0.171 J/tok, 830 tok/s, 179.6 W, n=5)
+      Qwen2.5 3B    J/tok  -19.1%  throughput   -5.1%  (0.232 J/tok, 599 tok/s, 176.5 W, n=5)
+      Llama 3.2 1B  J/tok  -18.4%  throughput   -2.2%  (0.134 J/tok, 1073 tok/s, 180.4 W, n=5)
+      Llama 3.2 3B  J/tok  -20.3%  throughput   -5.5%  (0.222 J/tok, 625 tok/s, 175.5 W, n=5)
+  200 W: net J/tok -2.4% to -1.1%, throughput -0.4% to +0.1%
+      Qwen2.5 0.5B  J/tok   -1.1%  throughput   -0.2%  (0.155 J/tok, 1045 tok/s, 199.2 W, n=5)
+      Qwen2.5 1.5B  J/tok   -1.2%  throughput   -0.4%  (0.208 J/tok, 850 tok/s, 213.9 W, n=5)
+      Qwen2.5 3B    J/tok   -2.3%  throughput   -0.2%  (0.280 J/tok, 630 tok/s, 213.6 W, n=5)
+      Llama 3.2 1B  J/tok   -2.4%  throughput   -0.1%  (0.161 J/tok, 1095 tok/s, 213.7 W, n=5)
+      Llama 3.2 3B  J/tok   -1.9%  throughput   +0.1%  (0.273 J/tok, 662 tok/s, 218.1 W, n=5)
+

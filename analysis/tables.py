@@ -369,6 +369,20 @@ def size_block():
     say()
 
 
+def cap16_block():
+    d = {(r["model"], r["level"]): r for r in rows("cap16.csv")}
+    say("== RTX power limit with 16 users (cap16.csv); change against 260 W at 16 users")
+    for lv in ["100 W", "150 W", "200 W"]:
+        e = [pct(d[(x, lv)]["net_jt"], d[(x, "260 W")]["net_jt"]) for x in ORDER]
+        t = [pct(d[(x, lv)]["agg_tps"], d[(x, "260 W")]["agg_tps"]) for x in ORDER]
+        say(f"  {lv}: net J/tok {span(e)}, throughput {span(t)}")
+        for x, a, b in zip(ORDER, e, t):
+            r = d[(x, lv)]
+            say(f"      {x:13} J/tok {a:+6.1f}%  throughput {b:+6.1f}%  ({j(r['net_jt'])} J/tok, {f(r['agg_tps']):.0f} tok/s, "
+                f"{f(r['power_raw']):.1f} W, n={r['passes']})")
+    say()
+
+
 knob_tables()
 clock_table()
 conc_table()
@@ -381,5 +395,6 @@ users_block()
 open_block()
 machines_block()
 size_block()
+cap16_block()
 (OUT / "numbers.txt").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))

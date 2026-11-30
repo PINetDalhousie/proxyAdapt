@@ -36,6 +36,10 @@ for machine, cs in CONC.items():
         for c in cs:
             ps = cm.runs(machine, key, k, c)
             rows.append(["users", machine, cm.LABEL[key], f"{c} users", len(ps), dropped(machine, key, k, c), check(ps)])
+for key, _ in cm.MODELS:
+    for k in ("pl-100", "pl-150", "pl-200"):
+        ps = cm.runs("rtx8000", key, k, 16)
+        rows.append(["limit 16 users", "rtx8000", cm.LABEL[key], f"{k[3:]} W, 16 users", len(ps), dropped("rtx8000", key, k, 16), check(ps)])
 for machine, k in OPEN.items():
     d = cm.DATA / machine / "llamacpp_ifeval541-open"
     for key in OPEN_MODELS:
