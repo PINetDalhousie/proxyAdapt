@@ -381,6 +381,16 @@ def cap16_block():
             say(f"      {x:13} J/tok {a:+6.1f}%  throughput {b:+6.1f}%  ({j(r['net_jt'])} J/tok, {f(r['agg_tps']):.0f} tok/s, "
                 f"{f(r['power_raw']):.1f} W, n={r['passes']})")
     say()
+    one = {(r["model"], r["level"]): r for r in rows("decode.csv") if r["machine"] == "rtx8000"}
+    say("== RTX power limit with 16 users: net power (raw - idle) against 260 W, and 16-user over 1-user throughput at the same limit")
+    for lv in ["100 W", "150 W", "260 W"]:
+        for x in ORDER:
+            r, z = d[(x, lv)], d[(x, "260 W")]
+            pn = f(r["power_raw"]) - f(r["idle_w"])
+            pz = f(z["power_raw"]) - f(z["idle_w"])
+            say(f"  {lv:6} {x:13} net power {pn:5.1f} W ({100 * (pn / pz - 1):+.1f}%), throughput kept {100 * f(r['agg_tps']) / f(z['agg_tps']):.0f}%, "
+                f"16 users / 1 user {f(r['agg_tps']) / f(one[(x, lv)]['agg_tps']):.2f}x")
+    say()
 
 
 knob_tables()

@@ -324,3 +324,20 @@
       Llama 3.2 1B  J/tok   -2.4%  throughput   -0.1%  (0.161 J/tok, 1095 tok/s, 213.7 W, n=5)
       Llama 3.2 3B  J/tok   -1.9%  throughput   +0.1%  (0.273 J/tok, 662 tok/s, 218.1 W, n=5)
 
+== RTX power limit with 16 users: net power (raw - idle) against 260 W, and 16-user over 1-user throughput at the same limit
+  100 W  Qwen2.5 0.5B  net power  93.1 W (-43.1%), throughput kept 91%, 16 users / 1 user 4.66x
+  100 W  Qwen2.5 1.5B  net power  87.9 W (-51.2%), throughput kept 65%, 16 users / 1 user 12.60x
+  100 W  Qwen2.5 3B    net power  84.5 W (-53.3%), throughput kept 37%, 16 users / 1 user 8.61x
+  100 W  Llama 3.2 1B  net power  88.4 W (-51.0%), throughput kept 65%, 16 users / 1 user 11.20x
+  100 W  Llama 3.2 3B  net power  81.4 W (-55.8%), throughput kept 28%, 16 users / 1 user 6.37x
+  150 W  Qwen2.5 0.5B  net power 145.4 W (-11.2%), throughput kept 100%, 16 users / 1 user 3.10x
+  150 W  Qwen2.5 1.5B  net power 142.1 W (-21.0%), throughput kept 97%, 16 users / 1 user 4.23x
+  150 W  Qwen2.5 3B    net power 139.0 W (-23.2%), throughput kept 95%, 16 users / 1 user 4.95x
+  150 W  Llama 3.2 1B  net power 144.0 W (-20.2%), throughput kept 98%, 16 users / 1 user 3.95x
+  150 W  Llama 3.2 3B  net power 138.8 W (-24.7%), throughput kept 95%, 16 users / 1 user 5.02x
+  260 W  Qwen2.5 0.5B  net power 163.7 W (+0.0%), throughput kept 100%, 16 users / 1 user 3.03x
+  260 W  Qwen2.5 1.5B  net power 179.9 W (+0.0%), throughput kept 100%, 16 users / 1 user 3.92x
+  260 W  Qwen2.5 3B    net power 181.1 W (+0.0%), throughput kept 100%, 16 users / 1 user 4.39x
+  260 W  Llama 3.2 1B  net power 180.5 W (+0.0%), throughput kept 100%, 16 users / 1 user 3.52x
+  260 W  Llama 3.2 3B  net power 184.2 W (+0.0%), throughput kept 100%, 16 users / 1 user 4.35x
+
