@@ -95,7 +95,7 @@ for ax, mach, letter in zip(axes, common.MACHINES, "abc"):
     ax.axhline(LIMIT_MS / 1000, color=common.INK, ls="--", lw=0.9, zorder=2)
     ax.text(0.03, LIMIT_MS / 1000 * 1.2, "2 s target", transform=ax.get_yaxis_transform(), ha="left", va="bottom",
             fontsize=8.5, color=common.INK)
-    common.style(ax, "Offered rate (req/s)", "p90 time to first\ntoken (s)" if letter == "a" else None)
+    common.style(ax, "Offered rate (req/s)", "p90 time to first\ntoken (s, log scale)" if letter == "a" else None)
     ax.set_yscale("log")
     ax.set_ylim(0.05, 150)
     ax.yaxis.set_major_locator(FixedLocator([0.1, 1, 10, 100]))

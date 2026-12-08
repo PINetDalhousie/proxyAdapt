@@ -89,7 +89,7 @@ def figure(st):
         for x, (key, _) in zip(SLOTS, cm.MODELS):
             s = st[(machine, key, kl)]["peak_pct"]
             e = cm.nz(s["ci"])
-            ax.bar([x], [s["mean"]], 0.8, yerr=[e], color=cm.COLOR[key], capsize=1.5,
+            ax.bar([x], [s["mean"]], 0.8, yerr=[e], color=cm.COLOR[key], edgecolor=cm.INK, linewidth=0.35, capsize=1.5,
                    error_kw={"elinewidth": 0.6, "ecolor": cm.INK, "capthick": 0.6})
             ax.text(x, s["mean"] + e + 2, f"{s['mean']:.0f}", ha="center", va="bottom", fontsize=8.5, color=cm.INK)
         ax.axhline(100, color=cm.INK, ls="--", lw=0.9)

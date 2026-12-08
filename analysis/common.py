@@ -219,8 +219,8 @@ def model_handles(extra=()):
 
 
 def bar_handles():
-    qwen = [Patch(facecolor=COLOR[k], label=LABEL[k]) for k, _ in MODELS if not is_llama(k)]
-    llama = [Patch(facecolor=COLOR[k], label=LABEL[k]) for k, _ in MODELS if is_llama(k)]
+    qwen = [Patch(facecolor=COLOR[k], edgecolor=INK, linewidth=0.35, label=LABEL[k]) for k, _ in MODELS if not is_llama(k)]
+    llama = [Patch(facecolor=COLOR[k], edgecolor=INK, linewidth=0.35, label=LABEL[k]) for k, _ in MODELS if is_llama(k)]
     return qwen + [Patch(facecolor="none", label=" ")] + llama
 
 

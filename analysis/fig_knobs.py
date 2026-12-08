@@ -67,7 +67,7 @@ def knob_fig(machine, fname, xlabel, boxed, claim):
             for slot, (key, _) in zip(SLOTS, MODELS):
                 x = g + (slot - 2.2) * BAR_W
                 mean, ci = st[(key, k)][m]["mean"], nz(st[(key, k)][m]["ci"])
-                ax.bar([x], [mean], BAR_W * 0.94, yerr=[ci], color=COLOR[key], capsize=1.2,
+                ax.bar([x], [mean], BAR_W * 0.94, yerr=[ci], color=COLOR[key], edgecolor=INK, linewidth=0.35, capsize=1.2,
                        error_kw={"elinewidth": 0.6, "ecolor": INK, "capthick": 0.6})
                 tops.append(mean + ci)
                 if g == g_box:
@@ -249,7 +249,7 @@ def size_fig():
         headroom(ax, tops, 1.1)
         callout(ax, (lx, l), f"Llama 3B vs\nQwen 3B: {l / q:.2f}x", (0.03, 0.97), relpos=(1.0, 0.5))
         ax.grid(axis="x", color="#F0F0F0", linewidth=0.5)
-        style(ax, "GB read per token", "Energy per token,\nnet of idle (J/token)" if letter == "a" else None)
+        style(ax, "GB read per token (log scale)", "Energy per token,\nnet of idle (J/token)" if letter == "a" else None)
         panel_title(ax, letter, MACHINES[machine])
     write_rows("model_size.csv", ["machine", "model", "file_gb", "passes", "net_jt", "net_jt_ci95", "tps", "tps_ci95", "tps_x_gb"], rows)
     leg = shared_legend(fig, model_handles(), 6)

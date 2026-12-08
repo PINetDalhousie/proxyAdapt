@@ -261,20 +261,21 @@ save(fig,"11_batching_compare.png")
 # Work per decode step: without a cache every step recomputes K/V for the whole
 # prefix, so cost grows with position; with the cache only the new token is computed.
 steps=[1,2,3,4,5]
-fig,(k1,k2)=plt.subplots(1,2,figsize=(9.6,3.9),sharey=True)
+fig,(k1,k2)=plt.subplots(1,2,figsize=(7.4,3.4),sharey=True)
 k1.bar(steps,steps,0.62,color=ACC,zorder=3,label="recomputed each step")
-for s in steps: k1.annotate(f"{s}",(s,s),textcoords="offset points",xytext=(0,4),ha="center",fontsize=10,color=INK)
-k1.text(0.0,1.04,"No KV cache: work grows every step",transform=k1.transAxes,fontsize=12.5,fontweight="bold",color=INK,va="bottom")
-k1.legend(frameon=False,fontsize=9.5,loc="upper left")
-k2.bar(steps,[s-1 for s in steps],0.62,color=GREY,zorder=3,label="read from cache (free)")
+for s in steps: k1.annotate(f"{s}",(s,s),textcoords="offset points",xytext=(0,4),ha="center",fontsize=12,color=INK)
+k1.text(0.0,1.04,"No KV cache",transform=k1.transAxes,fontsize=14,fontweight="bold",color=INK,va="bottom")
+k1.legend(frameon=False,fontsize=12,loc="upper left")
+k2.bar(steps,[s-1 for s in steps],0.62,color=GREY,zorder=3,label="read from cache")
 k2.bar(steps,[1]*len(steps),0.62,bottom=[s-1 for s in steps],color=BLUE,zorder=4,label="newly computed")
-for s in steps: k2.annotate("1",(s,s),textcoords="offset points",xytext=(0,4),ha="center",fontsize=10,color=BLUE,fontweight="bold")
-k2.text(0.0,1.04,"With KV cache: only the new token",transform=k2.transAxes,fontsize=12.5,fontweight="bold",color=INK,va="bottom")
-k2.legend(frameon=False,fontsize=9.5,loc="upper left")
+for s in steps: k2.annotate("1",(s,s),textcoords="offset points",xytext=(0,4),ha="center",fontsize=12,color=BLUE,fontweight="bold")
+k2.text(0.0,1.04,"With KV cache",transform=k2.transAxes,fontsize=14,fontweight="bold",color=INK,va="bottom")
+k2.legend(frameon=False,fontsize=12,loc="upper left")
 for ax in (k1,k2):
-    ax.set_xticks(steps); ax.set_xticklabels([f"tok {s}" for s in steps],fontsize=10.5)
-    ax.set_xlim(0.4,5.6); ax.set_ylim(0,6.6); ax.set_xlabel("Decode step",fontsize=11); ygrid(ax)
-k1.set_ylabel("Attention K/V computed  (tokens)",fontsize=11.5)
+    ax.set_xticks(steps); ax.set_xticklabels([str(s) for s in steps],fontsize=12)
+    ax.tick_params(axis="y",labelsize=12)
+    ax.set_xlim(0.4,5.6); ax.set_ylim(0,7.4); ax.set_xlabel("Decode step",fontsize=13); ygrid(ax)
+k1.set_ylabel("Keys and values handled\n(tokens)",fontsize=13)
 save(fig,"12_kv_cache.png")
 
 # ---------- 13 all three metrics across the four configurations, both machines ----------
