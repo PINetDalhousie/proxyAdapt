@@ -44,7 +44,7 @@ def write_csv():
 
 
 
-def draw(ax, machine, clients, metric, letter_title, room):
+def draw(ax, machine, clients, metric, letter_title, room, xlabel):
     tops = []
     for key, _ in cm.MODELS:
         y = [stats[(machine, key, c)][metric]["mean"] for c in clients]
@@ -59,11 +59,11 @@ def draw(ax, machine, clients, metric, letter_title, room):
     ax.set_xlim(0.85, max(clients) * 1.2)
     ax.grid(axis="x", color="#F0F0F0", linewidth=0.5)
     cm.headroom(ax, tops, room)
-    cm.style(ax, "Concurrent users")
+    cm.style(ax, xlabel)
     ax.set_title(letter_title, loc="left", fontsize=9, fontweight="bold", pad=4)
 
 
-def mark_focus(ax, machine):
+def mark_focus(ax, machine, base):
     key, c = FOCUS
     y = stats[(machine, key, c)]["net_jt"]["mean"]
     one = stats[(machine, key, 1)]["net_jt"]["mean"]
@@ -72,22 +72,22 @@ def mark_focus(ax, machine):
     fx = (math.log2(c) - math.log2(x0)) / (math.log2(x1) - math.log2(x0))
     fy = (y - y0) / (y1 - y0)
     right = fx > 0.7
-    cm.callout(ax, (c, y), f"{y:.3g} J/token,\n{one / y:.1f}x below 1 user", (0.98 if right else max(fx, 0.34), max(fy + 0.38, 0.62)),
+    cm.callout(ax, (c, y), f"{y:.3g} J/token,\n{one / y:.1f}x below {base}", (0.98 if right else max(fx, 0.34), max(fy + 0.38, 0.62)),
                ha="right" if right else "center", va="bottom", relpos=(1.0 if right else 0.5, 0.0))
 
 
-def build(metric, ylabel, name, focus=False):
+def build(metric, ylabel, name, focus=False, xlabel="Concurrent users"):
     fig, axes = cm.plt.subplots(1, 3, figsize=(cm.FIG_W, 2.8), gridspec_kw={"width_ratios": [1, 0.9, 1.3]})
     for ax, (machine, clients), ttl in zip(axes, MACHINES, PANELS):
-        draw(ax, machine, clients, metric, ttl, 1.4 if focus else 1.12)
+        draw(ax, machine, clients, metric, ttl, 1.4 if focus else 1.12, xlabel)
         if focus:
-            mark_focus(ax, machine)
+            mark_focus(ax, machine, "batch 1" if xlabel == "Batch Size" else "1 user")
     axes[0].set_ylabel(ylabel)
     leg = cm.shared_legend(fig, cm.model_handles(), 6)
     cm.finish(fig, axes, leg, name, left=0.115, right=0.985, top=0.83, bottom=0.16, wspace=0.3)
 
 
 write_csv()
-build("net_jt", "Energy per token,\nnet of idle (J/token)", "concurrency.png", focus=True)
+build("net_jt", "Energy per token,\nnet of idle (J/token)", "concurrency.png", focus=True, xlabel="Batch Size")
 build("agg_tps", "Throughput (tokens/s)", "concurrency_throughput.png")
-build("lat_p50", "Median request\nlatency (s)", "concurrency_latency.png")
+build("lat_p50", "Median request\nlatency (s)", "concurrency_latency.png", xlabel="Batch Size")
